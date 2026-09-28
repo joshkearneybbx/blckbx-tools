@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { RecordModel } from "pocketbase";
 import { pb } from "@/lib/pocketbase";
-import type { MealCraftClient } from "@/lib/meals/api";
+import { parseTagList, type MealCraftClient } from "@/lib/meals/api";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -14,8 +14,8 @@ function mapClient(item: RecordModel): MealCraftClient {
   return {
     id: item.id,
     name: String(item.name ?? "Unnamed client"),
-    dietary: Array.isArray(item.dietary) ? item.dietary.map(String) : [],
-    dislikes: Array.isArray(item.dislikes) ? item.dislikes.map(String) : [],
+    dietary: parseTagList(item.dietary),
+    dislikes: parseTagList(item.dislikes),
     household_size: typeof item.household_size === "number" && item.household_size > 0
       ? item.household_size
       : undefined,

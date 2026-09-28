@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { pdf } from "@react-pdf/renderer";
 import { toast } from "@/hooks/use-toast";
 import type { MacroOverride, MealCraftClient, MealCraftRecipe, MealPlanDay, MealPlanItem, MealPlanResult, PlanReuseConfig } from "@/lib/meals/api";
-import { computeMealPlanStats, enhanceImageUrl, getMealPlanItemKey, MealCraftHttpError, mealItemOrigin, normalizeShoppingList, pocketbaseRecipeId, sortMealsByType } from "@/lib/meals/api";
+import { computeMealPlanStats, enhanceImageUrl, getMealPlanItemKey, MealCraftHttpError, mealItemOrigin, normalizeShoppingList, parseTagList, pocketbaseRecipeId, sortMealsByType } from "@/lib/meals/api";
 import { renderMealPlanDocument } from "@/lib/meals/mealPlanDocument";
 import { isLinksApiError, uploadFile } from "@/features/links/api";
 import { StepIndicator } from "@/components/meals/StepIndicator";
@@ -238,8 +238,8 @@ export default function MealPlanWizard({
         ? {
             id: String(planRecord.expand.client.id),
             name: String(planRecord.expand.client.name ?? "Client"),
-            dietary: asStringArray(planRecord.expand.client.dietary),
-            dislikes: asStringArray(planRecord.expand.client.dislikes),
+            dietary: parseTagList(planRecord.expand.client.dietary),
+            dislikes: parseTagList(planRecord.expand.client.dislikes),
             household_size: typeof planRecord.expand.client.household_size === "number"
               ? planRecord.expand.client.household_size
               : undefined,

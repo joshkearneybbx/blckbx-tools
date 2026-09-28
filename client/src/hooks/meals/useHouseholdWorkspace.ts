@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { RecordModel } from "pocketbase";
 import { pb } from "@/lib/pocketbase";
-import type { MealCraftClient } from "@/lib/meals/api";
+import { parseTagList, serializeTagList, type MealCraftClient } from "@/lib/meals/api";
 import type { LatestPlanDefaults } from "@/lib/meals/criteriaDefaults";
 import type { MealPlanStatus } from "./useHouseholdDashboard";
 
@@ -46,8 +46,8 @@ export interface HouseholdPatch {
 }
 
 function asStringArray(value: unknown): string[] {
-  if (Array.isArray(value)) return value.map(String).filter(Boolean);
-  return [];
+  // Handles both the `dietary` JSON array and the `dislikes` comma-separated text field.
+  return parseTagList(value);
 }
 
 function asStatus(value: unknown): MealPlanStatus {
@@ -179,7 +179,11 @@ export function useUpdateHousehold() {
 
   return useMutation({
     mutationFn: async ({ clientId, patch }: { clientId: string; patch: HouseholdPatch }) => {
-      const record = await pb.collection("clients").update(clientId, patch);
+      // `dislikes` is a text field in PocketBase — a JSON array is rejected with a 400.
+      const record = await pb.collection("clients").update(clientId, {
+        ...patch,
+        dislikes: serializeTagList(patch.dislikes),
+      });
       return mapClient(record);
     },
     onSuccess: (_client, variables) => {

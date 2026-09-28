@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ChipSelect } from "./ChipSelect";
 import { pb } from "@/lib/pocketbase";
-import type { MealCraftClient } from "@/lib/meals/api";
+import { serializeTagList, type MealCraftClient } from "@/lib/meals/api";
+import { toChipOptions } from "@/lib/meals/dietaryOptions";
+import { useDietaryTags } from "@/hooks/meals/useDietaryTags";
 
 interface NewClientModalProps {
   open: boolean;
@@ -15,18 +17,6 @@ interface NewClientModalProps {
   onCreated: (client: MealCraftClient) => void;
 }
 
-const DIETARY_OPTIONS = [
-  { label: "Vegetarian", value: "vegetarian" },
-  { label: "Vegan", value: "vegan" },
-  { label: "Gluten Free", value: "gluten_free" },
-  { label: "Dairy Free", value: "dairy_free" },
-  { label: "Nut Free", value: "nut_free" },
-  { label: "Low Carb", value: "low_carb" },
-  { label: "High Protein", value: "high_protein" },
-  { label: "Keto", value: "keto" },
-  { label: "Paleo", value: "paleo" },
-  { label: "Halal", value: "halal" },
-];
 
 function parseDislikes(value: string): string[] {
   return Array.from(
@@ -45,6 +35,7 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [dietary, setDietary] = useState<string[]>([]);
+  const { tags: dietaryTags } = useDietaryTags();
   const [dislikesInput, setDislikesInput] = useState("");
   const [householdSize, setHouseholdSize] = useState(1);
   const [notes, setNotes] = useState("");
@@ -86,7 +77,7 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
         name: name.trim(),
         email: email.trim() || "",
         dietary,
-        dislikes: parsedDislikes,
+        dislikes: serializeTagList(parsedDislikes),
         household_size: Number.isFinite(householdSize) && householdSize > 0 ? householdSize : 1,
         notes: notes.trim(),
         active: true,
@@ -160,7 +151,7 @@ export function NewClientModal({ open, onOpenChange, onCreated }: NewClientModal
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-[#424242]">Dietary</label>
-            <ChipSelect options={DIETARY_OPTIONS} selected={dietary} onChange={setDietary} />
+            <ChipSelect options={toChipOptions(dietaryTags)} selected={dietary} onChange={setDietary} />
           </div>
 
           <div>

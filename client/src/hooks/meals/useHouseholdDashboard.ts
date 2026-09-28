@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { RecordModel } from "pocketbase";
 import { pb } from "@/lib/pocketbase";
-import type { MealCraftClient } from "@/lib/meals/api";
+import { parseTagList, type MealCraftClient } from "@/lib/meals/api";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const PAGE_SIZE = 200;
@@ -24,8 +24,8 @@ function escapeFilterValue(value: string): string {
 }
 
 function asStringArray(value: unknown): string[] {
-  if (Array.isArray(value)) return value.map(String).filter(Boolean);
-  return [];
+  // `dietary` is a JSON array; `dislikes` is a comma-separated text field.
+  return parseTagList(value);
 }
 
 function asStatus(value: unknown): MealPlanStatus | null {

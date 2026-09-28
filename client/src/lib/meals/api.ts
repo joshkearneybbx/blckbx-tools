@@ -11,6 +11,21 @@ export function sortMealsByType(meals: MealPlanItem[]): MealPlanItem[] {
   return [...meals].sort((a, b) => (MEAL_TYPE_ORDER[a.meal_type] ?? 99) - (MEAL_TYPE_ORDER[b.meal_type] ?? 99));
 }
 
+/**
+ * `dietary` is a PocketBase JSON field (string[]), but `dislikes` is a plain text
+ * field held as a comma-separated string. These two helpers normalise both ends so
+ * the client model stays a string[] regardless of which shape the record uses.
+ */
+export function parseTagList(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map((item) => String(item).trim()).filter(Boolean);
+  if (typeof value === "string") return value.split(",").map((item) => item.trim()).filter(Boolean);
+  return [];
+}
+
+export function serializeTagList(values: readonly string[]): string {
+  return values.map((value) => value.trim()).filter(Boolean).join(", ");
+}
+
 export interface MealCraftClient {
   id: string;
   name: string;
