@@ -122,6 +122,18 @@ Runs rules 1–6 (striking distance, low CTR, traffic-no-conversions, funnel lea
 gap), stores the evidence behind each item, and never duplicates an item while an open one exists for the
 same rule + page + query. Schedule it however you like (Coolify cron, crontab, GitHub Action).
 
+### Seeded research items (CRO claim audit)
+
+`seed/cro-audit-2026-10-24.json` holds six CRO hypotheses distilled from the BlckBx conversion case-study
+claim audit (24 Oct 2026, in the website repo: `reports/cro/conversion-case-study-claim-audit-2026-10-24.md`).
+Each item keeps the audit's evidence-quality verdict and guardrails (no borrowed logos, no artificial
+urgency, no forecasted lifts) in its `evidence` JSON. Load them with:
+
+```bash
+npm run seed:cro-audit          # POSTs to http://localhost:3000 by default
+DASHBOARD_URL=https://host npm run seed:cro-audit
+```
+
 ---
 
 ## Deployment (Coolify + Cloudflare Zero Trust)
