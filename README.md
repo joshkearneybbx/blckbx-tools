@@ -1,36 +1,166 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BlckBx Growth Dashboard
 
-## Getting Started
+A personal, read-only dashboard that answers four questions:
 
-First, run the development server:
+1. Are we growing, and where is growth coming from?
+2. What do people search for to find us, and what do they do after landing?
+3. Which blog posts earn traffic and conversions?
+4. Are AI assistants (ChatGPT, Claude, Perplexity, Gemini, Copilot) sending us visitors?
+
+Next.js (App Router) + TypeScript + Recharts + Tailwind. Data from PostHog (HogQL Query API) and Google Search Console. Its own Postgres database stores the SEO change log and the opportunities backlog. The dashboard never writes to PostHog or Search Console.
+
+**Current status: running locally in mock-data mode.** Organic numbers replay the real GSC export
+(`blckbx.co.uk-Performance-on-Search-2026-10-23.zip`); PostHog panels show deterministic sample data.
+Everything switches to live data by filling in `.env.local` — no code changes needed.
+
+---
+
+## Quick start (local)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local      # already created in this repo
+docker compose up -d postgres   # Postgres for change log + backlog
+npm run db:push                 # create tables
+npm run dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run build && npm start` for the production build. `npm test` runs the unit tests (50 tests covering
+channel rules, date windows, path joins, impact verdicts, and the mock data layer).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Morning runbook (go live)
 
-## Learn More
+1. **PostHog** — in `.env.local` set:
+   - `POSTHOG_PROJECT_ID` (Project Settings → Project ID)
+   - `POSTHOG_PERSONAL_API_KEY` (Personal API key with **query read** access; keep it server-only)
+   - confirm `POSTHOG_HOST` (EU cloud is `https://eu.posthog.com`)
+2. **Search Console** — set `GSC_SERVICE_ACCOUNT_JSON` (raw service-account JSON or base64), and share the
+   `blckbx.co.uk` GSC property with that service account's email (Settings → Users and permissions → Add user,
+   **Restricted** is enough for read). `GSC_SITE_URL=sc-domain:blckbx.co.uk` covers the subdomains seen in
+   the export (activitiesinlondon, blog, app, …).
+3. **Unset mock mode**: `MOCK_DATA=` (empty) in `.env.local`, restart.
+4. **Confirm these three values** (nobody knows them yet — set them to reality):
+   - `CONVERSION_EVENT` — currently `signed_up`. The site has a `/payment-successful/` page, so this may be wrong.
+   - `FUNNEL_PRICING_PATH` / `FUNNEL_SIGNUP_START_PATH` — currently `/pricing/` and `/signup/`.
+   - `BRAND_TERMS` — currently `blckbx,blck bx,blkbx,blackbx,black bx,blk bx,blcbx` (the export shows many misspellings).
 
-To learn more about Next.js, take a look at the following resources:
+### Verification checklist (spec section 7)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- [ ] KPI cards match the same figures computed directly in PostHog for a test range (within 1%).
+- [ ] Organic clicks match the GSC UI for the same range (GSC lags 2 days; the UI notes this).
+- [ ] Switching 7 / 28 / 90 days updates every panel and every change percentage.
+- [ ] Channel rules: see `tests/classify.test.ts` (one sample per channel, all passing).
+- [ ] Clicking a channel filters the traffic chart and the blog table.
+- [ ] Blog joins correct for ≥5 known posts; unmatched paths listed under the blog table (and in server logs).
+- [ ] AI panel shows zero rows without errors when no AI traffic exists.
+- [ ] If PostHog is unreachable the GSC panels still load, and the reverse (each panel fails in isolation).
+- [ ] No API key in the browser network tab or the JS bundle (verified: only env var *names* appear, in UI text).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## What was built (and where)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Spec | Where |
+|---|---|
+| 5.1 KPI row (visitors, signups, conversion, organic clicks + sparklines) | `app/page.tsx`, `components/KpiCard.tsx` |
+| 5.2 Traffic chart (visitors + GSC clicks, ship markers, data-table fallback) | `components/TrafficChart.tsx` |
+| 5.3 Search queries (branded toggle, striking distance, sortable) | `components/QueryTable.tsx` |
+| 5.4 Channel mix (multiIf rules server-side, click-to-filter) | `lib/classify.ts`, `components/ChannelMix.tsx` |
+| 5.5 Signup funnel (`funnel.config.ts` step paths, largest drop) | `components/Funnel.tsx` |
+| 5.6 AI assistant referrals (per-assistant, landing pages, trend, floor-not-total note) | `components/AiReferrals.tsx` |
+| 5.7 Blog analysis (sitemap + GSC + PostHog join, signups-from-readers, unmatched-path log) | `lib/blog.ts`, `components/BlogTable.tsx` |
+| 11 SEO change log (DB table, write API, import, impact measurement, chart markers) | `lib/db/`, `lib/seoImpact.ts`, `app/changes/`, `app/api/seo-changes/` |
+| 12 Opportunities backlog (rules engine, dedup, status flow, ICE, copy brief) | `lib/opportunities.ts`, `app/backlog/`, `app/api/opportunities/`, `app/api/cron/opportunities/` |
+| 13 Skills tab | `app/skills/` — **listed but not wired** (see gaps below) |
+| Auth (optional password) | `proxy.ts`, `app/login/` |
+| Mock data (real GSC export) | `lib/mock/`, `lib/fixtures/gsc-export.json`, `scripts/build-gsc-fixture.mjs` |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Every API route accepts `?range=7|28|90` and returns current **and** previous period. GSC routes cache
+1 h (`revalidate = 3600`), PostHog routes 5 min (`revalidate = 300`). Panels load independently and fail
+independently, each with its own error + retry.
+
+---
+
+## Logging SEO changes (instruction for the coding agent)
+
+> After shipping any change to titles, meta descriptions, headings, content, internal links, schema,
+> redirects, canonicals, sitemap, CTAs, forms, layout, or page speed, POST one entry per page to
+> `/api/seo-changes` with the before and after values, the hypothesis, and the commit SHA. For site-wide
+> changes, use `page_path: "*"`.
+
+```bash
+curl -X POST https://<dashboard-host>/api/seo-changes \
+  -H "Authorization: Bearer $SEO_LOG_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "shipped_at": "2026-10-25",
+    "page_path": "/blog/some-post/",
+    "change_type": "title",
+    "summary": "Front-loaded the main keyword in the title",
+    "before": "Old title",
+    "after": "New title",
+    "hypothesis": "If we X, then CTR will improve because Y",
+    "target_metric": "ctr",
+    "commit_sha": "abc123",
+    "source": "coding_agent"
+  }'
+```
+
+Bulk entries: send a JSON array. Backfill: POST `seo-changes.jsonl` content to `/api/seo-changes/import`
+(same token) — duplicates by `commit_sha` + `page_path` + `change_type` are skipped. Logging with
+`opportunity_id` moves that backlog item to **shipped** automatically.
+
+## Nightly opportunities job
+
+```bash
+curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<dashboard-host>/api/cron/opportunities
+```
+
+Runs rules 1–6 (striking distance, low CTR, traffic-no-conversions, funnel leak, decaying posts, content
+gap), stores the evidence behind each item, and never duplicates an item while an open one exists for the
+same rule + page + query. Schedule it however you like (Coolify cron, crontab, GitHub Action).
+
+---
+
+## Deployment (Coolify + Cloudflare Zero Trust)
+
+`Dockerfile` builds a standalone Next.js image; `docker-compose.yaml` runs app + Postgres. On Coolify:
+
+1. Create a Postgres database (or keep the compose one) and set `DATABASE_URL`.
+2. Set every env var from `.env.example` (this file is the contract).
+3. Run `npm run db:push` once against the production `DATABASE_URL` (or run the container with
+   `npx drizzle-kit push` in a one-off shell).
+4. Put Cloudflare Zero Trust in front of the domain. `DASHBOARD_PASSWORD` can stay empty then — the app's
+   own password is optional defense-in-depth and tested both ways.
+5. Schedule the nightly job (above). No Vercel anywhere.
+
+---
+
+## Known gaps / decisions to make
+
+1. **Skills tab (spec §13) is not wired.** It needs `@earendil-works/pi-durable` (experimental) with pinned
+   versions and a durable-harness integration. The config (`skills.config.ts`) and UI are in place and the
+   read-only tool contract is respected (no bash/write/edit), but runs are disabled. Decide whether it's
+   worth building (spec §10 says decide after seeing how much AI traffic arrives).
+2. **Funnel + conversion event are placeholders** (see morning runbook) — change the env values, no code.
+3. **Opportunity rule 7 (mobile gap)** needs device-level conversion per page and isn't generated yet
+   (rules 1–6 are). The content-gap rule approximates "no page ranks above 20" from query position alone;
+   a proper query×page crosstab would improve it.
+4. **Query table has no per-row "last change" column** (spec §11.4) — queries aren't pages, so it needs the
+   GSC query×page crosstab to map them. The blog table has the column.
+5. **Change impact for `conversion_rate`** compares PostHog reader→signup before/after; time-on-page uses
+   `$pageleave` when present and shows "n/a" otherwise (never estimated). Spec 5.7 rule.
+6. **`blckbx.co.uk/sitemap.xml` currently 404s in production** (the Wagtail view may not be deployed yet).
+   The blog panel falls back to GSC-known pages when the sitemap can't be read; point `SITEMAP_URLS` at a
+   working sitemap when it ships. `blog.blckbx.co.uk` is a 2023 HubSpot blog with 2 posts and is included
+   via `BLOG_HOSTS`.
+7. **Titles in the blog table come from URL slugs** (title-case). If real titles matter, the post list can
+   read `<title>` from each page or a CMS field.
+
+## AI assistant tracking (spec §10)
+
+The referral panel measures the visible slice only: visits where the assistant sent a referrer. Many
+AI-driven visits arrive as Direct, so treat the panel as a floor, not a total. Brand-mention tracking in
+assistant answers (a fixed list of buying-intent prompts run on a schedule) is deliberately not built yet.

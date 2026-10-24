@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Route segments use `export const revalidate` for panel caching (spec 4),
+  // which cacheComponents does not allow.
+  cacheComponents: false,
+  // Standalone output for the Docker image (Coolify).
+  output: "standalone",
   turbopack: {
     rules: {
       "*.css": {

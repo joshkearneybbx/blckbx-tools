@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: blckbx
+      POSTGRES_PASSWORD: blckbx
+      POSTGRES_DB: blckbx_growth
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blckbx -d blckbx_growth"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://blckbx:blckbx@postgres:5432/blckbx_growth
+    env_file:
+      - .env.local
+    ports:
+      - "3000:3000"
+    # The nightly opportunities job (see README for external cron):
+    # curl -X POST -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/opportunities
+
+volumes:
+  pgdata:
