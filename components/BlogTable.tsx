@@ -109,20 +109,20 @@ export function BlogTable({ rows, unmatched }: { rows: BlogRowData[]; unmatched:
         </label>
       </div>
       <div className="-mx-5 overflow-x-auto px-5">
-        <table className="w-full min-w-[900px] text-left text-sm">
+        <table className="w-full min-w-[1040px] text-left text-sm">
           <thead>
             <tr>
               {COLUMNS.map(([key, label]) => (
-                <th key={key} className={`pre-heading-sm pb-1 ${key === 'title' ? '' : 'text-right'}`}>
+                <th key={key} className={`pre-heading-sm whitespace-nowrap px-2.5 pb-1 ${key === 'title' ? '' : 'text-right'}`}>
                   <button type="button" onClick={() => toggleSort(key)} className="hover:opacity-70">
                     {label}
                     {sort.key === key ? (sort.dir === 'desc' ? ' ↓' : ' ↑') : ''}
                   </button>
                 </th>
               ))}
-              <th className="pre-heading-sm pb-1 text-right">Time on page</th>
-              <th className="pre-heading-sm pb-1 text-right">Signups</th>
-              <th className="pre-heading-sm pb-1">Last change</th>
+              <th className="pre-heading-sm whitespace-nowrap px-2.5 pb-1 text-right">Time on page</th>
+              <th className="pre-heading-sm whitespace-nowrap px-2.5 pb-1 text-right">Signups</th>
+              <th className="pre-heading-sm whitespace-nowrap px-2.5 pb-1">Last change</th>
             </tr>
           </thead>
           <tbody>
@@ -132,29 +132,29 @@ export function BlogTable({ rows, unmatched }: { rows: BlogRowData[]; unmatched:
                 className="border-t border-[#e7e5e4]"
                 style={flaggedPaths.has(r.path) ? { background: 'var(--wash)' } : undefined}
               >
-                <td className="max-w-[260px] py-2">
+                <td className="max-w-[300px] px-2.5 py-2">
                   <p className="truncate font-medium text-[#171717]">{r.title}</p>
                   <p className="truncate text-[11px] text-[#696969]">
                     {r.path}
                     {r.publishedAt && <span className="ml-1">· {formatDateLondon(r.publishedAt, { year: 'numeric' })}</span>}
                   </p>
                 </td>
-                <td className="py-2 text-right tabular-nums">{num(r.organicClicks, formatNumber)}</td>
-                <td className="py-2 text-right tabular-nums">{num(r.impressions, formatNumber)}</td>
-                <td className="py-2 text-right tabular-nums">{num(r.ctr, (v) => formatPct(v, 1))}</td>
-                <td className="py-2 text-right tabular-nums">{num(r.position, (v) => v.toFixed(1))}</td>
-                <td className="py-2 text-right tabular-nums">{num(r.pageviews, formatNumber)}</td>
-                <td className="py-2 text-right tabular-nums">{num(r.readers, formatNumber)}</td>
-                <td className="py-2 text-right tabular-nums">{num(r.readerToSignupRate, (v) => formatPct(v, 1))}</td>
-                <td className="py-2 text-right tabular-nums">
+                <td className="whitespace-nowrap px-2.5 py-2 text-right tabular-nums">{num(r.organicClicks, formatNumber)}</td>
+                <td className="whitespace-nowrap px-2.5 py-2 text-right tabular-nums">{num(r.impressions, formatNumber)}</td>
+                <td className="whitespace-nowrap px-2.5 py-2 text-right tabular-nums">{num(r.ctr, (v) => formatPct(v, 1))}</td>
+                <td className="whitespace-nowrap px-2.5 py-2 text-right tabular-nums">{num(r.position, (v) => v.toFixed(1))}</td>
+                <td className="whitespace-nowrap px-2.5 py-2 text-right tabular-nums">{num(r.pageviews, formatNumber)}</td>
+                <td className="whitespace-nowrap px-2.5 py-2 text-right tabular-nums">{num(r.readers, formatNumber)}</td>
+                <td className="whitespace-nowrap px-2.5 py-2 text-right tabular-nums">{num(r.readerToSignupRate, (v) => formatPct(v, 1))}</td>
+                <td className="whitespace-nowrap px-2.5 py-2 text-right tabular-nums">
                   {r.avgTimeOnPageSeconds == null ? (
                     <span style={{ color: 'var(--muted)', opacity: 0.6 }}>n/a</span>
                   ) : (
                     `${Math.round(r.avgTimeOnPageSeconds)}s`
                   )}
                 </td>
-                <td className="py-2 text-right tabular-nums">{num(r.signupsFromReaders, formatNumber)}</td>
-                <td className="max-w-[160px] truncate py-2 text-[11px] text-[#696969]">
+                <td className="whitespace-nowrap px-2.5 py-2 text-right tabular-nums">{num(r.signupsFromReaders, formatNumber)}</td>
+                <td className="max-w-[180px] truncate px-2.5 py-2 text-[11px] text-[#696969]">
                   {r.lastChange ? `${r.lastChange.summary}${r.lastChange.result ? ` (${r.lastChange.result})` : ''}` : '—'}
                 </td>
               </tr>

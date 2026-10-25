@@ -141,17 +141,17 @@ export function AiReferrals({
           <table className="w-full text-left text-sm">
             <thead>
               <tr>
-                <th className="pre-heading-sm pb-1">Path</th>
-                <th className="pre-heading-sm pb-1 text-right">Visitors</th>
-                <th className="pre-heading-sm pb-1 text-right">Signups</th>
+                <th className="pre-heading-sm px-2.5 pb-1">Path</th>
+                <th className="pre-heading-sm px-2.5 pb-1 text-right">Visitors</th>
+                <th className="pre-heading-sm px-2.5 pb-1 text-right">Signups</th>
               </tr>
             </thead>
             <tbody>
               {current.topLandingPages.map((p) => (
                 <tr key={p.path} className="border-t border-[#e7e5e4]">
-                  <td className="max-w-[280px] truncate py-1.5 text-[#404040]">{p.path}</td>
-                  <td className="py-1.5 text-right tabular-nums">{formatNumber(p.visitors)}</td>
-                  <td className="py-1.5 text-right tabular-nums">{formatNumber(p.signups)}</td>
+                  <td className="max-w-[280px] truncate px-2.5 py-1.5 text-[#404040]">{p.path}</td>
+                  <td className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums">{formatNumber(p.visitors)}</td>
+                  <td className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums">{formatNumber(p.signups)}</td>
                 </tr>
               ))}
             </tbody>

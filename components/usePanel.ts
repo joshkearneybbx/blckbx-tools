@@ -14,7 +14,8 @@ export function usePanel<T>(path: string, range: number, channel?: string | null
   const [nonce, setNonce] = useState(0);
   const params = new URLSearchParams({ range: String(range) });
   if (channel) params.set('channel', channel);
-  const key = `${path}?${params}${nonce ? `&n=${nonce}` : ''}`;
+  const sep = path.includes('?') ? '&' : '?';
+  const key = `${path}${sep}${params}${nonce ? `&n=${nonce}` : ''}`;
 
   // Result is stored with the key it belongs to; anything else means "loading".
   const [result, setResult] = useState<{ key: string; data?: T; error?: string }>({ key: '' });

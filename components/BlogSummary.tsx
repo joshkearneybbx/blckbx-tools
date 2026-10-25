@@ -25,8 +25,8 @@ export function BlogSummary({ summary }: { summary: BlogSummaryData }) {
   return (
     <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
       {cards.map((c) => (
-        <div key={c.label} className="wash p-3">
-          <p className="pre-heading-sm">{c.label}</p>
+        <div key={c.label} className="wash flex flex-col p-3">
+          <p className="pre-heading-sm" style={{ minHeight: '2.8em' }}>{c.label}</p>
           <p
             className="mt-1 text-[20px] font-semibold tabular-nums"
             style={{ color: 'var(--graphite)', lineHeight: 1.15 }}

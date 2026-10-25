@@ -196,18 +196,18 @@ export default function ChangesPage() {
         </div>
 
         {filtered.length === 0 && !loading ? (
-          <p className="body-copy">No changes match these filters.</p>
+          <p className="body-copy">{rows.length === 0 ? 'No changes logged yet. Log the first one with POST /api/seo-changes.' : 'No changes match these filters.'}</p>
         ) : (
           <div className="-mx-5 overflow-x-auto px-5">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
                 <tr>
-                  <th className="pre-heading-sm pb-1">Date</th>
-                  <th className="pre-heading-sm pb-1">Page</th>
-                  <th className="pre-heading-sm pb-1">Type</th>
-                  <th className="pre-heading-sm pb-1">Summary</th>
-                  <th className="pre-heading-sm pb-1">Target</th>
-                  <th className="pre-heading-sm pb-1">Result</th>
+                  <th className="pre-heading-sm whitespace-nowrap px-2.5 pb-1">Date</th>
+                  <th className="pre-heading-sm whitespace-nowrap px-2.5 pb-1">Page</th>
+                  <th className="pre-heading-sm whitespace-nowrap px-2.5 pb-1">Type</th>
+                  <th className="pre-heading-sm whitespace-nowrap px-2.5 pb-1">Summary</th>
+                  <th className="pre-heading-sm whitespace-nowrap px-2.5 pb-1">Target</th>
+                  <th className="pre-heading-sm whitespace-nowrap px-2.5 pb-1">Result</th>
                 </tr>
               </thead>
               <tbody>
@@ -220,12 +220,12 @@ export default function ChangesPage() {
                         className="cursor-pointer border-t border-[#e7e5e4] hover:bg-[#f7f5f2]"
                         onClick={() => setOpenId(open ? null : c.id)}
                       >
-                        <td className="whitespace-nowrap py-2">{formatDateLondon(c.shippedAt, { year: 'numeric' })}</td>
-                        <td className="max-w-[160px] truncate py-2">{c.pagePath}</td>
-                        <td className="py-2">{c.changeType.replace('_', ' ')}</td>
-                        <td className="max-w-[260px] truncate py-2">{c.summary}</td>
-                        <td className="py-2">{c.targetMetric.replace('_', ' ')}</td>
-                        <td className="py-2">
+                        <td className="whitespace-nowrap px-2.5 py-2">{formatDateLondon(c.shippedAt, { year: 'numeric' })}</td>
+                        <td className="max-w-[160px] truncate px-2.5 py-2">{c.pagePath}</td>
+                        <td className="whitespace-nowrap px-2.5 py-2">{c.changeType.replace('_', ' ')}</td>
+                        <td className="max-w-[260px] truncate px-2.5 py-2">{c.summary}</td>
+                        <td className="whitespace-nowrap px-2.5 py-2">{c.targetMetric.replace('_', ' ')}</td>
+                        <td className="whitespace-nowrap px-2.5 py-2">
                           <span className={`pre-heading-sm px-2 py-1 ${VERDICT_STYLE[verdictOf(c.id)] ?? ''}`}>
                             {verdictOf(c.id)}
                             {impact?.partial && impact.verdict !== 'Measuring' ? ' (partial)' : ''}
@@ -304,17 +304,20 @@ export default function ChangesPage() {
       </Panel>
 
       <Panel title="Which change types work best" source="Dashboard" loading={loading} error={undefined}>
-        <ul className="diamond space-y-1">
-          {byType.map(([type, v]) => (
-            <li key={type} className="compact">
-              <span className="capitalize">{type.replace('_', ' ')}</span>
-              <span className="ml-2 text-sm tabular-nums text-[#696969]">
-                {v.improved} improved / {v.total} total
-              </span>
-            </li>
-          ))}
-          {byType.length === 0 && <li className="compact text-[#696969]">No changes logged yet.</li>}
-        </ul>
+        {byType.length === 0 ? (
+          <p className="body-copy">No changes logged yet.</p>
+        ) : (
+          <ul className="diamond space-y-1">
+            {byType.map(([type, v]) => (
+              <li key={type} className="compact">
+                <span className="capitalize">{type.replace('_', ' ')}</span>
+                <span className="ml-2 text-sm tabular-nums text-[#696969]">
+                  {v.improved} improved / {v.total} total
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </Panel>
     </div>
   );

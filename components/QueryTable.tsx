@@ -93,7 +93,7 @@ export function QueryTable({ rows, brandTerms, lastChanges }: QueryTableProps) {
                   ['clicksChange', 'Change'],
                 ] as [SortKey, string][]
               ).map(([key, label]) => (
-                <th key={key} className={`pre-heading-sm pb-1 ${key === 'query' ? '' : 'text-right'}`}>
+                <th key={key} className={`pre-heading-sm whitespace-nowrap px-2.5 pb-1 ${key === 'query' ? '' : 'text-right'}`}>
                   <button type="button" onClick={() => toggleSort(key)} className="hover:opacity-70">
                     {label}
                     {arrow(key)}
@@ -109,7 +109,7 @@ export function QueryTable({ rows, brandTerms, lastChanges }: QueryTableProps) {
                 className="border-t border-[#e7e5e4]"
                 style={r.strikingDistance ? { background: 'var(--wash)' } : undefined}
               >
-                <td className="max-w-[240px] truncate py-1.5 text-[#171717]">
+                <td className="max-w-[240px] truncate px-2.5 py-1.5 text-[#171717]">
                   {r.query}
                   {r.branded && (
                     <span className="pre-heading-sm ml-1.5 border border-[#e7e5e4] px-1 py-0.5" style={{ letterSpacing: '1px' }}>
@@ -128,12 +128,12 @@ export function QueryTable({ rows, brandTerms, lastChanges }: QueryTableProps) {
                     <span className="ml-1 text-[10px] text-[#696969]">· {lastChanges[r.query].summary}</span>
                   )}
                 </td>
-                <td className="py-1.5 text-right tabular-nums">{formatNumber(r.clicks)}</td>
-                <td className="py-1.5 text-right tabular-nums">{formatNumber(r.impressions)}</td>
-                <td className="py-1.5 text-right tabular-nums">{formatPct(r.ctr, 1)}</td>
-                <td className="py-1.5 text-right tabular-nums">{r.position.toFixed(1)}</td>
+                <td className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums">{formatNumber(r.clicks)}</td>
+                <td className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums">{formatNumber(r.impressions)}</td>
+                <td className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums">{formatPct(r.ctr, 1)}</td>
+                <td className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums">{r.position.toFixed(1)}</td>
                 <td
-                  className="py-1.5 text-right tabular-nums"
+                  className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums"
                   style={{
                     color:
                       r.clicksChange == null

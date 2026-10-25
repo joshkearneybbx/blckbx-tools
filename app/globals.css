@@ -124,7 +124,9 @@ body {
 }
 
 .btn-primary:disabled {
-  opacity: 0.45;
+  background: var(--muted);
+  opacity: 1;
+  cursor: not-allowed;
 }
 
 /* compact black button (scaled primary for dense UI) */
