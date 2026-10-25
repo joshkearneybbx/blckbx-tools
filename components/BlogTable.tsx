@@ -113,16 +113,16 @@ export function BlogTable({ rows, unmatched }: { rows: BlogRowData[]; unmatched:
           <thead>
             <tr>
               {COLUMNS.map(([key, label]) => (
-                <th key={key} className={`pre-heading-sm whitespace-nowrap px-2 pb-1 ${key === 'title' ? '' : 'text-right'}`}>
+                <th key={key} className={`pre-heading-sm px-2 pb-1 ${key === 'title' ? '' : 'text-right'}`}>
                   <button type="button" onClick={() => toggleSort(key)} className="hover:opacity-70">
                     {label}
                     {sort.key === key ? (sort.dir === 'desc' ? ' ↓' : ' ↑') : ''}
                   </button>
                 </th>
               ))}
-              <th className="pre-heading-sm whitespace-nowrap px-2 pb-1 text-right">Time on page</th>
-              <th className="pre-heading-sm whitespace-nowrap px-2 pb-1 text-right">Signups</th>
-              <th className="pre-heading-sm whitespace-nowrap px-2 pb-1">Last change</th>
+              <th className="pre-heading-sm px-2 pb-1 text-right">Time on page</th>
+              <th className="pre-heading-sm px-2 pb-1 text-right">Signups</th>
+              <th className="pre-heading-sm px-2 pb-1">Last change</th>
             </tr>
           </thead>
           <tbody>
@@ -154,7 +154,7 @@ export function BlogTable({ rows, unmatched }: { rows: BlogRowData[]; unmatched:
                   )}
                 </td>
                 <td className="whitespace-nowrap px-2 py-2 text-right tabular-nums">{num(r.signupsFromReaders, formatNumber)}</td>
-                <td className="max-w-[150px] truncate px-2 py-2 text-[11px] text-[#696969]">
+                <td className="max-w-[120px] truncate px-2 py-2 text-[11px] text-[#696969]">
                   {r.lastChange ? `${r.lastChange.summary}${r.lastChange.result ? ` (${r.lastChange.result})` : ''}` : '—'}
                 </td>
               </tr>
