@@ -115,6 +115,19 @@ function channelSubquerySelect(channel: Channel | null | undefined, env = getEnv
   ) WHERE channel = '${channel.replace(/'/g, "''")}' GROUP BY day ORDER BY day`;
 }
 
+/** Daily rows zero-filled across the whole period (HogQL omits empty days). */
+function zeroFill(rows: [string, number][], p: Period): { date: string; value: number }[] {
+  const byDate = new Map(rows);
+  const out: { date: string; value: number }[] = [];
+  const startMs = Date.parse(`${p.start}T00:00:00Z`);
+  const endMs = Date.parse(`${p.end}T00:00:00Z`);
+  for (let t = startMs; t <= endMs; t += 86_400_000) {
+    const date = new Date(t).toISOString().slice(0, 10);
+    out.push({ date, value: byDate.get(date) ?? 0 });
+  }
+  return out;
+}
+
 export async function getPosthogTraffic(range: RangeParam, channel?: Channel | null) {
   const env = getEnv();
   const windows = getRanges(range).posthog;
@@ -137,9 +150,14 @@ export async function getPosthogTraffic(range: RangeParam, channel?: Channel | n
       { start: `${p.start} 00:00:00`, end: `${p.end} 23:59:59` }
     );
   const [cur, prev] = await Promise.all([dailyQuery(windows.current), dailyQuery(windows.previous)]);
+  const asDaily = (rows: unknown[][], p: Period) =>
+    zeroFill(rows.map((r) => [String(r[0]), Number(r[1])] as [string, number]), p).map((d) => ({
+      date: d.date,
+      visitors: d.value,
+    }));
   return {
-    current: { daily: cur.results.map((r) => ({ date: String(r[0]), visitors: Number(r[1]) })) },
-    previous: { daily: prev.results.map((r) => ({ date: String(r[0]), visitors: Number(r[1]) })) },
+    current: { daily: asDaily(cur.results, windows.current) },
+    previous: { daily: asDaily(prev.results, windows.previous) },
     range: { days: range },
   };
 }
@@ -335,19 +353,45 @@ export async function getPosthogKpis(range: RangeParam, channel?: Channel | null
       }
     );
 
-  const [cur, prev] = await Promise.all([dailyQuery(windows.current), dailyQuery(windows.previous)]);
-  const shape = (rows: unknown[][]) => {
-    const sparkVisitors = rows.map((r) => ({ date: String(r[0]), value: Number(r[1]) }));
-    const sparkSignups = rows.map((r) => ({ date: String(r[0]), value: Number(r[2]) }));
-    const visitors = sparkVisitors.reduce((s, x) => s + x.value, 0);
-    const signups = sparkSignups.reduce((s, x) => s + x.value, 0);
+  const [cur, prev, totals] = await Promise.all([
+    dailyQuery(windows.current),
+    dailyQuery(windows.previous),
+    // Window-level uniques (spec 5.1): summing daily uniques double-counts
+    // people who visit on several days.
+    runHogQL(
+      `SELECT
+         uniqIf(person_id, event = '$pageview' AND timestamp >= toDateTime({cStart}) AND timestamp <= toDateTime({cEnd})) AS v_now,
+         countIf(event = {conv} AND timestamp >= toDateTime({cStart}) AND timestamp <= toDateTime({cEnd})) AS s_now,
+         uniqIf(person_id, event = '$pageview' AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({pEnd})) AS v_prev,
+         countIf(event = {conv} AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({pEnd})) AS s_prev
+       FROM events
+       WHERE event IN ('$pageview', {conv})
+         AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})`,
+      {
+        conv: env.conversionEvent,
+        pStart: `${windows.previous.start} 00:00:00`,
+        pEnd: `${windows.previous.end} 23:59:59`,
+        cStart: `${windows.current.start} 00:00:00`,
+        cEnd: `${windows.current.end} 23:59:59`,
+      }
+    ),
+  ]);
+
+  const shape = (rows: unknown[][], p: Period, t: { v: number; s: number }) => {
+    const sparkVisitors = zeroFill(rows.map((r) => [String(r[0]), Number(r[1])]), p);
+    const sparkSignups = zeroFill(rows.map((r) => [String(r[0]), Number(r[2])]), p);
     return {
-      visitors,
-      signups,
-      conversion: visitors > 0 ? signups / visitors : 0,
+      visitors: t.v,
+      signups: t.s,
+      conversion: t.v > 0 ? t.s / t.v : 0,
       spark: { visitors: sparkVisitors, signups: sparkSignups },
     };
   };
-  return { current: shape(cur.results), previous: shape(prev.results), range: { days: range } };
+  const t = totals.results[0] ?? [];
+  return {
+    current: shape(cur.results, windows.current, { v: Number(t[0] ?? 0), s: Number(t[1] ?? 0) }),
+    previous: shape(prev.results, windows.previous, { v: Number(t[2] ?? 0), s: Number(t[3] ?? 0) }),
+    range: { days: range },
+  };
 }
 

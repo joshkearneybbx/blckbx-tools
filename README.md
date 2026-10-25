@@ -9,9 +9,12 @@ A personal, read-only dashboard that answers four questions:
 
 Next.js (App Router) + TypeScript + Recharts + Tailwind. Data from PostHog (HogQL Query API) and Google Search Console. Its own Postgres database stores the SEO change log and the opportunities backlog. The dashboard never writes to PostHog or Search Console.
 
-**Current status: running locally in mock-data mode.** Organic numbers replay the real GSC export
-(`blckbx.co.uk-Performance-on-Search-2026-10-23.zip`); PostHog panels show deterministic sample data.
-Everything switches to live data by filling in `.env.local` — no code changes needed.
+**Current status: PostHog is connected live (project 117202, verified — KPI panels match direct HogQL
+queries to 0.00% on 7/28/90-day ranges). Search Console runs on the real GSC export fixture until the
+service account arrives** (`MOCK_GSC=1`; the banner shows per-source status). Note: the PostHog project
+currently receives **product** data (client.blckbx.co.uk + the mobile app), not marketing-site data —
+blckbx.co.uk is not instrumented yet, so website visitor/signup panels show small real numbers and zero
+conversions until the snippet ships (see Known gaps).
 
 ---
 
@@ -153,6 +156,13 @@ DASHBOARD_URL=https://host npm run seed:cro-audit
 ---
 
 ## Known gaps / decisions to make
+
+0. **The marketing site is not instrumented in PostHog yet.** Project 117202 receives events from
+   `client.blckbx.co.uk` and the mobile app (Application Opened etc.), plus a little localhost dev traffic —
+   not from `blckbx.co.uk`. Until the posthog-js snippet ships on the marketing site, the PostHog half of the
+dashboard shows real-but-product data (e.g. 23 web visitors/28d) and no conversions. Also no signup event
+   exists yet: `CONVERSION_EVENT=signed_up` matches nothing. Next step: add the snippet + fire `signed_up`
+on join completion (or name the real event and update `.env.local`).
 
 1. **Skills tab (spec §13) is not wired.** It needs `@earendil-works/pi-durable` (experimental) with pinned
    versions and a durable-harness integration. The config (`skills.config.ts`) and UI are in place and the

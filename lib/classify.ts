@@ -15,11 +15,7 @@ export interface SessionProps {
 const containsDomain = (domain: string | null | undefined, list: string[]): boolean => {
   if (!domain) return false;
   const d = domain.toLowerCase();
-  return list.some((entry) => {
-    const e = entry.toLowerCase();
-    // "google." style entries are prefixes; exact entries match on contains.
-    return e.endsWith('.') ? d.startsWith(e) || d.includes(`.${e}`) : d.includes(e);
-  });
+  return list.some((entry) => d.includes(entry.toLowerCase()));
 };
 
 export function classifyChannel(
@@ -55,28 +51,28 @@ export function classifyChannel(
 }
 
 /**
- * HogQL multiIf expression mirroring the rules above.
- * `$referring_domain` / UTM props are substituted as columns; the domain
- * lists are baked in server-side from env (never from user input).
+ * HogQL multiIf expression mirroring the rules above (substring match on the
+ * referring domain, like the spec's own SQL). Domain lists are baked in
+ * server-side from env (never from user input).
  */
 export function channelMultiIfHogQL(config: {
   aiReferrerDomains: string[];
   searchEngineDomains: string[];
   socialDomains: string[];
 }): string {
-  const sqlList = (list: string[]) => list.map((d) => `'${d.replace(/'/g, "''")}'`).join(', ');
+  const q = (s: string) => `'${s.toLowerCase().replace(/'/g, "''")}'`;
+  const domain = `lower(coalesce(properties.$referring_domain, ''))`;
+  const source = `lower(coalesce(properties.utm_source, ''))`;
+  const medium = `lower(coalesce(properties.utm_medium, ''))`;
+  const anyOf = (hay: string, list: string[]) =>
+    list.length === 0 ? 'false' : `(${list.map((e) => `position(${hay}, ${q(e)}) > 0`).join(' OR ')})`;
   return `multiIf(
-    properties.utm_medium = 'cpc' OR startsWith(properties.utm_medium, 'paid'), 'Paid',
-    properties.utm_medium = 'email', 'Email',
-    hasAny(${sqlList(config.aiReferrerDomains)}, arrayConcat(
-      [properties.utm_source], splitByChar(',', properties.$referring_domain))), 'AI assistants',
-    arrayExists(x -> ${config.searchEngineDomains
-      .map((d) => `position(x, '${d.replace(/'/g, "''")}') > 0`)
-      .join(' OR ')}, splitByChar(',', properties.$referring_domain)), 'Organic search',
-    arrayExists(x -> ${config.socialDomains
-      .map((d) => `position(x, '${d.replace(/'/g, "''")}') > 0`)
-      .join(' OR ')}, splitByChar(',', properties.$referring_domain)), 'Social',
-    NOT empty(properties.$referring_domain), 'Referral',
+    ${medium} = 'cpc' OR startsWith(${medium}, 'paid'), 'Paid',
+    ${medium} = 'email', 'Email',
+    ${anyOf(domain, config.aiReferrerDomains)} OR ${anyOf(source, config.aiReferrerDomains)}, 'AI assistants',
+    ${anyOf(domain, config.searchEngineDomains)}, 'Organic search',
+    ${anyOf(domain, config.socialDomains)}, 'Social',
+    notEmpty(${domain}), 'Referral',
     'Direct')`;
 }
 
