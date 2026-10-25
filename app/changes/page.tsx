@@ -35,17 +35,17 @@ interface Impact {
   disclaimer: string;
 }
 
-const VERDICT_COLORS: Record<string, string> = {
-  Improved: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
-  'No clear change': 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300',
-  Worse: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
-  Measuring: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-  Partial: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-  'Not enough data': 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800',
+const VERDICT_STYLE: Record<string, string> = {
+  Improved: 'border border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d]',
+  'No clear change': 'border border-[#e7e5e4] bg-[#f7f5f2] text-[#696969]',
+  Worse: 'border border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]',
+  Measuring: 'border border-[#e7e5e4] bg-white text-[#898479]',
+  Partial: 'border border-[#e7e5e4] bg-white text-[#898479]',
+  'Not enough data': 'border border-[#e7e5e4] bg-white text-[#696969]',
 };
 
 function MiniChart({ series, shipDate }: { series: { date: string; value: number }[]; shipDate: string }) {
-  if (series.length < 2) return <p className="text-xs text-zinc-400">Not enough daily data for a chart.</p>;
+  if (series.length < 2) return <p className="text-xs text-[#696969]">Not enough daily data for a chart.</p>;
   const w = 320;
   const h = 80;
   const values = series.map((p) => p.value);
@@ -58,12 +58,12 @@ function MiniChart({ series, shipDate }: { series: { date: string; value: number
   const shipIdx = series.findIndex((p) => p.date >= shipDate);
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-md" role="img" aria-label={`Target metric over time, change shipped ${shipDate}`}>
-      <path d={d} fill="none" stroke="#4f46e5" strokeWidth="1.5" />
+      <path d={d} fill="none" stroke="#171717" strokeWidth="1.5" />
       {shipIdx >= 0 && (
         <g>
-          <line x1={x(shipIdx)} y1={0} x2={x(shipIdx)} y2={h} stroke="#f59e0b" strokeDasharray="3 3" />
-          <text x={x(shipIdx) + 3} y={10} fontSize="8" fill="#b45309">
-            shipped
+          <line x1={x(shipIdx)} y1={0} x2={x(shipIdx)} y2={h} stroke="#898479" strokeDasharray="3 3" />
+          <text x={x(shipIdx) + 3} y={10} fontSize="8" fill="#898479" letterSpacing="1">
+            ◇ SHIPPED
           </text>
         </g>
       )}
@@ -124,41 +124,47 @@ export default function ChangesPage() {
   }, [rows, impacts]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">SEO change log</h1>
-        <p className="text-sm text-zinc-500">
-          Every SEO and CRO change, and whether it worked. Impact is a 28-day before/after comparison — not a
-          controlled test.
+        <p className="pre-heading">Measurement</p>
+        <h1 className="heading-1 mt-1">SEO change log</h1>
+        <p className="body-copy mt-2 max-w-2xl">
+          Every SEO and CRO change, and whether it worked. Impact is a 28-day before/after comparison —
+          not a controlled test.
         </p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-xs uppercase tracking-wide text-zinc-500">Changes logged</p>
-          <p className="text-xl font-semibold tabular-nums">{rows.length}</p>
+        <div className="surface p-4">
+          <p className="pre-heading-sm">Changes logged</p>
+          <p className="mt-1 text-[28px] font-semibold tabular-nums" style={{ color: 'var(--graphite)', lineHeight: 1.1 }}>
+            {rows.length}
+          </p>
         </div>
         {(['Improved', 'No clear change', 'Worse'] as const).map((label) => (
-          <div key={label} className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
-            <p className="text-xs uppercase tracking-wide text-zinc-500">{label}</p>
-            <p className="text-xl font-semibold tabular-nums">{counts[label]}</p>
+          <div key={label} className="surface p-4">
+            <p className="pre-heading-sm">{label}</p>
+            <p className="mt-1 text-[28px] font-semibold tabular-nums" style={{ color: 'var(--graphite)', lineHeight: 1.1 }}>
+              {counts[label]}
+            </p>
           </div>
         ))}
       </div>
 
       <Panel title="Changes" source="Dashboard" loading={loading} error={error} onRetry={retry}>
         {data && !data.dbAvailable && (
-          <p className="mb-2 rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-            No database configured (<code>DATABASE_URL</code>), so the change log is empty. Log changes with{' '}
-            <code>POST /api/seo-changes</code> once it&apos;s set up.
+          <p className="wash mb-3 px-3 py-2 text-sm text-[#404040]">
+            No database configured (<code className="border border-[#e7e5e4] bg-white px-1">DATABASE_URL</code>), so the
+            change log is empty. Log changes with{' '}
+            <code className="border border-[#e7e5e4] bg-white px-1">POST /api/seo-changes</code> once it&apos;s set up.
           </p>
         )}
-        <div className="mb-3 flex flex-wrap gap-2 text-xs">
+        <div className="mb-4 flex flex-wrap gap-2">
           <select
             aria-label="Change type"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="rounded-md border border-zinc-200 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900"
+            className="field"
           >
             <option value="">Type: all</option>
             {[...new Set(rows.map((r) => r.changeType))].map((t) => (
@@ -171,7 +177,7 @@ export default function ChangesPage() {
             aria-label="Result"
             value={resultFilter}
             onChange={(e) => setResultFilter(e.target.value)}
-            className="rounded-md border border-zinc-200 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900"
+            className="field"
           >
             <option value="">Result: all</option>
             {['Improved', 'No clear change', 'Worse', 'Measuring', 'Not enough data'].map((t) => (
@@ -185,127 +191,129 @@ export default function ChangesPage() {
             placeholder="Filter by page…"
             value={pageFilter}
             onChange={(e) => setPageFilter(e.target.value)}
-            className="rounded-md border border-zinc-200 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900"
+            className="field"
           />
         </div>
 
         {filtered.length === 0 && !loading ? (
-          <p className="text-sm text-zinc-500">No changes match these filters.</p>
+          <p className="body-copy">No changes match these filters.</p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="text-xs uppercase tracking-wide text-zinc-400">
-                <th className="pb-1 font-medium">Date</th>
-                <th className="pb-1 font-medium">Page</th>
-                <th className="pb-1 font-medium">Type</th>
-                <th className="pb-1 font-medium">Summary</th>
-                <th className="pb-1 font-medium">Target</th>
-                <th className="pb-1 font-medium">Result</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((c) => {
-                const impact = impacts[c.id];
-                const open = openId === c.id;
-                return (
-                  <Fragment key={c.id}>
-                    <tr
-                      className="cursor-pointer border-t border-zinc-100 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50"
-                      onClick={() => setOpenId(open ? null : c.id)}
-                    >
-                      <td className="py-1.5 whitespace-nowrap">{formatDateLondon(c.shippedAt, { year: 'numeric' })}</td>
-                      <td className="max-w-[160px] truncate py-1.5">{c.pagePath}</td>
-                      <td className="py-1.5">{c.changeType}</td>
-                      <td className="max-w-[260px] truncate py-1.5">{c.summary}</td>
-                      <td className="py-1.5">{c.targetMetric}</td>
-                      <td className="py-1.5">
-                        <span className={`rounded px-1.5 py-0.5 text-xs ${VERDICT_COLORS[verdictOf(c.id)] ?? ''}`}>
-                          {verdictOf(c.id)}
-                          {impact?.partial && impact.verdict !== 'Measuring' ? ' (partial)' : ''}
-                        </span>
-                      </td>
-                    </tr>
-                    {open && (
-                      <tr className="border-t border-zinc-100 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-800/30">
-                        <td colSpan={6} className="px-2 py-3">
-                          <div className="grid gap-4 md:grid-cols-2">
-                            <div className="space-y-2 text-sm">
-                              <div>
-                                <p className="text-xs uppercase tracking-wide text-zinc-400">Before</p>
-                                <p className="whitespace-pre-wrap rounded bg-white p-2 text-xs dark:bg-zinc-900">
-                                  {c.before ?? '—'}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-xs uppercase tracking-wide text-zinc-400">After</p>
-                                <p className="whitespace-pre-wrap rounded bg-white p-2 text-xs dark:bg-zinc-900">
-                                  {c.after ?? '—'}
-                                </p>
-                              </div>
-                              {c.hypothesis && (
-                                <div>
-                                  <p className="text-xs uppercase tracking-wide text-zinc-400">Hypothesis</p>
-                                  <p className="text-xs">{c.hypothesis}</p>
-                                </div>
-                              )}
-                              <div className="flex gap-3 text-xs">
-                                {c.commitSha && <span className="text-zinc-500">commit {c.commitSha.slice(0, 8)}</span>}
-                                {c.prUrl && (
-                                  <a href={c.prUrl} className="text-indigo-600 underline underline-offset-2" target="_blank" rel="noreferrer">
-                                    PR link
-                                  </a>
-                                )}
-                                <span className="text-zinc-400">source: {c.source}</span>
-                              </div>
-                            </div>
-                            <div>
-                              {impact && (
-                                <>
-                                  <p className="text-xs uppercase tracking-wide text-zinc-400">
-                                    {impact.targetMetric} around the ship date
-                                  </p>
-                                  {impact.series && <MiniChart series={impact.series} shipDate={impact.shipDate} />}
-                                  <p className="mt-1 text-xs tabular-nums text-zinc-500">
-                                    before → after:{' '}
-                                    {impact.targetMetric === 'conversion_rate'
-                                      ? `${formatPct(impact.before.conversionRate ?? 0, 1)} → ${formatPct(impact.after.conversionRate ?? 0, 1)}`
-                                      : `${(impact.before[impact.targetMetric as keyof typeof impact.before] ?? 0).toLocaleString('en-GB')} → ${(impact.after[impact.targetMetric as keyof typeof impact.after] ?? 0).toLocaleString('en-GB')}`}
-                                    {impact.changePct != null && (
-                                      <span className="ml-1">({formatPct(impact.changePct, 1)})</span>
-                                    )}
-                                  </p>
-                                  {impact.overlapNote && (
-                                    <p className="mt-1 rounded bg-amber-50 px-2 py-1 text-xs text-amber-700 dark:bg-amber-950 dark:text-amber-300">
-                                      {impact.overlapNote}
-                                    </p>
-                                  )}
-                                  <p className="mt-1 text-[11px] text-zinc-400">{impact.disclaimer}</p>
-                                </>
-                              )}
-                            </div>
-                          </div>
+          <div className="-mx-5 overflow-x-auto px-5">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead>
+                <tr>
+                  <th className="pre-heading-sm pb-1">Date</th>
+                  <th className="pre-heading-sm pb-1">Page</th>
+                  <th className="pre-heading-sm pb-1">Type</th>
+                  <th className="pre-heading-sm pb-1">Summary</th>
+                  <th className="pre-heading-sm pb-1">Target</th>
+                  <th className="pre-heading-sm pb-1">Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((c) => {
+                  const impact = impacts[c.id];
+                  const open = openId === c.id;
+                  return (
+                    <Fragment key={c.id}>
+                      <tr
+                        className="cursor-pointer border-t border-[#e7e5e4] hover:bg-[#f7f5f2]"
+                        onClick={() => setOpenId(open ? null : c.id)}
+                      >
+                        <td className="whitespace-nowrap py-2">{formatDateLondon(c.shippedAt, { year: 'numeric' })}</td>
+                        <td className="max-w-[160px] truncate py-2">{c.pagePath}</td>
+                        <td className="py-2">{c.changeType.replace('_', ' ')}</td>
+                        <td className="max-w-[260px] truncate py-2">{c.summary}</td>
+                        <td className="py-2">{c.targetMetric.replace('_', ' ')}</td>
+                        <td className="py-2">
+                          <span className={`pre-heading-sm px-2 py-1 ${VERDICT_STYLE[verdictOf(c.id)] ?? ''}`}>
+                            {verdictOf(c.id)}
+                            {impact?.partial && impact.verdict !== 'Measuring' ? ' (partial)' : ''}
+                          </span>
                         </td>
                       </tr>
-                    )}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
+                      {open && (
+                        <tr className="border-t border-[#e7e5e4]" style={{ background: 'var(--wash)' }}>
+                          <td colSpan={6} className="px-3 py-4">
+                            <div className="grid gap-6 md:grid-cols-2">
+                              <div className="space-y-3 text-sm">
+                                <div>
+                                  <p className="pre-heading-sm">Before</p>
+                                  <p className="mt-1 border border-[#e7e5e4] bg-white p-2 text-xs text-[#404040]">
+                                    {c.before ?? '—'}
+                                  </p>
+                                </div>
+                                <div>
+                                  <p className="pre-heading-sm">After</p>
+                                  <p className="mt-1 border border-[#e7e5e4] bg-white p-2 text-xs text-[#404040]">
+                                    {c.after ?? '—'}
+                                  </p>
+                                </div>
+                                {c.hypothesis && (
+                                  <div>
+                                    <p className="pre-heading-sm">Hypothesis</p>
+                                    <p className="mt-1 text-sm text-[#404040]">{c.hypothesis}</p>
+                                  </div>
+                                )}
+                                <div className="flex gap-4 text-xs">
+                                  {c.commitSha && <span className="text-[#696969]">commit {c.commitSha.slice(0, 8)}</span>}
+                                  {c.prUrl && (
+                                    <a href={c.prUrl} className="link" target="_blank" rel="noreferrer">
+                                      PR link
+                                    </a>
+                                  )}
+                                  <span className="text-[#696969]">source: {c.source}</span>
+                                </div>
+                              </div>
+                              <div>
+                                {impact && (
+                                  <>
+                                    <p className="pre-heading-sm">
+                                      {impact.targetMetric.replace('_', ' ')} around the ship date
+                                    </p>
+                                    {impact.series && <MiniChart series={impact.series} shipDate={impact.shipDate} />}
+                                    <p className="mt-1 text-xs tabular-nums text-[#696969]">
+                                      before → after:{' '}
+                                      {impact.targetMetric === 'conversion_rate'
+                                        ? `${formatPct(impact.before.conversionRate ?? 0, 1)} → ${formatPct(impact.after.conversionRate ?? 0, 1)}`
+                                        : `${(impact.before[impact.targetMetric as keyof typeof impact.before] ?? 0).toLocaleString('en-GB')} → ${(impact.after[impact.targetMetric as keyof typeof impact.after] ?? 0).toLocaleString('en-GB')}`}
+                                      {impact.changePct != null && (
+                                        <span className="ml-1">({formatPct(impact.changePct, 1)})</span>
+                                      )}
+                                    </p>
+                                    {impact.overlapNote && (
+                                      <p className="mt-2 px-2 py-1 text-xs" style={{ background: 'white', color: 'var(--neg)' }}>
+                                        {impact.overlapNote}
+                                      </p>
+                                    )}
+                                    <p className="mt-2 text-[11px] text-[#696969]">{impact.disclaimer}</p>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </Panel>
 
       <Panel title="Which change types work best" source="Dashboard" loading={loading} error={undefined}>
-        <ul className="space-y-1 text-sm">
+        <ul className="diamond space-y-1">
           {byType.map(([type, v]) => (
-            <li key={type} className="flex justify-between">
+            <li key={type} className="compact">
               <span className="capitalize">{type.replace('_', ' ')}</span>
-              <span className="tabular-nums text-zinc-500">
+              <span className="ml-2 text-sm tabular-nums text-[#696969]">
                 {v.improved} improved / {v.total} total
               </span>
             </li>
           ))}
-          {byType.length === 0 && <li className="text-zinc-400">No changes logged yet.</li>}
+          {byType.length === 0 && <li className="compact text-[#696969]">No changes logged yet.</li>}
         </ul>
       </Panel>
     </div>

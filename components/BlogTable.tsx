@@ -63,7 +63,7 @@ export function BlogTable({ rows, unmatched }: { rows: BlogRowData[]; unmatched:
   const visible = useMemo(() => {
     let out = rows;
     if (showFlagged) out = out.filter((r) => flaggedPaths.has(r.path));
-    if (published90d) out = out.filter((r) => r.publishedAt && r.publishedAt >= cutoff);
+    if (published90d && cutoff) out = out.filter((r) => r.publishedAt && r.publishedAt >= cutoff);
     return [...out].sort((a, b) => {
       const av = a[sort.key];
       const bv = b[sort.key];
@@ -78,12 +78,13 @@ export function BlogTable({ rows, unmatched }: { rows: BlogRowData[]; unmatched:
   const toggleSort = (key: SortKey) =>
     setSort((s) => ({ key, dir: s.key === key && s.dir === 'desc' ? 'asc' : 'desc' }));
 
-  const num = (v: number | null, fmt: (n: number) => string) => (v == null ? <span className="text-zinc-300">n/a</span> : fmt(v));
+  const num = (v: number | null, fmt: (n: number) => string) =>
+    v == null ? <span style={{ color: 'var(--muted)', opacity: 0.6 }}>n/a</span> : fmt(v);
 
   return (
     <div>
-      <div className="mb-2 flex flex-wrap items-center gap-3 text-xs">
-        <label className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300">
+      <div className="mb-3 flex flex-wrap items-center gap-4 text-sm text-[#404040]">
+        <label className="flex items-center gap-2">
           <input
             type="checkbox"
             checked={published90d}
@@ -93,57 +94,67 @@ export function BlogTable({ rows, unmatched }: { rows: BlogRowData[]; unmatched:
                 setCutoff(new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10));
               }
             }}
+            className="h-3.5 w-3.5 accent-[#171717]"
           />
           Published in the last 90 days
         </label>
-        <label className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300">
-          <input type="checkbox" checked={showFlagged} onChange={(e) => setShowFlagged(e.target.checked)} />
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={showFlagged}
+            onChange={(e) => setShowFlagged(e.target.checked)}
+            className="h-3.5 w-3.5 accent-[#171717]"
+          />
           Ranking but not converting ({flaggedPaths.size})
         </label>
       </div>
-      <div className="-mx-4 overflow-x-auto px-4">
+      <div className="-mx-5 overflow-x-auto px-5">
         <table className="w-full min-w-[900px] text-left text-sm">
           <thead>
-            <tr className="text-xs uppercase tracking-wide text-zinc-400">
+            <tr>
               {COLUMNS.map(([key, label]) => (
-                <th key={key} className={`pb-1 font-medium ${key === 'title' ? '' : 'text-right'}`}>
-                  <button type="button" onClick={() => toggleSort(key)} className="hover:text-zinc-600 dark:hover:text-zinc-200">
+                <th key={key} className={`pre-heading-sm pb-1 ${key === 'title' ? '' : 'text-right'}`}>
+                  <button type="button" onClick={() => toggleSort(key)} className="hover:opacity-70">
                     {label}
                     {sort.key === key ? (sort.dir === 'desc' ? ' ↓' : ' ↑') : ''}
                   </button>
                 </th>
               ))}
-              <th className="pb-1 text-right font-medium">Time on page</th>
-              <th className="pb-1 text-right font-medium">Signups</th>
-              <th className="pb-1 font-medium">Last change</th>
+              <th className="pre-heading-sm pb-1 text-right">Time on page</th>
+              <th className="pre-heading-sm pb-1 text-right">Signups</th>
+              <th className="pre-heading-sm pb-1">Last change</th>
             </tr>
           </thead>
           <tbody>
             {visible.map((r) => (
-              <tr key={r.path} className={`border-t border-zinc-100 dark:border-zinc-800 ${flaggedPaths.has(r.path) ? 'bg-amber-50/70 dark:bg-amber-950/40' : ''}`}>
-                <td className="max-w-[260px] py-1.5">
-                  <p className="truncate font-medium text-zinc-800 dark:text-zinc-200">{r.title}</p>
-                  <p className="truncate text-[11px] text-zinc-400">
+              <tr
+                key={r.path}
+                className="border-t border-[#e7e5e4]"
+                style={flaggedPaths.has(r.path) ? { background: 'var(--wash)' } : undefined}
+              >
+                <td className="max-w-[260px] py-2">
+                  <p className="truncate font-medium text-[#171717]">{r.title}</p>
+                  <p className="truncate text-[11px] text-[#696969]">
                     {r.path}
                     {r.publishedAt && <span className="ml-1">· {formatDateLondon(r.publishedAt, { year: 'numeric' })}</span>}
                   </p>
                 </td>
-                <td className="py-1.5 text-right tabular-nums">{num(r.organicClicks, formatNumber)}</td>
-                <td className="py-1.5 text-right tabular-nums">{num(r.impressions, formatNumber)}</td>
-                <td className="py-1.5 text-right tabular-nums">{num(r.ctr, (v) => formatPct(v, 1))}</td>
-                <td className="py-1.5 text-right tabular-nums">{num(r.position, (v) => v.toFixed(1))}</td>
-                <td className="py-1.5 text-right tabular-nums">{num(r.pageviews, formatNumber)}</td>
-                <td className="py-1.5 text-right tabular-nums">{num(r.readers, formatNumber)}</td>
-                <td className="py-1.5 text-right tabular-nums">{num(r.readerToSignupRate, (v) => formatPct(v, 1))}</td>
-                <td className="py-1.5 text-right tabular-nums">
+                <td className="py-2 text-right tabular-nums">{num(r.organicClicks, formatNumber)}</td>
+                <td className="py-2 text-right tabular-nums">{num(r.impressions, formatNumber)}</td>
+                <td className="py-2 text-right tabular-nums">{num(r.ctr, (v) => formatPct(v, 1))}</td>
+                <td className="py-2 text-right tabular-nums">{num(r.position, (v) => v.toFixed(1))}</td>
+                <td className="py-2 text-right tabular-nums">{num(r.pageviews, formatNumber)}</td>
+                <td className="py-2 text-right tabular-nums">{num(r.readers, formatNumber)}</td>
+                <td className="py-2 text-right tabular-nums">{num(r.readerToSignupRate, (v) => formatPct(v, 1))}</td>
+                <td className="py-2 text-right tabular-nums">
                   {r.avgTimeOnPageSeconds == null ? (
-                    <span className="text-zinc-300">n/a</span>
+                    <span style={{ color: 'var(--muted)', opacity: 0.6 }}>n/a</span>
                   ) : (
                     `${Math.round(r.avgTimeOnPageSeconds)}s`
                   )}
                 </td>
-                <td className="py-1.5 text-right tabular-nums">{num(r.signupsFromReaders, formatNumber)}</td>
-                <td className="max-w-[160px] truncate py-1.5 text-[11px] text-zinc-500">
+                <td className="py-2 text-right tabular-nums">{num(r.signupsFromReaders, formatNumber)}</td>
+                <td className="max-w-[160px] truncate py-2 text-[11px] text-[#696969]">
                   {r.lastChange ? `${r.lastChange.summary}${r.lastChange.result ? ` (${r.lastChange.result})` : ''}` : '—'}
                 </td>
               </tr>
@@ -152,14 +163,15 @@ export function BlogTable({ rows, unmatched }: { rows: BlogRowData[]; unmatched:
         </table>
       </div>
       {unmatched.length > 0 && (
-        <details className="mt-2 text-xs text-zinc-500">
+        <details className="mt-3 text-xs text-[#696969]">
           <summary>
             {unmatched.length} path{unmatched.length === 1 ? '' : 's'} missing from at least one source
           </summary>
-          <ul className="mt-1 max-h-40 overflow-auto pl-4">
+          <ul className="mt-1 max-h-40 overflow-auto">
             {unmatched.map((u) => (
-              <li key={u.path}>
-                {u.path} <span className="text-zinc-400">(found in: {u.sources.join(', ')})</span>
+              <li key={u.path} className="py-0.5">
+                <span aria-hidden style={{ color: 'var(--ink)' }}>◇</span>{' '}
+                {u.path} <span style={{ color: 'var(--muted)' }}>(found in: {u.sources.join(', ')})</span>
               </li>
             ))}
           </ul>

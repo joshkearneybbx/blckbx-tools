@@ -18,7 +18,7 @@ function Sparkline({ points, label }: { points: SparkPoint[]; label: string }) {
     .join(' ');
   return (
     <svg width={w} height={h} role="img" aria-label={`${label} trend: ${points.map((p) => p.value).join(', ')}`}>
-      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d={d} fill="none" stroke="#171717" strokeWidth="1.5" />
     </svg>
   );
 }
@@ -39,29 +39,36 @@ export function KpiCard({ label, value, format, previous, spark, source, invert 
   const good = change != null && (invert ? change < 0 : change > 0);
   const display = format === 'pct' ? formatPct(value, 1) : formatNumber(value);
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="flex items-baseline justify-between">
-        <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">{label}</p>
-        <span className="text-[10px] uppercase tracking-wide text-zinc-400">{source}</span>
+    <div className="surface p-4">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="pre-heading-sm">{label}</p>
+        <span className="pre-heading-sm opacity-70">{source}</span>
       </div>
-      <div className="mt-1 flex items-end justify-between gap-2">
+      <div className="mt-2 flex items-end justify-between gap-2">
         <div>
-          <p className="text-2xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">{display}</p>
           <p
-            className={`mt-0.5 text-xs tabular-nums ${
-              change == null
-                ? 'text-zinc-400'
-                : good
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-red-600 dark:text-red-400'
-            }`}
+            className="text-[28px] font-semibold tabular-nums"
+            style={{ color: 'var(--graphite)', lineHeight: 1.1 }}
+          >
+            {display}
+          </p>
+          <p
+            className="mt-1 text-xs tabular-nums"
+            style={{
+              color:
+                change == null
+                  ? 'var(--muted)'
+                  : good
+                    ? 'var(--pos)'
+                    : 'var(--neg)',
+            }}
           >
             {change == null
               ? 'no previous data'
               : `${change > 0 ? '↑' : change < 0 ? '↓' : '→'} ${formatPct(Math.abs(change), 1)} vs previous`}
           </p>
         </div>
-        <div className="text-zinc-400">
+        <div>
           <Sparkline points={spark} label={`${label} sparkline`} />
         </div>
       </div>

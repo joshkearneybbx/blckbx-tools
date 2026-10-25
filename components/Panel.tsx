@@ -27,21 +27,19 @@ export function Panel({
   className = '',
 }: PanelProps) {
   return (
-    <section
-      className={`rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 ${className}`}
-    >
-      <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <div className="flex items-baseline gap-2">
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{title}</h2>
-          <span className="text-[10px] uppercase tracking-wide text-zinc-400">{source}</span>
+    <section className={`surface p-5 ${className}`}>
+      <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h2 className="heading-2">{title}</h2>
+          <p className="pre-heading-sm mt-1">{source}</p>
         </div>
         {controls}
       </header>
-      {note && <p className="mb-2 text-xs text-zinc-500">{note}</p>}
+      {note && <p className="mb-3 text-sm text-[#696969]">{note}</p>}
       {error ? (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+          className="border border-[#fecaca] bg-[#fef2f2] p-4 text-sm text-[#b91c1c]"
         >
           <p className="font-medium">{source} could not be loaded.</p>
           <p className="mt-1 text-xs opacity-80">{error}</p>
@@ -49,9 +47,9 @@ export function Panel({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-2 rounded-md border border-red-300 px-3 py-1 text-xs font-medium hover:bg-red-100 dark:border-red-800 dark:hover:bg-red-900"
+              className="btn-compact mt-3"
             >
-              Retry
+              Retry <span aria-hidden>→</span>
             </button>
           )}
         </div>
@@ -70,7 +68,7 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className={`h-4 rounded bg-zinc-100 dark:bg-zinc-800 ${i === rows - 1 ? 'w-2/3' : 'w-full'}`}
+          className={`h-4 bg-[#e7e5e4] ${i === rows - 1 ? 'w-2/3' : 'w-full'}`}
         />
       ))}
     </div>

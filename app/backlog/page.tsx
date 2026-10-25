@@ -72,22 +72,24 @@ export default function BacklogPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Opportunities backlog</h1>
-        <p className="text-sm text-zinc-500">
-          Ranked ideas tied to evidence. Move each through idea → planned → in progress → shipped → measured
-          (or rejected).
+        <p className="pre-heading">What to try next</p>
+        <h1 className="heading-1 mt-1">Opportunities backlog</h1>
+        <p className="body-copy mt-2 max-w-2xl">
+          Ranked ideas tied to evidence. Move each through idea → planned → in progress → shipped →
+          measured (or rejected).
         </p>
       </div>
 
       <Panel title="Backlog" source="Dashboard" loading={loading} error={error} onRetry={retry}>
         {data && !data.dbAvailable && (
-          <p className="mb-2 rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-            No database configured (<code>DATABASE_URL</code>), so the backlog is empty.
+          <p className="wash mb-3 px-3 py-2 text-sm text-[#404040]">
+            No database configured (<code className="border border-[#e7e5e4] bg-white px-1">DATABASE_URL</code>), so the
+            backlog is empty.
           </p>
         )}
-        <div className="mb-3 flex flex-wrap gap-2 text-xs">
+        <div className="mb-4 flex flex-wrap gap-2">
           {[
             { label: 'Category', value: category, set: setCategory, options: ['seo', 'cro', 'content', 'technical'] },
             { label: 'Status', value: status, set: setStatus, options: [...STATUS_FLOW] },
@@ -98,7 +100,7 @@ export default function BacklogPage() {
               aria-label={f.label}
               value={f.value}
               onChange={(e) => f.set(e.target.value)}
-              className="rounded-md border border-zinc-200 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-900"
+              className="field"
             >
               <option value="">{f.label}: all</option>
               {f.options.map((o) => (
@@ -111,9 +113,9 @@ export default function BacklogPage() {
         </div>
 
         {rows.length === 0 && !loading ? (
-          <p className="text-sm text-zinc-500">
+          <p className="body-copy">
             Nothing here yet. Run{' '}
-            <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">
+            <code className="border border-[#e7e5e4] bg-[#f7f5f2] px-1">
               curl -X POST -H &quot;Authorization: Bearer $CRON_SECRET&quot; /api/cron/opportunities
             </code>{' '}
             to generate rule-based items, or add one manually below.
@@ -121,43 +123,41 @@ export default function BacklogPage() {
         ) : (
           <ul className="space-y-3">
             {rows.map((o) => (
-              <li key={o.id} className="rounded-lg border border-zinc-100 p-3 dark:border-zinc-800">
+              <li key={o.id} className="surface p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{o.title}</h2>
-                  <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                    score {o.score}
-                  </span>
+                  <h2 className="heading-3">{o.title}</h2>
+                  <span className="pre-heading-sm border border-[#e7e5e4] px-2 py-1">score {o.score}</span>
                 </div>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">{o.hypothesis}</p>
-                <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-500">
+                <p className="mt-1.5 text-sm text-[#404040]">{o.hypothesis}</p>
+                <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-[#696969]">
                   {Object.entries(o.evidence)
                     .filter(([k]) => k !== 'rule')
                     .map(([k, v]) => (
                       <div key={k} className="flex gap-1">
-                        <dt className="capitalize">{k.replace(/([A-Z])/g, ' $1').toLowerCase()}:</dt>
-                        <dd className="tabular-nums text-zinc-700 dark:text-zinc-300">
+                        <dt className="pre-heading-sm">{k.replace(/([A-Z])/g, ' $1').toLowerCase()}:</dt>
+                        <dd className="text-[#404040]">
                           {typeof v === 'number' ? v.toLocaleString('en-GB') : String(v)}
                         </dd>
                       </div>
                     ))}
                   {o.pagePath && (
                     <div className="flex gap-1">
-                      <dt>page:</dt>
-                      <dd className="text-zinc-700 dark:text-zinc-300">{o.pagePath}</dd>
+                      <dt className="pre-heading-sm">page:</dt>
+                      <dd className="text-[#404040]">{o.pagePath}</dd>
                     </div>
                   )}
                   <div className="flex gap-1">
-                    <dt>source:</dt>
+                    <dt className="pre-heading-sm">source:</dt>
                     <dd>{o.source}</dd>
                   </div>
                 </dl>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                  <label className="flex items-center gap-1">
-                    Status
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+                  <label className="flex items-center gap-2">
+                    <span className="pre-heading-sm">Status</span>
                     <select
                       value={o.status}
                       onChange={(e) => patch(o.id, { status: e.target.value })}
-                      className="rounded border border-zinc-200 bg-white px-1 py-0.5 dark:border-zinc-700 dark:bg-zinc-900"
+                      className="field"
                     >
                       {STATUS_FLOW.map((s) => (
                         <option key={s} value={s}>
@@ -167,15 +167,15 @@ export default function BacklogPage() {
                     </select>
                   </label>
                   {(['impact', 'confidence', 'ease'] as const).map((k) => (
-                    <label key={k} className="flex items-center gap-1 capitalize">
-                      {k}
+                    <label key={k} className="flex items-center gap-2">
+                      <span className="pre-heading-sm">{k}</span>
                       <input
                         type="number"
                         min={1}
                         max={5}
                         value={o[k]}
                         onChange={(e) => patch(o.id, { [k]: Number(e.target.value) })}
-                        className="w-12 rounded border border-zinc-200 bg-white px-1 py-0.5 tabular-nums dark:border-zinc-700 dark:bg-zinc-900"
+                        className="field w-14 text-right tabular-nums"
                       />
                     </label>
                   ))}
@@ -186,9 +186,9 @@ export default function BacklogPage() {
                       setCopiedId(o.id);
                       setTimeout(() => setCopiedId(null), 1500);
                     }}
-                    className="rounded-md border border-zinc-200 px-2 py-0.5 font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                    className="btn-compact"
                   >
-                    {copiedId === o.id ? 'Copied ✓' : 'Copy brief'}
+                    {copiedId === o.id ? 'Copied ✓' : 'Copy brief'} <span aria-hidden>→</span>
                   </button>
                 </div>
               </li>

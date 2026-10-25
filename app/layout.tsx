@@ -1,6 +1,18 @@
 import type { Metadata } from "next";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-heading",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-body",
+});
 
 export const metadata: Metadata = {
   title: "BlckBx Growth Dashboard",
@@ -9,23 +21,41 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50">
-        <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-          <nav className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-            <Link href="/" className="text-sm font-semibold tracking-tight">
-              BlckBx <span className="font-normal text-zinc-500">Growth</span>
+    <html lang="en" className={`${cormorant.variable} ${inter.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col bg-white text-[#404040]">
+        <header className="border-b border-[#e7e5e4] bg-white">
+          <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-4">
+            {/* Logo mark: black square with serif glyph (scaled from 110×110) */}
+            <Link href="/" className="flex items-center gap-3" aria-label="BlckBx Growth Dashboard home">
+              <span
+                aria-hidden
+                className="flex h-9 w-9 items-center justify-center bg-[#171717] text-[#ffffff]"
+                style={{ fontFamily: "var(--font-heading), serif", fontSize: "20px" }}
+              >
+                B
+              </span>
+              <span className="heading-3">
+                BlckBx <span className="muted" style={{ fontWeight: 400 }}>Growth</span>
+              </span>
             </Link>
-            <div className="flex gap-3 text-sm text-zinc-600 dark:text-zinc-300">
-              <Link href="/" className="hover:text-zinc-900 dark:hover:text-white">Dashboard</Link>
-              <Link href="/changes" className="hover:text-zinc-900 dark:hover:text-white">Change log</Link>
-              <Link href="/backlog" className="hover:text-zinc-900 dark:hover:text-white">Backlog</Link>
-              <Link href="/skills" className="hover:text-zinc-900 dark:hover:text-white">Skills</Link>
+            <div className="flex gap-5 text-sm text-[#404040]">
+              <Link href="/" className="link decoration-transparent hover:decoration-[#171717]">
+                Dashboard
+              </Link>
+              <Link href="/changes" className="link decoration-transparent hover:decoration-[#171717]">
+                Change log
+              </Link>
+              <Link href="/backlog" className="link decoration-transparent hover:decoration-[#171717]">
+                Backlog
+              </Link>
+              <Link href="/skills" className="link decoration-transparent hover:decoration-[#171717]">
+                Skills
+              </Link>
             </div>
           </nav>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
-        <footer className="border-t border-zinc-200 py-3 text-center text-xs text-zinc-400 dark:border-zinc-800">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+        <footer className="border-t border-[#e7e5e4] py-4 text-center text-xs text-[#696969]">
           Read-only dashboard · dates displayed in Europe/London · server data in UTC
         </footer>
       </body>

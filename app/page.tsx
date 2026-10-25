@@ -106,12 +106,14 @@ export default function DashboardPage() {
   const showGscSeries = !channel || channel === 'Organic search';
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Growth dashboard</h1>
-          <p className="text-sm text-zinc-500">
-            Are we growing, what do people search for, which posts convert, and are AI assistants sending visitors?
+          <p className="pre-heading">Overview</p>
+          <h1 className="heading-1 mt-1">Growth dashboard</h1>
+          <p className="body-copy mt-2 max-w-xl">
+            Are we growing, what do people search for, which posts convert, and are AI assistants sending
+            visitors?
           </p>
         </div>
         <DateRangeSelector range={range} onRange={setRange} channel={channel} onChannel={setChannel} />
@@ -120,11 +122,13 @@ export default function DashboardPage() {
       {health.data?.mock && (
         <div
           role="status"
-          className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
+          className="px-4 py-3 text-sm text-[#404040]"
+          style={{ background: 'var(--wash)', borderLeft: '3px solid var(--taupe)' }}
         >
-          <strong>Mock data mode.</strong> Panels show realistic sample data (organic numbers are from the
-          real GSC export). Add PostHog and Search Console credentials to <code>.env.local</code> and unset{' '}
-          <code>MOCK_DATA</code> to go live.
+          <strong className="text-[#171717]">Mock data mode.</strong> Panels show realistic sample data
+          (organic numbers are from the real GSC export). Add PostHog and Search Console credentials to{' '}
+          <code className="border border-[#e7e5e4] bg-white px-1">.env.local</code> and unset{' '}
+          <code className="border border-[#e7e5e4] bg-white px-1">MOCK_DATA</code> to go live.
         </div>
       )}
 
@@ -273,13 +277,13 @@ export default function DashboardPage() {
         <TopOpportunities />
       </Panel>
 
-      <p className="text-xs text-zinc-400">
+      <p className="text-sm text-[#696969]">
         Everything here is read-only. Logged changes appear on the{' '}
-        <Link href="/changes" className="underline underline-offset-2">
+        <Link href="/changes" className="link">
           change log
         </Link>
         , ideas on the{' '}
-        <Link href="/backlog" className="underline underline-offset-2">
+        <Link href="/backlog" className="link">
           backlog
         </Link>
         .
@@ -292,32 +296,28 @@ function TopOpportunities() {
   const { data, error, loading, retry } = usePanel<{
     opportunities: { id: string; title: string; score: number; hypothesis: string }[];
   }>('/api/opportunities?limit=3&status=open', 28, null);
-  if (loading) return <p className="text-sm text-zinc-400">Loading…</p>;
+  if (loading) return <p className="text-sm text-[#696969]">Loading…</p>;
   if (error)
     return (
-      <div className="text-sm text-red-600">
+      <div className="text-sm text-[#b91c1c]">
         Backlog could not be loaded.{' '}
-        <button type="button" onClick={retry} className="underline">
+        <button type="button" onClick={retry} className="link">
           Retry
         </button>
       </div>
     );
   const items = data?.opportunities ?? [];
   if (items.length === 0)
-    return <p className="text-sm text-zinc-500">No open opportunities yet. Run the nightly job or add one manually.</p>;
+    return <p className="body-copy">No open opportunities yet. Run the nightly job or add one manually.</p>;
   return (
-    <ol className="space-y-2">
-      {items.map((o, i) => (
-        <li key={o.id} className="text-sm">
-          <span className="font-medium text-zinc-800 dark:text-zinc-100">
-            {i + 1}. {o.title}
-          </span>
-          <span className="ml-2 rounded bg-zinc-100 px-1 text-xs text-zinc-500 dark:bg-zinc-800">
-            score {o.score}
-          </span>
-          <p className="text-xs text-zinc-500">{o.hypothesis}</p>
+    <ul className="diamond space-y-3">
+      {items.map((o) => (
+        <li key={o.id} className="compact">
+          <span className="font-medium text-[#171717]">{o.title}</span>
+          <span className="pre-heading-sm ml-2 border border-[#e7e5e4] px-1.5 py-0.5">score {o.score}</span>
+          <p className="mt-0.5 text-sm text-[#696969]">{o.hypothesis}</p>
         </li>
       ))}
-    </ol>
+    </ul>
   );
 }

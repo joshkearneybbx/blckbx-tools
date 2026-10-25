@@ -29,25 +29,24 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto mt-24 max-w-sm">
-      <h1 className="text-lg font-semibold">BlckBx Growth Dashboard</h1>
-      <p className="mt-1 text-sm text-zinc-500">This dashboard shows business data. Enter the password.</p>
-      <form onSubmit={submit} className="mt-4 space-y-3">
+      <p className="pre-heading">BlckBx Growth</p>
+      <h1 className="heading-1 mt-2">Welcome back</h1>
+      <p className="body-copy mt-2">
+        This dashboard shows business data. Enter the password.
+      </p>
+      <form onSubmit={submit} className="mt-6 space-y-4">
         <input
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           autoFocus
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+          className="field w-full"
           placeholder="Password"
           aria-label="Dashboard password"
         />
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={busy || !password}
-          className="w-full rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
-        >
-          {busy ? 'Checking…' : 'Enter'}
+        {error && <p className="text-sm" style={{ color: 'var(--neg)' }}>{error}</p>}
+        <button type="submit" disabled={busy || !password} className="btn-primary w-full justify-center">
+          {busy ? 'Checking…' : 'Enter'} <span aria-hidden>→</span>
         </button>
       </form>
     </div>

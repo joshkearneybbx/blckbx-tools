@@ -1,26 +1,230 @@
 @import "tailwindcss";
 
+/*
+ * BlckBx design system (see the BlckBx Design System style guide).
+ * Cormorant Garamond for headings, Inter for everything else.
+ * Near-black #171717, warm taupe #898479 pre-headings, black buttons
+ * with trailing arrows, diamond bullets, warm hairlines.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #171717; /* headings, links, primary button bg */
+  --black: #000000; /* body 2xl */
+  --graphite: #181818; /* body xl semibold */
+  --body: #404040; /* body copy */
+  --muted: #696969; /* muted body */
+  --taupe: #898479; /* pre-headings, secondary chart series */
+  --line: #e7e5e4; /* warm hairline borders */
+  --wash: #f7f5f2; /* warm wash for note boxes */
+  --white: #ffffff;
+  /* functional semantics (not part of the marketing palette;
+     always paired with an arrow or label so colour is not the only signal) */
+  --pos: #15803d;
+  --neg: #b91c1c;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-body), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-heading), ui-serif, serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--white);
+  color: var(--body);
+  font-family: var(--font-body), ui-sans-serif, sans-serif;
+}
+
+/* ---- Typography ------------------------------------------------------- */
+
+.pre-heading {
+  font-family: var(--font-body), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--taupe);
+}
+
+/* scaled variant for dense surfaces (table headers, badges) */
+.pre-heading-sm {
+  font-family: var(--font-body), sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--taupe);
+}
+
+.heading-1 {
+  font-family: var(--font-heading), serif;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.heading-2 {
+  font-family: var(--font-heading), serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.heading-3 {
+  font-family: var(--font-heading), serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.body-lg {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.body-copy {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--body);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* ---- Buttons ---------------------------------------------------------- */
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--font-body), sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 21px 35px;
+  transition: opacity 0.15s ease;
+}
+
+.btn-primary:hover {
+  opacity: 0.88;
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+}
+
+/* compact black button (scaled primary for dense UI) */
+.btn-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--font-body), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 9px 16px;
+  transition: opacity 0.15s ease;
+}
+
+.btn-compact:hover {
+  opacity: 0.88;
+}
+
+/* unselected chip / select / input */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 8px 12px;
+}
+
+.chip:hover {
+  border-color: var(--taupe);
+}
+
+.chip-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+
+/* ---- Surfaces --------------------------------------------------------- */
+
+.surface {
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+.wash {
+  background: var(--wash);
+}
+
+/* ---- Bullets: diamond outline (13x13, 1px stroke) ---------------------- */
+
+.diamond > li {
+  position: relative;
+  padding-left: 24px;
+  color: var(--body);
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+/* UI-sized variant of the bullet list (dense dashboard surfaces) */
+.diamond > li.compact {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.diamond > li::before {
+  content: "\25C7";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  font-size: 13px;
+  line-height: 13px;
+  color: var(--ink);
+}
+
+/* ---- Forms ------------------------------------------------------------ */
+
+.field {
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: 14px;
+  padding: 9px 12px;
+}
+
+.field:focus {
+  outline: 1px solid var(--ink);
+  outline-offset: 1px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }

@@ -6,14 +6,6 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   // Standalone output for the Docker image (Coolify).
   output: "standalone",
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;

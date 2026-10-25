@@ -23,11 +23,16 @@ export function BlogSummary({ summary }: { summary: BlogSummaryData }) {
     },
   ];
   return (
-    <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
       {cards.map((c) => (
-        <div key={c.label} className="rounded-lg bg-zinc-50 p-2 dark:bg-zinc-800/60">
-          <p className="text-[11px] uppercase tracking-wide text-zinc-500">{c.label}</p>
-          <p className="text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">{c.value}</p>
+        <div key={c.label} className="wash p-3">
+          <p className="pre-heading-sm">{c.label}</p>
+          <p
+            className="mt-1 text-[20px] font-semibold tabular-nums"
+            style={{ color: 'var(--graphite)', lineHeight: 1.15 }}
+          >
+            {c.value}
+          </p>
         </div>
       ))}
     </div>
