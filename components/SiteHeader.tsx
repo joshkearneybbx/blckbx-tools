@@ -31,7 +31,7 @@ export function SiteHeader() {
           </span>
         </Link>
         {!onLogin && (
-          <div className="flex gap-5 text-sm text-[#404040]">
+          <div className="flex gap-5 text-sm">
             {LINKS.map((l) => {
               const active = pathname === l.href;
               return (
@@ -39,8 +39,11 @@ export function SiteHeader() {
                   key={l.href}
                   href={l.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`link ${active ? '' : 'decoration-transparent hover:decoration-[#171717]'}`}
-                  style={active ? { fontWeight: 500 } : undefined}
+                  className={
+                    active
+                      ? 'font-medium text-[#171717] underline decoration-[#171717] underline-offset-2'
+                      : 'text-[#404040] hover:text-[#171717] hover:underline hover:underline-offset-2'
+                  }
                 >
                   {l.label}
                 </Link>
