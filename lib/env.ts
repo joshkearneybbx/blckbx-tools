@@ -3,7 +3,10 @@
  * this module is only imported from route handlers / lib server code.
  */
 export interface AppEnv {
-  mockData: boolean;
+  /** PostHog reads from fixtures (MOCK_DATA or MOCK_POSTHOG) */
+  mockPosthog: boolean;
+  /** Search Console reads from the GSC export fixture (MOCK_DATA or MOCK_GSC) */
+  mockGsc: boolean;
   posthog: {
     host: string;
     projectId: string;
@@ -36,28 +39,37 @@ function list(raw: string | undefined, fallback: string[]): string[] {
     .filter(Boolean);
 }
 
+function flag(raw: string | undefined): boolean {
+  return raw === '1' || raw === 'true';
+}
+
 export function getEnv(): AppEnv {
   const e = process.env;
-  const mockData = e.MOCK_DATA === '1' || e.MOCK_DATA === 'true';
+  // MOCK_DATA mocks both sources; MOCK_POSTHOG / MOCK_GSC mock one source,
+  // so each connection can go live on its own.
+  const mockBoth = flag(e.MOCK_DATA);
+  const mockPosthog = mockBoth || flag(e.MOCK_POSTHOG);
+  const mockGsc = mockBoth || flag(e.MOCK_GSC);
   const personalApiKey = e.POSTHOG_PERSONAL_API_KEY ?? '';
   const serviceAccountJson = e.GSC_SERVICE_ACCOUNT_JSON ?? '';
   return {
-    mockData,
+    mockPosthog,
+    mockGsc,
     posthog: {
       host: (e.POSTHOG_HOST ?? 'https://eu.posthog.com').replace(/\/$/, ''),
       projectId: e.POSTHOG_PROJECT_ID ?? '',
       personalApiKey,
-      available: mockData || Boolean(personalApiKey && e.POSTHOG_PROJECT_ID),
+      available: mockPosthog || Boolean(personalApiKey && e.POSTHOG_PROJECT_ID),
     },
     gsc: {
       siteUrl: e.GSC_SITE_URL ?? 'sc-domain:blckbx.co.uk',
       serviceAccountJson: serviceAccountJson || null,
-      available: mockData || Boolean(serviceAccountJson),
+      available: mockGsc || Boolean(serviceAccountJson),
     },
     conversionEvent: e.CONVERSION_EVENT ?? 'signed_up',
     blogPathPrefix: e.BLOG_PATH_PREFIX ?? '/blog/',
     blogHosts: list(e.BLOG_HOSTS, ['blog.blckbx.co.uk']),
-    brandTerms: list(e.BRAND_TERMS, ['blckbx', 'blck bx', 'blkbx', 'blackbx', 'black bx', 'blk bx']),
+    brandTerms: list(e.BRAND_TERMS, ['blckbx', 'blck bx', 'blkbx', 'blackbx', 'black bx', 'blk bx', 'blcbx']),
     aiReferrerDomains: list(e.AI_REFERRER_DOMAINS, [
       'chatgpt.com',
       'chat.openai.com',

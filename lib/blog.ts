@@ -9,10 +9,9 @@ import { getPosthogKpis, runHogQL } from './posthog';
 import {
   mockBlogPosthogRows,
   mockPublishDate,
-  mockSignupsTotal,
   type MockBlogPosthogRow,
 } from './mock/posthogMock';
-import { mockGscQuery, mockGscTotals } from './mock/gscMock';
+import { mockGscQuery } from './mock/gscMock';
 import { seededUnit } from './mock/rng';
 
 export interface BlogPost {
@@ -170,86 +169,86 @@ function blogPathCondition(env: ReturnType<typeof getEnv>): string {
   return `(${hostCond ? `(${hostCond}) OR ` : ''}properties.$pathname LIKE '${prefixLike}')`;
 }
 
-export async function getBlogAnalytics(
-  range: RangeParam,
-  channel?: Channel | null
-): Promise<BlogAnalyticsResult> {
+type GscSide = {
+  posts: BlogPost[];
+  gsc: Map<string, { clicks: number; impressions: number; ctr: number; position: number }>;
+};
+
+/** Post list + per-page GSC metrics: GSC export fixture or live API. */
+async function getGscSide(range: RangeParam, window: { start: string; end: string }): Promise<GscSide> {
   const env = getEnv();
-  const windows = getRanges(range).posthog;
-  const gscWindows = getRanges(range).gsc;
+  const gsc = new Map<string, { clicks: number; impressions: number; ctr: number; position: number }>();
 
-  const postsPublishedInPeriod = (posts: BlogPost[]) =>
-    posts.filter(
-      (p) =>
-        p.publishedAt &&
-        p.publishedAt >= gscWindows.current.start &&
-        p.publishedAt <= gscWindows.current.end
-    ).length;
-
-  if (env.mockData) {
-    const windowTotals = mockGscTotals(gscWindows.current.start, gscWindows.current.end);
+  if (env.mockGsc) {
     const gscRows = mockGscQuery({
       dimensions: ['page'],
-      start: gscWindows.current.start,
-      end: gscWindows.current.end,
+      start: window.start,
+      end: window.end,
       rowLimit: 500,
     }).filter((r) => isBlogPath(r.keys[0], env.blogPathPrefix, env.blogHosts));
 
-    const posts: BlogPost[] = gscRows.map((r, i) => {
+    // Keep a few posts recent so "published in period" is not always empty.
+    const posts = gscRows.map((r, i) => {
       const path = normalizePath(r.keys[0]);
-      // Keep a few posts recent so "published in period" is not always empty.
-      const recentDays = 5 + i * 9;
       return {
         path,
         title: titleFromSlug(path),
         publishedAt:
           i < 5
-            ? new Date(Date.now() - recentDays * 86_400_000).toISOString().slice(0, 10)
+            ? new Date(Date.now() - (5 + i * 9) * 86_400_000).toISOString().slice(0, 10)
             : seededUnit(`pub|${path}`) > 0.1
               ? mockPublishDate(path)
               : null,
       };
     });
+    for (const r of gscRows) {
+      gsc.set(normalizePath(r.keys[0]), {
+        clicks: r.clicks,
+        impressions: r.impressions,
+        ctr: r.ctr,
+        position: r.position,
+      });
+    }
+    return { posts, gsc };
+  }
 
+  const [posts, gscPages] = await Promise.all([getBlogPosts(), getGscPages(range)]);
+  for (const r of gscPages.rows.filter((r) => isBlogPath(r.page, env.blogPathPrefix, env.blogHosts))) {
+    gsc.set(normalizePath(r.page), {
+      clicks: r.clicks,
+      impressions: r.impressions,
+      ctr: r.ctr,
+      position: r.position,
+    });
+  }
+  return { posts, gsc };
+}
+
+/** Per-path PostHog metrics: mock fixture or live HogQL. */
+async function getPosthogSide(
+  paths: string[],
+  window: { start: string; end: string },
+  totalSignups: number,
+  channel?: Channel | null
+): Promise<Map<string, MockBlogPosthogRow>> {
+  const env = getEnv();
+  const map = new Map<string, MockBlogPosthogRow>();
+
+  if (env.mockPosthog) {
     // A few paths deliberately lack PostHog data so the unmatched log is real.
-    const posthogRows = mockBlogPosthogRows(
-      posts.map((p) => p.path),
-      windows.current,
-      channel
-    ).filter((r) => seededUnit(`drop|${r.path}`) > 0.12);
-
+    const rows = mockBlogPosthogRows(paths, window, channel).filter(
+      (r) => seededUnit(`drop|${r.path}`) > 0.12
+    );
     // Keep blog signups a plausible share of total signups.
-    const totalSignups = mockSignupsTotal(windows.current);
-    const signupSum = posthogRows.reduce((s, r) => s + r.signupsFromReaders, 0);
+    const signupSum = rows.reduce((s, r) => s + r.signupsFromReaders, 0);
     const maxShare = totalSignups * 0.45;
     if (signupSum > maxShare && signupSum > 0) {
       const scale = maxShare / signupSum;
-      for (const r of posthogRows) r.signupsFromReaders = Math.round(r.signupsFromReaders * scale);
+      for (const r of rows) r.signupsFromReaders = Math.round(r.signupsFromReaders * scale);
     }
-
-    return joinBlogData({
-      posts,
-      gsc: new Map(
-        gscRows.map((r) => [
-          normalizePath(r.keys[0]),
-          { clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position },
-        ])
-      ),
-      posthog: new Map(posthogRows.map((r) => [normalizePath(r.path), r])),
-      totalOrganicClicks: windowTotals.clicks,
-      totalSignups,
-      postsPublishedInPeriod: postsPublishedInPeriod(posts),
-    });
+    for (const r of rows) map.set(normalizePath(r.path), r);
+    return map;
   }
-
-  // Live: posts from sitemap, GSC per page, PostHog per path.
-  const [posts, gscPages, gscKpis, kpis] = await Promise.all([
-    getBlogPosts(),
-    getGscPages(range),
-    getGscKpis(range),
-    getPosthogKpis(range, channel),
-  ]);
-  const blogGsc = gscPages.rows.filter((r) => isBlogPath(r.page, env.blogPathPrefix, env.blogHosts));
 
   const multiIf = channelMultiIfHogQL({
     aiReferrerDomains: env.aiReferrerDomains,
@@ -258,7 +257,7 @@ export async function getBlogAnalytics(
   });
   const channelClause = channel ? `channel = '${channel.replace(/'/g, "''")}' AND ` : '';
   const pathCondition = blogPathCondition(env);
-  const time = { start: `${windows.current.start} 00:00:00`, end: `${windows.current.end} 23:59:59` };
+  const time = { start: `${window.start} 00:00:00`, end: `${window.end} 23:59:59` };
 
   const { results: phRows } = await runHogQL(
     `SELECT path, count() AS pageviews, uniq(person_id) AS readers FROM (
@@ -311,34 +310,50 @@ export async function getBlogAnalytics(
   );
   const signupsByPath = new Map(signupRows.map((r) => [String(r[0]), Number(r[1])]));
 
-  const gscMap = new Map(
-    blogGsc.map((r) => [
-      normalizePath(r.page),
-      { clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position },
-    ])
-  );
-  const posthogMap = new Map(
-    phRows.map((r) => {
-      const path = normalizePath(String(r[0]));
-      return [
-        path,
-        {
-          path,
-          pageviews: Number(r[1]),
-          readers: Number(r[2]),
-          avgTimeOnPageSeconds: timeByPath.get(path) ?? null,
-          signupsFromReaders: signupsByPath.get(path) ?? 0,
-        },
-      ];
-    })
+  for (const r of phRows) {
+    const path = normalizePath(String(r[0]));
+    map.set(path, {
+      path,
+      pageviews: Number(r[1]),
+      readers: Number(r[2]),
+      avgTimeOnPageSeconds: timeByPath.get(path) ?? null,
+      signupsFromReaders: signupsByPath.get(path) ?? 0,
+    });
+  }
+  return map;
+}
+
+export async function getBlogAnalytics(
+  range: RangeParam,
+  channel?: Channel | null
+): Promise<BlogAnalyticsResult> {
+  const windows = getRanges(range).posthog;
+  const gscWindows = getRanges(range).gsc;
+
+  const [gscKpis, kpis, side] = await Promise.all([
+    getGscKpis(range),
+    getPosthogKpis(range, channel),
+    getGscSide(range, gscWindows.current),
+  ]);
+
+  const posthog = await getPosthogSide(
+    side.posts.map((p) => p.path),
+    windows.current,
+    kpis.current.signups,
+    channel
   );
 
   return joinBlogData({
-    posts,
-    gsc: gscMap,
-    posthog: posthogMap,
+    posts: side.posts,
+    gsc: side.gsc,
+    posthog,
     totalOrganicClicks: gscKpis.current.clicks,
     totalSignups: kpis.current.signups,
-    postsPublishedInPeriod: postsPublishedInPeriod(posts),
+    postsPublishedInPeriod: side.posts.filter(
+      (p) =>
+        p.publishedAt &&
+        p.publishedAt >= gscWindows.current.start &&
+        p.publishedAt <= gscWindows.current.end
+    ).length,
   });
 }

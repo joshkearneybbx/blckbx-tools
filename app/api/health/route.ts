@@ -6,7 +6,8 @@ export const revalidate = 0;
 export async function GET() {
   const env = getEnv();
   return Response.json({
-    mock: env.mockData,
+    mockPosthog: env.mockPosthog,
+    mockGsc: env.mockGsc,
     posthogAvailable: env.posthog.available,
     gscAvailable: env.gsc.available,
     dbAvailable: isDbAvailable(),

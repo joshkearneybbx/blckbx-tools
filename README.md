@@ -40,7 +40,9 @@ channel rules, date windows, path joins, impact verdicts, and the mock data laye
    `blckbx.co.uk` GSC property with that service account's email (Settings → Users and permissions → Add user,
    **Restricted** is enough for read). `GSC_SITE_URL=sc-domain:blckbx.co.uk` covers the subdomains seen in
    the export (activitiesinlondon, blog, app, …).
-3. **Unset mock mode**: `MOCK_DATA=` (empty) in `.env.local`, restart.
+3. **Unset mock mode**: mock flags are per source — `MOCK_POSTHOG=1` / `MOCK_GSC=1` mock one source
+   (`MOCK_DATA=1` mocks both), so PostHog and Search Console can go live one at a time. The dashboard
+   banner shows which source is mock vs live. Clear the flag(s) for whichever credentials are in place.
 4. **Confirm these three values** (nobody knows them yet — set them to reality):
    - `CONVERSION_EVENT` — currently `signed_up`. The site has a `/payment-successful/` page, so this may be wrong.
    - `FUNNEL_PRICING_PATH` / `FUNNEL_SIGNUP_START_PATH` — currently `/pricing/` and `/signup/`.

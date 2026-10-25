@@ -20,6 +20,9 @@ export async function runHogQL(
   values: Record<string, unknown> = {}
 ): Promise<{ columns: string[]; results: unknown[][] }> {
   const env = getEnv();
+  if (!env.posthog.personalApiKey || !env.posthog.projectId) {
+    throw new Error('PostHog credentials not configured (set POSTHOG_PERSONAL_API_KEY and POSTHOG_PROJECT_ID)');
+  }
   const res = await fetch(`${env.posthog.host}/api/projects/${env.posthog.projectId}/query/`, {
     method: 'POST',
     headers: {
@@ -115,7 +118,7 @@ function channelSubquerySelect(channel: Channel | null | undefined, env = getEnv
 export async function getPosthogTraffic(range: RangeParam, channel?: Channel | null) {
   const env = getEnv();
   const windows = getRanges(range).posthog;
-  if (env.mockData) {
+  if (env.mockPosthog) {
     return {
       current: { daily: mockPosthogTraffic(windows.current, channel) },
       previous: { daily: mockPosthogTraffic(windows.previous, channel) },
@@ -144,7 +147,7 @@ export async function getPosthogTraffic(range: RangeParam, channel?: Channel | n
 export async function getChannels(range: RangeParam) {
   const env = getEnv();
   const windows = getRanges(range).posthog;
-  if (env.mockData) {
+  if (env.mockPosthog) {
     return { rows: mockChannels(windows.current, windows.previous), range: { days: range } };
   }
   const multiIf = channelMultiIfHogQL({
@@ -178,7 +181,7 @@ export async function getChannels(range: RangeParam) {
 export async function getFunnel(range: RangeParam) {
   const env = getEnv();
   const windows = getRanges(range).posthog;
-  if (env.mockData) {
+  if (env.mockPosthog) {
     const m = mockFunnel(windows.current, windows.previous);
     return { current: m.current, previous: m.previous, range: { days: range } };
   }
@@ -228,7 +231,7 @@ function pathFilter(path: string): unknown[] {
 export async function getAiReferrals(range: RangeParam) {
   const env = getEnv();
   const windows = getRanges(range).posthog;
-  if (env.mockData) {
+  if (env.mockPosthog) {
     const m = mockAiReferrals(windows.current, windows.previous);
     return { current: m.current, previous: m.previous, range: { days: range } };
   }
@@ -313,7 +316,7 @@ async function liveAiWindow(period: Period) {
 export async function getPosthogKpis(range: RangeParam, channel?: Channel | null) {
   const env = getEnv();
   const windows = getRanges(range).posthog;
-  if (env.mockData)
+  if (env.mockPosthog)
     return { ...mockPosthogKpis(windows.current, windows.previous, channel), range: { days: range } };
 
   const dailyQuery = (p: Period) =>

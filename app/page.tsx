@@ -42,7 +42,8 @@ interface BlogPanel {
 }
 
 interface HealthInfo {
-  mock: boolean;
+  mockPosthog: boolean;
+  mockGsc: boolean;
   posthogAvailable: boolean;
   gscAvailable: boolean;
   dbAvailable: boolean;
@@ -119,16 +120,18 @@ export default function DashboardPage() {
         <DateRangeSelector range={range} onRange={setRange} channel={channel} onChannel={setChannel} />
       </div>
 
-      {health.data?.mock && (
+      {(health.data?.mockPosthog || health.data?.mockGsc) && (
         <div
           role="status"
           className="px-4 py-3 text-sm text-[#404040]"
           style={{ background: 'var(--wash)', borderLeft: '3px solid var(--taupe)' }}
         >
-          <strong className="text-[#171717]">Mock data mode.</strong> Panels show realistic sample data
-          (organic numbers are from the real GSC export). Add PostHog and Search Console credentials to{' '}
-          <code className="border border-[#e7e5e4] bg-white px-1">.env.local</code> and unset{' '}
-          <code className="border border-[#e7e5e4] bg-white px-1">MOCK_DATA</code> to go live.
+          <strong className="text-[#171717]">Mock data mode.</strong>{' '}
+          PostHog: <strong>{health.data.mockPosthog ? 'mock' : 'live'}</strong> · Search Console:{' '}
+          <strong>{health.data.mockGsc ? 'mock' : 'live'}</strong>. Mocked sources show realistic sample
+          data (organic numbers are from the real GSC export). Add credentials to{' '}
+          <code className="border border-[#e7e5e4] bg-white px-1">.env.local</code> and clear that
+          source&apos;s <code className="border border-[#e7e5e4] bg-white px-1">MOCK_</code> flag to go live.
         </div>
       )}
 

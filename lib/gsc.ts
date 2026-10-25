@@ -43,7 +43,7 @@ export interface GscQueryOpts {
 /** Low-level Search Console query (live). Day counts never come from user input. */
 export async function gscQuery(opts: GscQueryOpts): Promise<GscApiRow[]> {
   const env = getEnv();
-  if (env.mockData) {
+  if (env.mockGsc) {
     const pageFilter = opts.filters?.find((f) => f.dimension === 'page' && f.operator === 'contains');
     return mockGscQuery({
       dimensions: opts.dimensions,
@@ -52,6 +52,9 @@ export async function gscQuery(opts: GscQueryOpts): Promise<GscApiRow[]> {
       pageContains: pageFilter?.expression,
       rowLimit: opts.rowLimit,
     });
+  }
+  if (!env.gsc.serviceAccountJson) {
+    throw new Error('Search Console credentials not configured (set GSC_SERVICE_ACCOUNT_JSON)');
   }
   const client = getClient();
   const res = await client.searchanalytics.query({
@@ -89,17 +92,17 @@ function totals(rows: GscApiRow[]) {
 export async function getGscKpis(range: RangeParam) {
   const env = getEnv();
   const windows = getRanges(range).gsc;
-  const spark = env.mockData
+  const spark = env.mockGsc
     ? mockGscTotals(windows.current.start, windows.current.end).spark
     : (await gscQuery({ dimensions: ['date'], period: windows.current, rowLimit: 90 })).map((r) => ({
         date: r.keys[0],
         value: r.clicks,
       }));
   const [cur, prev] = await Promise.all([
-    env.mockData
+    env.mockGsc
       ? Promise.resolve(mockGscTotals(windows.current.start, windows.current.end))
       : gscQuery({ dimensions: ['date'], period: windows.current, rowLimit: 90 }).then(totals),
-    env.mockData
+    env.mockGsc
       ? Promise.resolve(mockGscTotals(windows.previous.start, windows.previous.end))
       : gscQuery({ dimensions: ['date'], period: windows.previous, rowLimit: 90 }).then(totals),
   ]);

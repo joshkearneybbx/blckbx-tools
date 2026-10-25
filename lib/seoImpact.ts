@@ -167,7 +167,7 @@ async function gscPathMetrics(path: string, window: Window) {
 
 async function posthogPathMetrics(path: string, window: Window) {
   const env = getEnv();
-  if (env.mockData) {
+  if (env.mockPosthog) {
     const row = mockBlogPosthogRows([path], window)[0];
     return {
       pageviews: row?.pageviews ?? 0,
