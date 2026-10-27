@@ -35,6 +35,7 @@ export interface RunRecord {
   id: string;
   skillId: string;
   requestedBy: string;
+  inputs: Record<string, unknown>;
   status: RunStatus;
   error?: string;
   events: RunEvent[];
@@ -188,11 +189,19 @@ function launchPrompt(run: RunRecord, text: string) {
     .finally(() => clearTimeout(timeout));
 }
 
-function newRun(id: string, skillId: string, requestedBy: string, session: AgentSession, sessionPath: string | null): RunRecord {
+function newRun(
+  id: string,
+  skillId: string,
+  requestedBy: string,
+  inputs: Record<string, unknown>,
+  session: AgentSession,
+  sessionPath: string | null
+): RunRecord {
   const run: RunRecord = {
     id,
     skillId,
     requestedBy,
+    inputs,
     status: 'running',
     events: [],
     output: '',
@@ -245,7 +254,7 @@ export async function startRun(skillId: string, inputs: Record<string, unknown>,
     sessionManager: SessionManager.create(process.cwd(), SESSION_DIR),
   });
 
-  const run = newRun(id, skillId, requestedBy, session, session.sessionFile ?? null);
+  const run = newRun(id, skillId, requestedBy, inputs, session, session.sessionFile ?? null);
   launchPrompt(run, buildPrompt(skill, body, inputs));
   return { id };
 }
@@ -329,7 +338,7 @@ export async function continueRun(
   });
 
   const id = crypto.randomUUID();
-  newRun(id, skillId, requestedBy, session, sessionPath);
+  newRun(id, skillId, requestedBy, { continuedFrom: sessionPath }, session, sessionPath);
   const db = getDb();
   if (db) {
     await db.insert(skillRuns).values({
@@ -349,6 +358,7 @@ export async function loadRun(id: string): Promise<{
   id: string;
   skillId: string;
   requestedBy: string;
+  inputs: Record<string, unknown>;
   status: string;
   error?: string | null;
   events: RunEvent[];
@@ -363,6 +373,7 @@ export async function loadRun(id: string): Promise<{
       id: live.id,
       skillId: live.skillId,
       requestedBy: live.requestedBy,
+      inputs: live.inputs,
       status: live.status,
       error: live.error,
       events: live.events,
@@ -380,6 +391,7 @@ export async function loadRun(id: string): Promise<{
     id: row.id,
     skillId: row.skillId,
     requestedBy: row.requestedBy,
+    inputs: (row.inputs as Record<string, unknown>) ?? {},
     status: row.status,
     error: row.error,
     events: (row.transcript as RunEvent[]) ?? [],

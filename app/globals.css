@@ -12,8 +12,10 @@
   --graphite: #181818; /* body xl semibold */
   --body: #404040; /* body copy */
   --muted: #696969; /* muted body */
-  --taupe: #898479; /* pre-headings, secondary chart series */
-  --line: #e7e5e4; /* warm hairline borders */
+  --taupe: #898479; /* pre-headings on dark contexts, chart series, accents */
+  --label: #6b665c; /* small tracked labels (AA-safe warm grey, taupe family) */
+  --line: #d6d3d1; /* warm hairline borders */
+  --field-line: #8b8780; /* form-field borders (visible affordance) */
   --wash: #f7f5f2; /* warm wash for note boxes */
   --white: #ffffff;
   /* functional semantics (not part of the marketing palette;
@@ -42,7 +44,7 @@ body {
   line-height: 1.4;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: var(--taupe);
+  color: var(--label);
 }
 
 /* scaled variant for dense surfaces (table headers, badges) */
@@ -53,7 +55,7 @@ body {
   line-height: 1.4;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--taupe);
+  color: var(--label);
 }
 
 .heading-1 {
@@ -186,7 +188,7 @@ body {
 
 /* ---- Bullets: diamond outline (13x13, 1px stroke) ---------------------- */
 
-.diamond > li {
+.diamond li {
   position: relative;
   padding-left: 24px;
   color: var(--body);
@@ -195,12 +197,22 @@ body {
 }
 
 /* UI-sized variant of the bullet list (dense dashboard surfaces) */
-.diamond > li.compact {
+.diamond li.compact {
   font-size: 16px;
   line-height: 1.5;
 }
 
-.diamond > li::before {
+/* nested lists keep a quieter marker */
+.diamond li li {
+  font-size: 16px;
+}
+
+.diamond li li::before {
+  content: "\2013";
+  font-size: 13px;
+}
+
+.diamond li::before {
   content: "\25C7";
   position: absolute;
   left: 0;
@@ -214,7 +226,7 @@ body {
 
 .field {
   background: var(--white);
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   color: var(--ink);
   font-family: var(--font-body), sans-serif;
   font-size: 14px;
