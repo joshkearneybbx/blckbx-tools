@@ -13,6 +13,7 @@
     "seed:cro-audit": "node scripts/load-seed.mjs seed/cro-audit-2026-10-24.json"
   },
   "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.4.0",
     "drizzle-orm": "^0.45.4",
     "googleapis": "^188.0.0",
     "next": "16.4.3",

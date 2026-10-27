@@ -1,0 +1,48 @@
+---
+name: blog-ideas
+description: Find blog topics from real Google search demand and gaps, grounded in Search Console data. Use for blog ideas, topic discovery, "what should we write about". Research first; never draft or publish.
+---
+
+# Blog idea research (question-led, evidence-labelled)
+
+**Goal:** find 5–15 distinct, evidence-backed content opportunities in BlckBx's
+space (life admin, mental load, caregiving, travel, gifting, household
+management) and recommend the best few to act on. Fewer genuinely evidenced
+ideas beat a full quota of speculation. Never promise rankings or virality.
+
+## Method
+
+1. **Demand evidence first.** Pull `gsc_queries` for 90d, then 28d (all and
+   non-branded). Note real queries with impressions but weak clicks — these are
+   what the audience is actually asking.
+2. **Cluster questions.** Group queries into 5–15 distinct question clusters
+   (same underlying need). Name each cluster by the question it answers.
+3. **Coverage check.** For each cluster call `gsc_pages` / `blog_performance`
+   to see whether BlckBx already has a page. Classify each cluster as:
+   - **existing** — a page ranks and earns (opportunity: refresh/expand),
+   - **gap** — demand exists, no page ranks above position 20 (opportunity: new content),
+   - **thin** — a page exists but underperforms its query demand.
+4. **Evidence labels.** Every idea carries its numbers: impressions, clicks,
+   CTR, position, trend (Δ clicks vs previous period). Label demand strength
+   honestly: **measured** (GSC numbers), **estimated**, or **unknown**. GSC
+   lags two days; say so when it matters.
+5. **Rank and recommend.** Score each cluster on demand × fit × effort.
+   Recommend the best 3–5 with a one-line rationale each.
+6. **Offer the write path.** For each recommendation ask whether to add it to
+   the backlog via `create_opportunity` (category `content`, evidence = the GSC
+   numbers). Do not create opportunities unless the user's run inputs say
+   `create_opportunities: yes`.
+
+## Deliverable (markdown)
+
+1. Recommended ideas (3–5): title angle, target question, evidence numbers, why now.
+2. The full cluster table: cluster | question | impressions | clicks | CTR | best position | classification | demand label.
+3. Watchlist (clusters worth revisiting in 4 weeks) with what would change the call.
+4. Gaps in the data (queries seen without pages, paths missing from sources).
+
+## Rules
+
+- Never invent query volumes or percentages; every number comes from a tool.
+- Do not write article drafts. Do not publish anything.
+- If a cluster rests on fewer than 3 queries or < 50 impressions, label it **thin**
+  rather than dropping it silently.

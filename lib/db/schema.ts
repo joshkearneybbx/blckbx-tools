@@ -92,3 +92,30 @@ export type SeoChange = typeof seoChanges.$inferSelect;
 export type NewSeoChange = typeof seoChanges.$inferInsert;
 export type Opportunity = typeof opportunities.$inferSelect;
 export type NewOpportunity = typeof opportunities.$inferInsert;
+
+export const skillRunStatusEnum = pgEnum('skill_run_status', [
+  'running',
+  'completed',
+  'failed',
+  'stopped',
+  'interrupted',
+]);
+
+/** Spec 13.3: every skill run saved with who ran it, inputs, output, costs. */
+export const skillRuns = pgTable('skill_runs', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  skillId: text('skill_id').notNull(),
+  requestedBy: text('requested_by').notNull().default('anonymous'),
+  inputs: jsonb('inputs').notNull(),
+  status: skillRunStatusEnum('status').notNull().default('running'),
+  error: text('error'),
+  transcript: jsonb('transcript').notNull().default([]), // RunEvent[]
+  output: text('output'), // final assistant markdown
+  stats: jsonb('stats'), // tokens + cost
+  sessionPath: text('session_path'), // pi session file, for reopen/continue
+  startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp('finished_at', { withTimezone: true }),
+});
+
+export type SkillRun = typeof skillRuns.$inferSelect;
+export type NewSkillRun = typeof skillRuns.$inferInsert;

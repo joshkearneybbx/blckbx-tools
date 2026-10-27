@@ -78,7 +78,7 @@ channel rules, date windows, path joins, impact verdicts, and the mock data laye
 | 5.7 Blog analysis (sitemap + GSC + PostHog join, signups-from-readers, unmatched-path log) | `lib/blog.ts`, `components/BlogTable.tsx` |
 | 11 SEO change log (DB table, write API, import, impact measurement, chart markers) | `lib/db/`, `lib/seoImpact.ts`, `app/changes/`, `app/api/seo-changes/` |
 | 12 Opportunities backlog (rules engine, dedup, status flow, ICE, copy brief) | `lib/opportunities.ts`, `app/backlog/`, `app/api/opportunities/`, `app/api/cron/opportunities/` |
-| 13 Skills tab | `app/skills/` — **listed but not wired** (see gaps below) |
+| 13 Skills tab | `app/skills/`, `lib/skillRunner.ts`, `lib/skillTools.ts`, `skills/` — **working**: Pi SDK runs with read-only tools, streaming, stop/steer, run history with continue |
 | Auth (optional password) | `proxy.ts`, `app/login/` |
 | Mock data (real GSC export) | `lib/mock/`, `lib/fixtures/gsc-export.json`, `scripts/build-gsc-fixture.mjs` |
 
@@ -155,6 +155,28 @@ DASHBOARD_URL=https://host npm run seed:cro-audit
 
 ---
 
+## Skills tab (Pi SDK)
+
+Skills run as in-process Pi agent sessions (`@earendil-works/pi-coding-agent`, pinned) with **only** the
+dashboard's data tools active: `gsc_queries`, `gsc_pages`, `posthog_hogql` (allowlisted saved queries),
+`blog_performance`, `funnel`, `seo_changes`, `opportunities_list`, and `create_opportunity` as the single
+write. Built-in `bash`/`write`/`edit`/`read` can never run — the allowlist names custom tools explicitly
+(Pi keeps unlisted custom tools inactive), enforced again with `excludeTools` and covered by
+`tests/skillTools.test.ts`.
+
+- **Skill bodies** live in `skills/<id>/SKILL.md`; `skills.config.ts` controls which appear in the UI and
+  their run forms. `blog-ideas` (topic discovery from GSC demand) and `question-research` (evidence-labelled
+  dossier) are included.
+- **Model:** `SKILL_MODEL=provider/id` (e.g. `xai/grok-4.5`) overrides, else a known-good tool-caller is
+  preferred over the Pi default (some flash models leak tool-call markup as text). Credentials come from
+  `~/.pi/agent/auth.json` — mount that directory on Coolify and set `SKILL_MODEL`.
+- **Runs:** stream via SSE, stop mid-run, steer with follow-ups, export markdown. Past runs reopen their
+  saved pi session (`.skill-sessions/`) and continue. Limits: 2 concurrent / 10 per day per user, 15-min
+  timeout, tokens + cost logged per run.
+- **Known limitation:** runs are in-process — a server restart mid-run marks it `interrupted` (reconciled
+  automatically); the saved session can be continued after restart. True resume-through-restart needs
+  Pi Durable, which targets Vercel; on Coolify the pragmatic path is "interrupted + continue".
+
 ## Known gaps / decisions to make
 
 0. **The marketing site is not instrumented in PostHog yet.** Project 117202 receives events from
@@ -164,10 +186,9 @@ dashboard shows real-but-product data (e.g. 23 web visitors/28d) and no conversi
    exists yet: `CONVERSION_EVENT=signed_up` matches nothing. Next step: add the snippet + fire `signed_up`
 on join completion (or name the real event and update `.env.local`).
 
-1. **Skills tab (spec §13) is not wired.** It needs `@earendil-works/pi-durable` (experimental) with pinned
-   versions and a durable-harness integration. The config (`skills.config.ts`) and UI are in place and the
-   read-only tool contract is respected (no bash/write/edit), but runs are disabled. Decide whether it's
-   worth building (spec §10 says decide after seeing how much AI traffic arrives).
+1. ~~**Skills tab (spec §13) is not wired.**~~ **Done** — Pi SDK wired per the section above. Remaining
+   spec items: monthly cost total on the Skills page, and `web_search` as a tool (no search API on the
+   server yet; skills are written to work without it).
 2. **Funnel + conversion event are placeholders** (see morning runbook) — change the env values, no code.
 3. **Opportunity rule 7 (mobile gap)** needs device-level conversion per page and isn't generated yet
    (rules 1–6 are). The content-gap rule approximates "no page ranks above 20" from query position alone;
