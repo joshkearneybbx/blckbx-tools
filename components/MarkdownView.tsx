@@ -59,12 +59,14 @@ export function MarkdownView({ children }: { children: string }) {
           ),
           table: (p) => (
             <div className="my-4 overflow-x-auto">
-              <table className="w-full min-w-[520px] text-left text-sm" {...clean(p)} />
+              {/* fit to the column: headers may wrap, cells break words, so wide
+                  tables stay readable instead of clipping their last column */}
+              <table className="w-full text-left text-sm" {...clean(p)} />
             </div>
           ),
           thead: (p) => <thead {...clean(p)} />,
-          th: (p) => <th className="pre-heading-sm whitespace-nowrap px-2 pb-1.5" {...clean(p)} />,
-          td: (p) => <td className="border-t border-[#e7e5e4] px-2 py-1.5 align-top" {...clean(p)} />,
+          th: (p) => <th className="pre-heading-sm px-2 pb-1.5 align-bottom" {...clean(p)} />,
+          td: (p) => <td className="break-words border-t border-[#e7e5e4] px-2 py-1.5 align-top" {...clean(p)} />,
         }}
       >
         {children}

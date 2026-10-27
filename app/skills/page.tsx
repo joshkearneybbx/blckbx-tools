@@ -43,13 +43,17 @@ const STATUS_STYLE: Record<RunStatus, string> = {
   running: 'border border-[#171717] bg-[#171717] text-white',
   completed: 'border border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d]',
   failed: 'border border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]',
-  stopped: 'border border-[#e7e5e4] bg-[#f7f5f2] text-[#696969]',
-  interrupted: 'border border-[#e7e5e4] bg-white text-[#898479]',
+  stopped: 'border border-[#d6d3d1] bg-[#f7f5f2] text-[#57534e]',
+  interrupted: 'border border-[#fde68a] bg-[#fffbeb] text-[#92600a]',
 };
 
 function StatusChip({ status }: { status: RunStatus }) {
+  // Deliberately not .pre-heading-sm: its unlayered color would beat the
+  // Tailwind text-color utilities and every chip would render grey.
   return (
-    <span className={`pre-heading-sm inline-flex items-center gap-1.5 px-2 py-1 ${STATUS_STYLE[status]}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium uppercase tracking-[2px] ${STATUS_STYLE[status]}`}
+    >
       {status === 'running' && <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-white" />}
       {status}
     </span>
@@ -177,6 +181,14 @@ export default function SkillsPage() {
                       title={new Date(r.startedAt).toLocaleString('en-GB')}
                     >
                       {relativeTime(r.startedAt)}
+                      <span className="mt-0.5 block text-[11px] text-[#898479]">
+                        {new Date(r.startedAt).toLocaleString('en-GB', {
+                          day: 'numeric',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
                     </td>
                     <td className="px-2 py-2.5">
                       <p className="font-medium text-[#171717]">
@@ -459,7 +471,10 @@ function RunView({
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className="min-w-0">
           {text ? (
-            <MarkdownView>{text}</MarkdownView>
+            <>
+              <p className="pre-heading-sm mb-2">Assistant output</p>
+              <MarkdownView>{text}</MarkdownView>
+            </>
           ) : (
             <p className="text-sm italic text-[#898479]">
               {status === 'running' ? 'Output will stream here…' : 'No output was produced.'}
@@ -524,7 +539,7 @@ function RunView({
                       </span>
                       {t.name}
                     </span>
-                    <span className={`whitespace-nowrap text-[10px] ${(t.durationMs ?? 0) >= 1000 ? 'font-semibold text-[#171717]' : 'text-[#696969]'}`}>
+                    <span className={`whitespace-nowrap text-[12px] ${(t.durationMs ?? 0) >= 1000 ? 'font-semibold text-[#171717]' : 'text-[#696969]'}`}>
                       {t.durationMs != null ? `${Math.round(t.durationMs)}ms` : '…'}
                       {t.isError ? ' · error' : ''}
                     </span>
