@@ -61,3 +61,6 @@ export const skillLimits = {
   dailyRunsPerUser: 10,
   timeoutMinutes: 15,
 };
+
+/** The one model skill runs use (provider/id as resolved by Pi's ModelRuntime). */
+export const skillModel = 'xiaomi-token-plan-ams/mimo-v2.6-pro';

@@ -167,9 +167,9 @@ write. Built-in `bash`/`write`/`edit`/`read` can never run — the allowlist nam
 - **Skill bodies** live in `skills/<id>/SKILL.md`; `skills.config.ts` controls which appear in the UI and
   their run forms. `blog-ideas` (topic discovery from GSC demand) and `question-research` (evidence-labelled
   dossier) are included.
-- **Model:** `SKILL_MODEL=provider/id` (e.g. `xai/grok-4.5`) overrides, else a known-good tool-caller is
-  preferred over the Pi default (some flash models leak tool-call markup as text). Credentials come from
-  `~/.pi/agent/auth.json` — mount that directory on Coolify and set `SKILL_MODEL`.
+- **Model:** skill runs use exactly one model — `xiaomi-token-plan-ams/mimo-v2.6-pro` (set in
+  `skills.config.ts`). No fallbacks: if its credentials are missing the run fails clearly. Credentials come
+  from `~/.pi/agent/auth.json` — mount that directory on Coolify.
 - **Runs:** stream via SSE, stop mid-run, steer with follow-ups, export markdown. Past runs reopen their
   saved pi session (`.skill-sessions/`) and continue. Limits: 2 concurrent / 10 per day per user, 15-min
   timeout, tokens + cost logged per run.

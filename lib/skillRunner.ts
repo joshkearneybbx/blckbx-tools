@@ -12,7 +12,7 @@ import { getDb } from './db/client';
 import { skillRuns } from './db/schema';
 import { and, count, desc, eq, gt } from 'drizzle-orm';
 import { buildSkillTools, SKILL_TOOL_NAMES } from './skillTools';
-import { skillLimits, skills, type SkillConfig } from '@/skills.config';
+import { skillLimits, skillModel, skills, type SkillConfig } from '@/skills.config';
 
 /**
  * Skill runs (spec 13): an in-process Pi agent session per run, with the
@@ -84,28 +84,22 @@ type SkillModel = Awaited<ReturnType<ModelRuntime['getAvailable']>>[number];
 let cachedRuntime: ModelRuntime | null = null;
 
 /**
- * Skill runs need a model with reliable tool calling. The machine's Pi default
- * may be a cheap flash model that leaks tool-call markup as text, so prefer a
- * known-good one; SKILL_MODEL=provider/id overrides everything.
+ * Skill runs use exactly one model: skillModel from skills.config.ts
+ * (mimo-v2.6-pro). No fallbacks — if its credentials are missing, fail
+ * clearly rather than silently swapping models.
  */
 async function resolveModel(): Promise<{ runtime: ModelRuntime; model: SkillModel }> {
   const runtime = (cachedRuntime ??= await ModelRuntime.create());
-  const available = await runtime.getAvailable();
-  if (available.length === 0) {
-    throw new Error('No Pi model with valid credentials — check ~/.pi/agent/auth.json or set SKILL_MODEL.');
+  const [provider, ...idParts] = skillModel.split('/');
+  const id = idParts.join('/');
+  const model =
+    runtime.getModel(provider, id) ?? (await runtime.getAvailable()).find((m) => m.provider === provider && m.id === id);
+  if (!model) {
+    throw new Error(
+      `Skill model "${skillModel}" is not available — check its credentials in ~/.pi/agent/auth.json (provider "${provider}").`
+    );
   }
-  const wanted = process.env.SKILL_MODEL;
-  if (wanted) {
-    const [provider, ...idParts] = wanted.split('/');
-    const found = available.find((m) => m.provider === provider && m.id === idParts.join('/'));
-    if (found) return { runtime, model: found };
-  }
-  for (const preferred of ['xai/grok-4.5', 'openai/gpt-5.2', 'openai/gpt-5.1', 'explabs/claude-sonnet-4.5']) {
-    const [provider, ...idParts] = preferred.split('/');
-    const found = available.find((m) => m.provider === provider && m.id === idParts.join('/'));
-    if (found) return { runtime, model: found };
-  }
-  return { runtime, model: available[0] };
+  return { runtime, model };
 }
 
 async function loadSkillBody(skillId: string): Promise<string> {
