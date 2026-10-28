@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
@@ -35,6 +36,16 @@ export function MarkdownView({ children }: { children: string }) {
           ul: (p) => <ul className="diamond my-3 space-y-1" {...clean(p)} />,
           ol: (p) => <ol className="my-3 list-decimal space-y-1 pl-6" {...clean(p)} />,
           a: (p) => <a className="link" target="_blank" rel="noreferrer" {...clean(p)} />,
+          img: (p) => (
+            <Image
+              src={String(p.src ?? '')}
+              alt={String(p.alt ?? '')}
+              width={1200}
+              height={675}
+              unoptimized
+              className="my-5 h-auto max-w-full border border-[#e7e5e4]"
+            />
+          ),
           strong: (p) => <strong className="font-semibold text-[#171717]" {...clean(p)} />,
           em: (p) => <em className="text-[#404040]" {...clean(p)} />,
           blockquote: (p) => (

@@ -12,9 +12,9 @@ import { isBrandedQuery } from './classify';
 import { getEnv } from './env';
 
 /**
- * The only tools a dashboard-run skill may call (spec 13.2): read-only access
- * to the dashboard's own data, plus `create_opportunity` as the single write
- * path. Built-in tools (bash, write, edit, read, …) are never enabled.
+ * Dashboard skills get read-only access to dashboard data, plus the explicit
+ * opportunity and opt-in paid image tools. Built-in filesystem and shell tools
+ * (bash, write, edit, read, …) are never enabled.
  */
 
 interface ToolResult {
@@ -46,7 +46,7 @@ const RangeParam = Type.Union([Type.Literal(7), Type.Literal(28), Type.Literal(9
 const num = (n: number | null | undefined, digits = 0) =>
   n == null ? 'n/a' : Number(n).toLocaleString('en-GB', { maximumFractionDigits: digits });
 
-export function buildSkillTools(): ToolDefinition<TSchema>[] {
+export function buildSkillTools(allowFalImageGeneration = false): ToolDefinition<TSchema>[] {
   const env = getEnv();
 
   return [
@@ -209,10 +209,48 @@ export function buildSkillTools(): ToolDefinition<TSchema>[] {
     }),
 
     tool({
+      name: 'generate_blog_image',
+      label: 'Generate featured image',
+      description:
+        'Generates one paid landscape featured image using Fal FLUX.1 schnell. Use only after the user explicitly requested a blog draft and image, and only if their run input says generate_image: yes. Estimated rate starts around $0.003 per megapixel; actual billing depends on output dimensions. Never retry automatically.',
+      parameters: Type.Object({
+        prompt: Type.String({ minLength: 10, maxLength: 1400, description: 'Editorial image prompt; no text, lettering, or logos.' }),
+        alt_text: Type.String({ minLength: 5, maxLength: 240, description: 'Concise, descriptive alt text for the generated image.' }),
+      }),
+      execute: async (_id, p) => {
+        if (!allowFalImageGeneration) return text('Image generation is disabled for this run. Start a run with the paid image option enabled first.');
+        const key = process.env.FAL_KEY;
+        if (!key) return text('Fal image generation is not configured. Set the server-side FAL_KEY environment variable.');
+        const response = await fetch('https://fal.run/fal-ai/flux/schnell', {
+          method: 'POST',
+          headers: { Authorization: `Key ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: `${p.prompt}. Editorial lifestyle photography, natural light, authentic and calm, landscape composition, no text, no lettering, no logos.`,
+            image_size: 'landscape_16_9',
+            num_inference_steps: 4,
+            num_images: 1,
+            output_format: 'jpeg',
+            enable_safety_checker: true,
+          }),
+          signal: AbortSignal.timeout(120_000),
+        });
+        const result = (await response.json().catch(() => ({}))) as {
+          images?: { url?: string }[];
+          detail?: string;
+          message?: string;
+        };
+        if (!response.ok) return text(`Fal image generation failed (HTTP ${response.status}): ${(result.detail ?? result.message ?? 'request rejected').slice(0, 300)}`);
+        const url = result.images?.[0]?.url;
+        if (!url || !url.startsWith('https://')) return text('Fal returned no usable image URL. No automatic retry was made.');
+        return text(`![${p.alt_text}](${url})\n\nFeatured image generated with Fal FLUX.1 schnell. Estimated rate: $0.003 per megapixel; actual charge depends on output dimensions.`);
+      },
+    }),
+
+    tool({
       name: 'create_opportunity',
       label: 'Create opportunity',
       description:
-        'The only write tool: adds one item to the opportunities backlog (source: skill). Use only with evidence from the other tools; never invent numbers.',
+        'Adds one item to the opportunities backlog (source: skill). Use only with evidence from the other tools; never invent numbers.',
       parameters: Type.Object({
         title: Type.String(),
         hypothesis: Type.String({ description: 'If we X, then Y will improve because Z' }),
@@ -261,4 +299,5 @@ export const SKILL_TOOL_NAMES = [
   'seo_changes',
   'opportunities_list',
   'create_opportunity',
+  'generate_blog_image',
 ] as const;

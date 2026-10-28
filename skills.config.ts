@@ -24,10 +24,17 @@ export const skills: SkillConfig[] = [
   {
     id: 'blog-ideas',
     name: 'Blog idea research',
-    description: 'Finds blog topics from real Google search demand and gaps',
+    description: 'Finds evidence-backed blog topics and can draft a selected article',
     inputs: [
       { name: 'topic', label: 'Topic or product area (optional focus)', type: 'text' },
       { name: 'count', label: 'Number of ideas', type: 'number', default: 10 },
+      {
+        name: 'generate_image',
+        label: 'Allow one Fal.ai featured image? (paid; estimated from $0.003 per megapixel)',
+        type: 'select',
+        default: 'no',
+        options: ['no', 'yes'],
+      },
       {
         name: 'create_opportunities',
         label: 'Add recommendations to the backlog?',
@@ -36,7 +43,7 @@ export const skills: SkillConfig[] = [
         options: ['no', 'yes'],
       },
     ],
-    tools: ['gsc_queries', 'gsc_pages', 'blog_performance', 'posthog_hogql', 'create_opportunity'],
+    tools: ['gsc_queries', 'gsc_pages', 'blog_performance', 'posthog_hogql', 'create_opportunity', 'generate_blog_image'],
   },
   {
     id: 'question-research',

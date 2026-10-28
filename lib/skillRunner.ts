@@ -115,11 +115,11 @@ function buildPrompt(skill: SkillConfig, body: string, inputs: Record<string, un
   return `You are running the "${skill.name}" skill inside the BlckBx Growth Dashboard.
 
 House rules:
-- You are a read-only research agent. The only write action available is create_opportunity.
 - Ground every claim in tool outputs. Never invent numbers. When data is thin, say so.
 - Label evidence quality (measured / estimated / unknown) and note GSC's 2-day lag.
-- Research first. Do not draft or publish articles; deliver the structured output the skill asks for.
-- Finish with a compact markdown deliverable.
+- Research is the default. Draft a complete article only when the user explicitly requests one; never publish.
+- The only allowed side effects are create_opportunity and (when the run input generate_image is yes and the user requests an image) one paid generate_blog_image call. Do not retry paid image generation.
+- Return markdown. If drafting is requested, include the complete article; keep only the evidence summary compact.
 
 ## Skill instructions
 
@@ -248,7 +248,7 @@ export async function startRun(skillId: string, inputs: Record<string, unknown>,
     // `tools` to be active (the allowlist also excludes every built-in).
     tools: [...SKILL_TOOL_NAMES],
     excludeTools: ['bash', 'write', 'edit', 'read', 'grep', 'find', 'ls', 'exec'],
-    customTools: buildSkillTools(),
+    customTools: buildSkillTools(inputs.generate_image === 'yes'),
     model,
     modelRuntime: runtime,
     sessionManager: SessionManager.create(process.cwd(), SESSION_DIR),
@@ -322,7 +322,8 @@ export async function messageRun(id: string, text: string): Promise<void> {
 export async function continueRun(
   sessionPath: string,
   skillId: string,
-  requestedBy: string
+  requestedBy: string,
+  originalInputs: Record<string, unknown> = {}
 ): Promise<{ id: string }> {
   const skill = getSkillConfig(skillId);
   if (!skill) throw new Error(`Unknown skill "${skillId}"`);
@@ -331,21 +332,22 @@ export async function continueRun(
     cwd: process.cwd(),
     tools: [...SKILL_TOOL_NAMES],
     excludeTools: ['bash', 'write', 'edit', 'read', 'grep', 'find', 'ls', 'exec'],
-    customTools: buildSkillTools(),
+    customTools: buildSkillTools(originalInputs.generate_image === 'yes'),
     model,
     modelRuntime: runtime,
     sessionManager: SessionManager.open(sessionPath),
   });
 
   const id = crypto.randomUUID();
-  newRun(id, skillId, requestedBy, { continuedFrom: sessionPath }, session, sessionPath);
+  const continuedInputs = { ...originalInputs, continuedFrom: sessionPath };
+  newRun(id, skillId, requestedBy, continuedInputs, session, sessionPath);
   const db = getDb();
   if (db) {
     await db.insert(skillRuns).values({
       id,
       skillId,
       requestedBy,
-      inputs: { continuedFrom: sessionPath },
+      inputs: continuedInputs,
       status: 'running',
       sessionPath: session.sessionFile ?? sessionPath,
     });

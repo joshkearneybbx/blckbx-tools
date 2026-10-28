@@ -20,7 +20,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     }
     const stored = await loadRun(id);
     if (!stored?.sessionPath) return Response.json({ error: 'Run has no saved session to continue' }, { status: 409 });
-    const { id: newId } = await continueRun(stored.sessionPath, stored.skillId, stored.requestedBy);
+    const { id: newId } = await continueRun(stored.sessionPath, stored.skillId, stored.requestedBy, stored.inputs);
     await messageRun(newId, text);
     return Response.json({ id: newId, continuedFrom: id }, { status: 201 });
   } catch (err) {

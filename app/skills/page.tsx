@@ -122,10 +122,9 @@ export default function SkillsPage() {
             <p className="pre-heading">Blog research</p>
             <h1 className="heading-1 mt-1">Skills</h1>
             <p className="body-copy mt-2 max-w-2xl">
-              Run blog research grounded in the dashboard&apos;s own data — search demand, blog performance,
-              funnel. Read-only except{' '}
-              <code className="border border-[#e7e5e4] bg-[#f7f5f2] px-1">create_opportunity</code>; skills can
-              never run <code className="border border-[#e7e5e4] bg-[#f7f5f2] px-1">bash</code>,{' '}
+              Run research grounded in dashboard data, with full unpublished article drafts on request. Optional
+              Fal.ai featured-image generation is paid and requires opt-in. No publishing; skills can never run{' '}
+              <code className="border border-[#e7e5e4] bg-[#f7f5f2] px-1">bash</code>,{' '}
               <code className="border border-[#e7e5e4] bg-[#f7f5f2] px-1">write</code> or{' '}
               <code className="border border-[#e7e5e4] bg-[#f7f5f2] px-1">edit</code>.
             </p>

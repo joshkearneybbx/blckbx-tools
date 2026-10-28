@@ -23,9 +23,23 @@ describe('skill tools (spec 13.2/13.5: read-only by default)', () => {
     }
   });
 
-  it('create_opportunity is the only tool that writes', async () => {
+  it('only exposes the explicit opportunity and opt-in image side effects', async () => {
     const { SKILL_TOOL_NAMES } = await import('@/lib/skillTools');
-    const writeLike = (SKILL_TOOL_NAMES as readonly string[]).filter((n) => /create|write|update|delete|insert/i.test(n));
-    expect(writeLike).toEqual(['create_opportunity']);
+    const sideEffects = (SKILL_TOOL_NAMES as readonly string[]).filter((n) => /create|generate|write|update|delete|insert/i.test(n));
+    expect(sideEffects.sort()).toEqual(['create_opportunity', 'generate_blog_image']);
+  });
+
+  it('does not call Fal unless image generation was opted in and configured', async () => {
+    const { buildSkillTools } = await import('@/lib/skillTools');
+    process.env.FAL_KEY = '';
+    const tool = (buildSkillTools(false) as unknown as { name: string; execute: (...args: unknown[]) => Promise<{ content: { text: string }[] }> }[])
+      .find((t) => t.name === 'generate_blog_image')!;
+    const result = await tool.execute('test', { prompt: 'A quiet family kitchen', alt_text: 'A family kitchen' }, undefined, undefined, {});
+    expect(result.content[0].text).toMatch(/disabled for this run/i);
+
+    const optedIn = (buildSkillTools(true) as unknown as { name: string; execute: (...args: unknown[]) => Promise<{ content: { text: string }[] }> }[])
+      .find((t) => t.name === 'generate_blog_image')!;
+    const unconfigured = await optedIn.execute('test', { prompt: 'A quiet family kitchen', alt_text: 'A family kitchen' }, undefined, undefined, {});
+    expect(unconfigured.content[0].text).toMatch(/FAL_KEY/i);
   });
 });
