@@ -90,6 +90,24 @@ async function parseResponseBody(response: Response): Promise<unknown> {
   }
 }
 
+/**
+ * Reject anything that is not JSON before it is read as data.
+ *
+ * A reverse proxy that has no route for /api/links/* (or a backend that is down)
+ * answers with the SPA's index.html and a 200. Parsing that as a body yields an
+ * object with no `rows`, which renders as "no links" — an outage disguised as an
+ * empty archive. Surface it as an error instead.
+ */
+function assertJsonBody(response: Response, body: unknown): void {
+  if (typeof body === "string") {
+    throw new LinksApiError(
+      "generic",
+      "The Links service returned an unexpected response instead of data. It may be unavailable right now — try again in a moment.",
+      { status: response.status, details: body.slice(0, 200) },
+    );
+  }
+}
+
 function extractMessage(body: unknown, fallback: string): string {
   if (!body) return fallback;
   if (typeof body === "string") return body || fallback;
@@ -226,6 +244,8 @@ export async function searchClients(q: string): Promise<LinksClientResult[]> {
     throw toLinksApiError(response.status, body);
   }
 
+  assertJsonBody(response, body);
+
   const rows = Array.isArray(body)
     ? body
     : body && typeof body === "object" && Array.isArray((body as { rows?: unknown }).rows)
@@ -272,6 +292,8 @@ export async function listFiles({ q = "", clientId = "", status = "all", page = 
     throw toLinksApiError(response.status, body);
   }
 
+  assertJsonBody(response, body);
+
   const record = body && typeof body === "object" ? body as Record<string, unknown> : {};
   const rows = Array.isArray(record.rows) ? record.rows : [];
 
@@ -303,6 +325,8 @@ export async function reissueFile(id: string): Promise<LinksFileRow> {
   if (!response.ok) {
     throw toLinksApiError(response.status, body);
   }
+
+  assertJsonBody(response, body);
 
   const row = normalizeFileRow(body);
   if (!row) {
