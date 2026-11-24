@@ -37,7 +37,7 @@ export async function GET(request: Request) {
 
   const newsletter = (async (): Promise<Line[]> => {
     if (!env.brevo.available) {
-      return [{ key: 'newsletter', label: 'Newsletter sign-ups', status: 'not_connected', message: 'Brevo is not connected yet.' }];
+      return [{ key: 'newsletter', label: 'Newsletter sign-ups', status: 'not_connected', message: 'Brevo isn\'t connected yet.' }];
     }
     const r = await cached(`brevo:signups:${span}`, () => getBrevoSignups(period.current, period.previous));
     return [
@@ -56,7 +56,7 @@ export async function GET(request: Request) {
 
   const blckbook = (async (): Promise<Line[]> => {
     if (!env.blckbook.available) {
-      return [{ key: 'blckbook', label: 'BlckBook sign-ups', status: 'not_connected', message: 'BlckBook is not connected yet.' }];
+      return [{ key: 'blckbook', label: 'BlckBook sign-ups', status: 'not_connected', message: 'BlckBook isn\'t connected yet.' }];
     }
     const r = await cached(`blckbook:${span}`, () => getBlckbookReport(period.current, period.previous));
     return [{ key: 'blckbook', label: 'BlckBook sign-ups', status: 'ok', count: r.signups }];

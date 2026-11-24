@@ -184,6 +184,49 @@ DASHBOARD_URL=https://host npm run seed:cro-audit
 
 ---
 
+## Marketing API for blckbx-tools
+
+The team uses the **Marketing** section of BlckBx Tools (`~/Developer/Tools/blckbx-tools`,
+`client/src/features/marketing/`). Its pages call `/api/marketing/*` here. The Brevo and PostHog keys stay on
+this server; the browser only sends the user's BlckBx Tools (PocketBase) sign-in token.
+
+| Endpoint | What it returns |
+|---|---|
+| `GET /api/marketing/status` | Which sources are connected |
+| `GET /api/marketing/signups?period=` | Website members and enquiries, new Brevo contacts by list, BlckBook sign-ups |
+| `GET /api/marketing/website?period=` | Visitors, join page, clicked to pay, paid, time per visit, sources, top blog posts and FAQs |
+| `GET /api/marketing/email?campaign=` | Recent sent Brevo campaigns and one full report (rates, top buttons by their text, by list) |
+| `GET /api/marketing/email/unsubscribes?campaign=` | Who unsubscribed and which lists they left (Brevo export, takes a few seconds) |
+| `GET /api/marketing/blckbook?period=` | BlckBook visitors, sign-ups, gifts opened, clicks to shops, saves, top gifts, shelves, members |
+
+`period` is `30d` (default), `this_month` or `last_month`; each is compared with the matching earlier window.
+
+**Access.** `proxy.ts` checks every `/api/marketing/*` request: it asks PocketBase (`TOOLS_POCKETBASE_URL`,
+`auth-refresh`) whether the token is valid and the user's `allowed_tools` contains `marketing` or `all`
+(cached 60 s; outages are not cached). CORS is allowed only for `TOOLS_ORIGINS`.
+`MARKETING_AUTH_DISABLED=1` skips the check for local development and is ignored in production.
+
+**Sign-ups on the website** use pages the site already has, so no new tracking is needed:
+`/join/` → "Continue to checkout" (Stripe) → `/payment-successful/` (new member); `/thank-you/` (enquiry).
+Override with `WEBSITE_*` settings if those change. New BlckBook sign-ups are `verification_succeeded`
+excluding `source = existing_verification` (a returning member signing in again).
+
+### Going live on Coolify
+
+1. Push this repo to GitHub and create a Coolify app from it (Dockerfile build), e.g.
+   `marketing-api.blckbx.co.uk`.
+2. Set `TOOLS_POCKETBASE_URL`, `TOOLS_ORIGINS` (the Tools URL), `BREVO_API_KEY`, `BLCKBOOK_POSTHOG_API_KEY`, and
+   the website PostHog settings (`POSTHOG_PROJECT_ID`, `POSTHOG_PERSONAL_API_KEY`,
+   `POSTHOG_MARKETING_SITE_CONFIRMED=1`) once a read key for the website project exists.
+3. If Cloudflare Zero Trust covers this domain, add a **Bypass** policy for the path `/api/marketing/*`.
+   Otherwise the Tools browser requests are redirected to the Access login. That path checks sign-in itself.
+4. Brevo may refuse an unknown server IP: approve it in Brevo → Security → Authorised IPs.
+5. In BlckBx Tools on Coolify, set the build variable `VITE_MARKETING_API_URL` to this app's URL and redeploy.
+6. In PocketBase, give the right people `marketing` in `allowed_tools`. If that field is a select, first add
+   `marketing` as an option.
+
+---
+
 ## Skills tab (Pi SDK)
 
 Skills run as in-process Pi agent sessions (`@earendil-works/pi-coding-agent`, pinned) with **only** the

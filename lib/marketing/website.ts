@@ -64,13 +64,12 @@ export function firstTouchChannelSql(): string {
 export async function getWebsiteReport(current: Period, previous: Period): Promise<WebsiteReport> {
   const env = getEnv();
   if (env.mockPosthog || !env.posthog.available) {
-    return { connected: false, reason: 'The website is not connected to PostHog yet.' };
+    return { connected: false, reason: "The website's analytics aren't connected yet. Ask the tech team to connect them." };
   }
   if (!env.marketingSitePosthogConfirmed) {
     return {
       connected: false,
-      reason:
-        'The PostHog project connected here is the BlckBx app, not the website. Add a read key for the website project.',
+      reason: "The website's analytics aren't connected yet. Ask the tech team to connect them.",
     };
   }
 
