@@ -5,7 +5,7 @@ import { formatNumber, formatPct } from '@/lib/dateRange';
 export interface BlogSummaryData {
   blogShareOfOrganicClicks: number | null;
   postsPublishedInPeriod: number;
-  signupsFromBlogReaders: number;
+  signupsFromBlogReaders: number | null;
   blogShareOfSignups: number | null;
 }
 
@@ -16,7 +16,7 @@ export function BlogSummary({ summary }: { summary: BlogSummaryData }) {
       value: summary.blogShareOfOrganicClicks == null ? 'n/a' : formatPct(summary.blogShareOfOrganicClicks, 1),
     },
     { label: 'Posts published in period', value: formatNumber(summary.postsPublishedInPeriod) },
-    { label: 'Signups from blog readers', value: formatNumber(summary.signupsFromBlogReaders) },
+    { label: 'Signups from blog readers', value: summary.signupsFromBlogReaders == null ? 'n/a' : formatNumber(summary.signupsFromBlogReaders) },
     {
       label: 'Blog share of signups',
       value: summary.blogShareOfSignups == null ? 'n/a' : formatPct(summary.blogShareOfSignups, 1),

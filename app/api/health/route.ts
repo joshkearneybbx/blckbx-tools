@@ -11,7 +11,12 @@ export async function GET() {
     posthogAvailable: env.posthog.available,
     gscAvailable: env.gsc.available,
     dbAvailable: isDbAvailable(),
+    openseoConfigured: env.openseo.available,
+    falConfigured: env.falConfigured,
     conversionEvent: env.conversionEvent,
+    conversionTrackingConfirmed: env.conversionTrackingConfirmed,
+    marketingSitePosthogConfirmed: env.marketingSitePosthogConfirmed,
+    funnelTrackingConfirmed: env.funnelTrackingConfirmed,
     brandTerms: env.brandTerms,
   });
 }

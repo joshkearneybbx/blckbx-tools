@@ -5,8 +5,8 @@ import type { Channel } from '@/lib/types';
 
 interface ChannelRowData {
   channel: Channel;
-  sessions: number;
-  previousSessions: number;
+  pageviews: number;
+  previousPageviews: number;
 }
 
 interface ChannelMixProps {
@@ -16,14 +16,14 @@ interface ChannelMixProps {
 }
 
 export function ChannelMix({ rows, selected, onSelect }: ChannelMixProps) {
-  const total = rows.reduce((s, r) => s + r.sessions, 0) || 1;
-  const sorted = [...rows].sort((a, b) => b.sessions - a.sessions);
+  const total = rows.reduce((s, r) => s + r.pageviews, 0) || 1;
+  const sorted = [...rows].sort((a, b) => b.pageviews - a.pageviews);
   return (
     <div>
       <ul className="space-y-1">
         {sorted.map((r) => {
           const active = selected === r.channel;
-          const change = pctChange(r.sessions, r.previousSessions);
+          const change = pctChange(r.pageviews, r.previousPageviews);
           return (
             <li key={r.channel}>
               <button
@@ -37,8 +37,8 @@ export function ChannelMix({ rows, selected, onSelect }: ChannelMixProps) {
                 <div className="flex items-baseline justify-between text-sm">
                   <span className="font-medium text-[#171717]">{r.channel}</span>
                   <span className="tabular-nums text-[#404040]">
-                    {formatNumber(r.sessions)}
-                    <span className="ml-2 text-xs text-[#696969]">{formatPct(r.sessions / total, 0)}</span>
+                    {formatNumber(r.pageviews)}
+                    <span className="ml-2 text-xs text-[#696969]">{formatPct(r.pageviews / total, 0)}</span>
                     <span
                       className="ml-2 text-xs tabular-nums"
                       style={{
@@ -58,7 +58,7 @@ export function ChannelMix({ rows, selected, onSelect }: ChannelMixProps) {
                   <div
                     className="h-2"
                     style={{
-                      width: `${Math.max(1, (r.sessions / total) * 100)}%`,
+                      width: `${Math.max(1, (r.pageviews / total) * 100)}%`,
                       background: active ? '#171717' : '#898479',
                     }}
                   />
@@ -69,7 +69,7 @@ export function ChannelMix({ rows, selected, onSelect }: ChannelMixProps) {
         })}
       </ul>
       <p className="mt-3 text-xs text-[#696969]">
-        Click a channel to filter the traffic chart and blog table.
+        Pageview events by attributed channel; a person can appear in more than one channel. Click a channel to filter the traffic chart and blog table.
         {selected && (
           <button
             type="button"

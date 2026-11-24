@@ -1,5 +1,5 @@
 import { panelError, rangeArg } from '@/lib/args';
-import { getGscKpis, getGscPages, getGscQueries, getGscTraffic } from '@/lib/gsc';
+import { getGscCountries, getGscKpis, getGscPages, getGscQueries, getGscTraffic } from '@/lib/gsc';
 
 /** Search Console panels refresh at most every hour. */
 export const revalidate = 3600;
@@ -17,6 +17,8 @@ export async function GET(request: Request, context: { params: Promise<{ panel: 
         return Response.json(await getGscTraffic(range));
       case 'queries':
         return Response.json(await getGscQueries(range));
+      case 'countries':
+        return Response.json(await getGscCountries(range));
       case 'pages':
         return Response.json(await getGscPages(range));
       default:

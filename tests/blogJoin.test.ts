@@ -53,6 +53,7 @@ function inputs(overrides: Partial<BlogJoinInputs> = {}): BlogJoinInputs {
     ]),
     totalOrganicClicks: 1000,
     totalSignups: 100,
+    posthogAvailable: true,
     postsPublishedInPeriod: 2,
     ...overrides,
   };
@@ -91,6 +92,13 @@ describe('joinBlogData (spec 5.7 join rule)', () => {
     expect(phOnly!.pageviews).toBe(50);
     const gscOnly = result.rows.find((r) => r.path === '/blog/post-gsc-only');
     expect(gscOnly!.readers).toBeNull();
+  });
+
+  it('keeps PostHog summary metrics unavailable when that source failed', () => {
+    const unavailable = joinBlogData(inputs({ posthogAvailable: false, totalSignups: null, posthog: new Map() }));
+    expect(unavailable.summary.signupsFromBlogReaders).toBeNull();
+    expect(unavailable.summary.blogShareOfSignups).toBeNull();
+    expect(unavailable.rows.find((r) => r.path === '/blog/post-a')?.pageviews).toBeNull();
   });
 
   it('computes the summary cards', () => {

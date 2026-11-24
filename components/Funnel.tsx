@@ -11,9 +11,13 @@ interface FunnelStep {
 export interface FunnelData {
   steps: FunnelStep[];
   largestDrop: { from: string; to: string; dropPoints: number } | null;
+  state?: 'ok' | 'not_instrumented';
 }
 
 export function Funnel({ current, previous }: { current: FunnelData; previous: FunnelData }) {
+  if (current.state === 'not_instrumented') {
+    return <p className="wash px-3 py-3 text-sm leading-6 text-[#404040]" role="status">Funnel not tracked: verify the marketing-site project, ordered event definitions and conversion event before reporting rates.</p>;
+  }
   const top = current.steps[0]?.count ?? 0;
   const grew =
     current.largestDrop && previous.largestDrop

@@ -1,5 +1,5 @@
 import { channelArg, panelError, rangeArg } from '@/lib/args';
-import { getAiReferrals, getChannels, getFunnel, getPosthogKpis, getPosthogTraffic } from '@/lib/posthog';
+import { getAiReferrals, getChannels, getFunnel, getInteractions, getPosthogKpis, getPosthogTraffic, getTopPages, getVisitorLocations, getVisitorPostcodes } from '@/lib/posthog';
 import { getBlogAnalytics } from '@/lib/blog';
 
 /** PostHog panels refresh at most every 5 minutes. */
@@ -23,6 +23,14 @@ export async function GET(request: Request, context: { params: Promise<{ panel: 
         return Response.json(await getFunnel(range));
       case 'ai-referrals':
         return Response.json(await getAiReferrals(range));
+      case 'top-pages':
+        return Response.json(await getTopPages(range));
+      case 'postcodes':
+        return Response.json(await getVisitorPostcodes(range));
+      case 'locations':
+        return Response.json(await getVisitorLocations(range));
+      case 'interactions':
+        return Response.json(await getInteractions(range));
       case 'blog-analytics':
         return Response.json(await getBlogAnalytics(range, channel));
       default:

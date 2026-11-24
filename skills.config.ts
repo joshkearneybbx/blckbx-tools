@@ -22,6 +22,23 @@ export interface SkillConfig {
 
 export const skills: SkillConfig[] = [
   {
+    id: 'blog-draft',
+    name: 'Write a blog draft',
+    description: 'Writes one complete, unpublished blog post on your topic, with an optional fal.ai image',
+    inputs: [
+      { name: 'topic', label: 'What should the post be about?', type: 'text', required: true },
+      { name: 'audience', label: 'Who is it for, or any angle? (optional)', type: 'text' },
+      {
+        name: 'generate_image',
+        label: 'Create one fal.ai featured image? (paid; about $0.003 per megapixel)',
+        type: 'select',
+        default: 'no',
+        options: ['no', 'yes'],
+      },
+    ],
+    tools: ['gsc_queries', 'gsc_pages', 'blog_performance', 'generate_blog_image'],
+  },
+  {
     id: 'blog-ideas',
     name: 'Blog idea research',
     description: 'Finds evidence-backed blog topics and can draft a selected article',

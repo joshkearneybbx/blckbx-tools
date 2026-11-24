@@ -18,6 +18,12 @@
   --field-line: #8b8780; /* form-field borders (visible affordance) */
   --wash: #f7f5f2; /* warm wash for note boxes */
   --white: #ffffff;
+  --growth-bg: #f8f7f4;
+  --growth-sidebar: #1f2021;
+  --growth-accent: #bc5a3d;
+  --growth-positive: #27815c;
+  --growth-negative: #b73e38;
+  --growth-radius: 10px;
   /* functional semantics (not part of the marketing palette;
      always paired with an arrow or label so colour is not the only signal) */
   --pos: #15803d;
@@ -30,7 +36,7 @@
 }
 
 body {
-  background: var(--white);
+  background: var(--growth-bg);
   color: var(--body);
   font-family: var(--font-body), ui-sans-serif, sans-serif;
 }

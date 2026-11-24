@@ -11,12 +11,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useState } from 'react';
 import { formatDateLondon } from '@/lib/dateRange';
 
 export interface TrafficPoint {
   date: string;
   visitors: number | null;
   organicClicks: number | null;
+  impressions?: number | null;
 }
 
 export interface ShipMarker {
@@ -35,12 +37,35 @@ const TAUPE = '#898479';
 const LINE = '#e7e5e4';
 
 export function TrafficChart({ points, markers = [], showGscSeries }: TrafficChartProps) {
-  const summary = `Daily visitors${showGscSeries ? ' and organic clicks' : ''}: ${points
-    .map((p) => `${formatDateLondon(p.date)} ${p.visitors ?? 0} visitors${p.organicClicks != null ? `, ${p.organicClicks} clicks` : ''}`)
+  const [metric, setMetric] = useState<'visitors' | 'organicClicks' | 'impressions'>(showGscSeries ? 'organicClicks' : 'visitors');
+  const canVisitors = points.some((p) => p.visitors != null);
+  const canClicks = showGscSeries && points.some((p) => p.organicClicks != null);
+  const canImpressions = showGscSeries && points.some((p) => p.impressions != null);
+  const activeMetric = metric === 'organicClicks' && !canClicks ? (canVisitors ? 'visitors' : 'impressions') : metric === 'impressions' && !canImpressions ? (canClicks ? 'organicClicks' : 'visitors') : metric === 'visitors' && !canVisitors ? (canClicks ? 'organicClicks' : 'impressions') : metric;
+  const label = activeMetric === 'visitors' ? 'Tracked people (PostHog)' : activeMetric === 'organicClicks' ? 'Organic clicks (Search Console)' : 'Search impressions (Search Console)';
+  const summary = `Daily ${label}: ${points
+    .map((p) => `${formatDateLondon(p.date)} ${p[activeMetric] ?? 0}`)
     .join('; ')}`;
 
   return (
     <div>
+      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Traffic metric">
+        {canClicks && (
+          <button type="button" className={activeMetric === 'organicClicks' ? 'chip chip-active' : 'chip'} aria-pressed={activeMetric === 'organicClicks'} onClick={() => setMetric('organicClicks')}>
+            Organic clicks
+          </button>
+        )}
+        {canVisitors && (
+          <button type="button" className={activeMetric === 'visitors' ? 'chip chip-active' : 'chip'} aria-pressed={activeMetric === 'visitors'} onClick={() => setMetric('visitors')}>
+            Tracked people
+          </button>
+        )}
+        {canImpressions && (
+          <button type="button" className={activeMetric === 'impressions' ? 'chip chip-active' : 'chip'} aria-pressed={activeMetric === 'impressions'} onClick={() => setMetric('impressions')}>
+            Impressions
+          </button>
+        )}
+      </div>
       <div role="img" aria-label={summary} className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={points} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
@@ -61,9 +86,9 @@ export function TrafficChart({ points, markers = [], showGscSeries }: TrafficCha
             />
             <Tooltip
               labelFormatter={(d) => formatDateLondon(String(d), { year: 'numeric' })}
-              formatter={(value, name) => [
+              formatter={(value) => [
                 typeof value === 'number' ? value.toLocaleString('en-GB') : String(value ?? ''),
-                name === 'visitors' ? 'Visitors' : 'Organic clicks',
+                label,
               ]}
               contentStyle={{
                 borderRadius: 0,
@@ -72,30 +97,19 @@ export function TrafficChart({ points, markers = [], showGscSeries }: TrafficCha
                 fontSize: 12,
               }}
             />
-            <Legend formatter={(value) => (value === 'visitors' ? 'Visitors (PostHog)' : 'Organic clicks (GSC)')} />
+            <Legend formatter={() => label} />
             <Line
-              type="monotone"
-              dataKey="visitors"
-              stroke={INK}
+              type="linear"
+              dataKey={activeMetric}
+              stroke={activeMetric === 'visitors' ? INK : activeMetric === 'organicClicks' ? TAUPE : '#bc5a3d'}
               strokeWidth={2}
               dot={false}
               isAnimationActive={false}
+              connectNulls
             />
-            {showGscSeries && (
-              <Line
-                type="monotone"
-                dataKey="organicClicks"
-                stroke={TAUPE}
-                strokeWidth={2}
-                strokeDasharray="6 4"
-                dot={false}
-                isAnimationActive={false}
-                connectNulls
-              />
-            )}
             {markers.map((m) => {
               const point = points.find((p) => p.date === m.date);
-              if (!point || point.visitors == null) return null;
+              if (activeMetric !== 'visitors' || !point || point.visitors == null) return null;
               return (
                 <ReferenceDot
                   key={`${m.date}-${m.label}`}
@@ -132,7 +146,8 @@ export function TrafficChart({ points, markers = [], showGscSeries }: TrafficCha
               <tr>
                 <th className="pre-heading-sm pr-2">Date</th>
                 <th className="pre-heading-sm pr-2">Visitors</th>
-                <th className="pre-heading-sm">Organic clicks</th>
+                <th className="pre-heading-sm pr-2">Organic clicks</th>
+                <th className="pre-heading-sm">Impressions</th>
               </tr>
             </thead>
             <tbody>
@@ -140,7 +155,8 @@ export function TrafficChart({ points, markers = [], showGscSeries }: TrafficCha
                 <tr key={p.date} className="border-t border-[#e7e5e4]">
                   <td className="pr-2">{formatDateLondon(p.date)}</td>
                   <td className="pr-2 tabular-nums">{p.visitors ?? 'n/a'}</td>
-                  <td className="tabular-nums">{p.organicClicks ?? 'n/a'}</td>
+                  <td className="pr-2 tabular-nums">{p.organicClicks ?? 'n/a'}</td>
+                  <td className="tabular-nums">{p.impressions ?? 'n/a'}</td>
                 </tr>
               ))}
             </tbody>

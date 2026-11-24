@@ -134,7 +134,7 @@ export function buildSkillTools(allowFalImageGeneration = false): ToolDefinition
         if (p.saved_query === 'channels') {
           const { rows } = await getChannels(range);
           return text(
-            `Sessions by channel (${range}d): ${rows.map((r) => `${r.channel} ${r.sessions} (prev ${r.previousSessions})`).join('; ')}`
+            `Attributed pageview events by channel (${range}d): ${rows.map((r) => `${r.channel} ${r.pageviews} (prev ${r.previousPageviews})`).join('; ')}`
           );
         }
         const ai = await getAiReferrals(range);

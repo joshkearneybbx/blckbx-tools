@@ -25,7 +25,8 @@ export interface BlogJoinInputs {
   gsc: Map<string, { clicks: number; impressions: number; ctr: number; position: number }>;
   posthog: Map<string, MockBlogPosthogRow>;
   totalOrganicClicks: number;
-  totalSignups: number;
+  totalSignups: number | null;
+  posthogAvailable: boolean;
   postsPublishedInPeriod: number;
 }
 
@@ -115,7 +116,9 @@ export function joinBlogData(inputs: BlogJoinInputs): BlogAnalyticsResult {
   }
 
   const blogClicks = rows.reduce((s, r) => s + (r.organicClicks ?? 0), 0);
-  const signupsFromReaders = rows.reduce((s, r) => s + (r.signupsFromReaders ?? 0), 0);
+  const signupsFromReaders = inputs.posthogAvailable
+    ? rows.reduce((s, r) => s + (r.signupsFromReaders ?? 0), 0)
+    : null;
 
   return {
     rows: rows.sort((a, b) => (b.organicClicks ?? -1) - (a.organicClicks ?? -1)),
@@ -124,7 +127,10 @@ export function joinBlogData(inputs: BlogJoinInputs): BlogAnalyticsResult {
         inputs.totalOrganicClicks > 0 ? blogClicks / inputs.totalOrganicClicks : null,
       postsPublishedInPeriod: inputs.postsPublishedInPeriod,
       signupsFromBlogReaders: signupsFromReaders,
-      blogShareOfSignups: inputs.totalSignups > 0 ? signupsFromReaders / inputs.totalSignups : null,
+      blogShareOfSignups:
+        signupsFromReaders != null && inputs.totalSignups != null && inputs.totalSignups > 0
+          ? signupsFromReaders / inputs.totalSignups
+          : null,
     },
     unmatched,
   };
@@ -330,25 +336,30 @@ export async function getBlogAnalytics(
   const windows = getRanges(range).posthog;
   const gscWindows = getRanges(range).gsc;
 
-  const [gscKpis, kpis, side] = await Promise.all([
+  const [gscKpis, side] = await Promise.all([
     getGscKpis(range),
-    getPosthogKpis(range, channel),
     getGscSide(range, gscWindows.current),
   ]);
 
-  const posthog = await getPosthogSide(
-    side.posts.map((p) => p.path),
-    windows.current,
-    kpis.current.signups,
-    channel
-  );
+  let totalSignups: number | null = null;
+  let posthog = new Map<string, MockBlogPosthogRow>();
+  let posthogAvailable = false;
+  try {
+    const kpis = await getPosthogKpis(range, channel);
+    posthog = await getPosthogSide(side.posts.map((p) => p.path), windows.current, kpis.current.signups, channel);
+    totalSignups = kpis.current.signups;
+    posthogAvailable = true;
+  } catch (err) {
+    console.warn('[blog] PostHog unavailable; returning GSC and sitemap metrics without engagement values:', err);
+  }
 
   return joinBlogData({
     posts: side.posts,
     gsc: side.gsc,
     posthog,
     totalOrganicClicks: gscKpis.current.clicks,
-    totalSignups: kpis.current.signups,
+    totalSignups,
+    posthogAvailable,
     postsPublishedInPeriod: side.posts.filter(
       (p) =>
         p.publishedAt &&

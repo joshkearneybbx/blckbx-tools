@@ -2,6 +2,7 @@ import 'server-only';
 import { getEnv } from './env';
 import { getRanges } from './dateRange';
 import { channelMultiIfHogQL } from './classify';
+import { groupPostcodes, type AreaRow, type PostcodeRow } from './postcodes';
 import type { Channel, FunnelResult, Period, RangeParam } from './types';
 import {
   mockAiReferrals,
@@ -40,65 +41,41 @@ export async function runHogQL(
   return { columns: json.columns ?? [], results: json.results ?? [] };
 }
 
-/** Generic FunnelsQuery call; falls back to HogQL step counting on failure. */
+/** Funnel counts must preserve ordered sequence semantics; failures stay visible, with no per-step-count fallback. */
 export async function runFunnelsQuery(
   steps: { name: string; event: string; properties?: unknown[] }[],
   period: Period
 ): Promise<{ labels: string[]; counts: number[] }> {
   const env = getEnv();
-  try {
-    const res = await fetch(`${env.posthog.host}/api/projects/${env.posthog.projectId}/query/`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.posthog.personalApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        query: {
-          kind: 'FunnelsQuery',
-          series: steps.map((s) => ({
-            kind: 'EventsNode',
-            event: s.event,
-            name: s.name,
-            properties: s.properties ?? [],
-          })),
-          dateRange: { date_from: period.start, date_to: period.end },
-          funnelsFilter: {
-            funnelVizType: 'steps',
-            funnelWindowInterval: 7,
-            funnelWindowIntervalUnit: 'day',
-          },
+  const res = await fetch(`${env.posthog.host}/api/projects/${env.posthog.projectId}/query/`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.posthog.personalApiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      query: {
+        kind: 'FunnelsQuery',
+        series: steps.map((s) => ({
+          kind: 'EventsNode',
+          event: s.event,
+          name: s.name,
+          properties: s.properties ?? [],
+        })),
+        dateRange: { date_from: period.start, date_to: period.end },
+        funnelsFilter: {
+          funnelVizType: 'steps',
+          funnelWindowInterval: 7,
+          funnelWindowIntervalUnit: 'day',
         },
-      }),
-      cache: 'no-store',
-    });
-    if (!res.ok) throw new Error(`FunnelsQuery failed (${res.status})`);
-    const json = await res.json();
-    const rows: { name?: string; count?: number }[] = json.results ?? [];
-    return { labels: rows.map((r) => r.name ?? ''), counts: rows.map((r) => r.count ?? 0) };
-  } catch {
-    // Defensive fallback: ordered distinct-person counts per step.
-    return funnelViaHogQL(steps, period);
-  }
-}
-
-async function funnelViaHogQL(
-  steps: { name: string; event: string }[],
-  period: Period
-): Promise<{ labels: string[]; counts: number[] }> {
-  const counts: number[] = [];
-  const labels: string[] = [];
-  for (const step of steps) {
-    const { results } = await runHogQL(
-      `SELECT uniq(person_id) AS c FROM events
-       WHERE event = '${step.event.replace(/'/g, "''")}'
-         AND timestamp >= toDateTime({start}) AND timestamp <= toDateTime({end})`,
-      { start: `${period.start} 00:00:00`, end: `${period.end} 23:59:59` }
-    );
-    counts.push(Number(results[0]?.[0] ?? 0));
-    labels.push(step.name);
-  }
-  return { labels, counts };
+      },
+    }),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`FunnelsQuery failed (${res.status})`);
+  const json = await res.json();
+  const rows: { name?: string; count?: number }[] = json.results ?? [];
+  return { labels: rows.map((r) => r.name ?? ''), counts: rows.map((r) => r.count ?? 0) };
 }
 
 function channelSubquerySelect(channel: Channel | null | undefined, env = getEnv()): string {
@@ -145,6 +122,7 @@ export async function getPosthogTraffic(range: RangeParam, channel?: Channel | n
         : `SELECT toDate(timestamp) AS day, uniq(person_id) AS visitors
        FROM events
        WHERE event = '$pageview'
+         AND ${BOT_FILTER_SQL}
          AND timestamp >= toDateTime({start}) AND timestamp <= toDateTime({end})
        GROUP BY day ORDER BY day`,
       { start: `${p.start} 00:00:00`, end: `${p.end} 23:59:59` }
@@ -175,22 +153,25 @@ export async function getChannels(range: RangeParam) {
   });
   const { results } = await runHogQL(
     `SELECT ${multiIf} AS channel,
-            countIf(timestamp >= toDateTime({pStart}) AND timestamp < toDateTime({cStart})) AS prev_sessions,
-            countIf(timestamp >= toDateTime({cStart})) AS now_sessions
+            countIf(timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({pEnd})) AS previous_pageviews,
+            countIf(timestamp >= toDateTime({cStart}) AND timestamp <= toDateTime({cEnd})) AS current_pageviews
      FROM events
      WHERE event = '$pageview'
-       AND timestamp >= toDateTime({pStart})
-     GROUP BY channel ORDER BY now_sessions DESC`,
+       AND ${BOT_FILTER_SQL}
+       AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})
+     GROUP BY channel ORDER BY current_pageviews DESC`,
     {
       pStart: `${windows.previous.start} 00:00:00`,
+      pEnd: `${windows.previous.end} 23:59:59`,
       cStart: `${windows.current.start} 00:00:00`,
+      cEnd: `${windows.current.end} 23:59:59`,
     }
   );
   return {
     rows: results.map((r) => ({
       channel: String(r[0]) as Channel,
-      sessions: Number(r[2]),
-      previousSessions: Number(r[1]),
+      pageviews: Number(r[2]),
+      previousPageviews: Number(r[1]),
     })),
     range: { days: range },
   };
@@ -202,6 +183,10 @@ export async function getFunnel(range: RangeParam) {
   if (env.mockPosthog) {
     const m = mockFunnel(windows.current, windows.previous);
     return { current: m.current, previous: m.previous, range: { days: range } };
+  }
+  if (!env.marketingSitePosthogConfirmed || !env.funnelTrackingConfirmed || !env.conversionTrackingConfirmed) {
+    const unavailable: FunnelResult = { steps: [], largestDrop: null, state: 'not_instrumented' };
+    return { current: unavailable, previous: unavailable, range: { days: range } };
   }
   return {
     current: await liveFunnel(windows.current, env.conversionEvent),
@@ -284,7 +269,7 @@ async function liveAiWindow(period: Period) {
 
   const { results: totals } = await runHogQL(
     `SELECT uniq(person_id) AS visitors,
-            countIf(event = {conv}) AS signups
+            uniqIf(person_id, event = {conv}) AS signups
      FROM events
      WHERE (event = '$pageview' AND properties.$referring_domain IN (${domList}))
         OR (event = {conv} AND person_id IN (
@@ -341,9 +326,10 @@ export async function getPosthogKpis(range: RangeParam, channel?: Channel | null
     runHogQL(
       `SELECT toDate(timestamp) AS day,
               uniqIf(person_id, event = '$pageview') AS visitors,
-              countIf(event = {conv}) AS signups
+              uniqIf(person_id, event = {conv}) AS signups
        FROM events
        WHERE event IN ('$pageview', {conv})
+         AND ${BOT_FILTER_SQL}
          AND timestamp >= toDateTime({start}) AND timestamp <= toDateTime({end})
        GROUP BY day ORDER BY day`,
       {
@@ -361,11 +347,12 @@ export async function getPosthogKpis(range: RangeParam, channel?: Channel | null
     runHogQL(
       `SELECT
          uniqIf(person_id, event = '$pageview' AND timestamp >= toDateTime({cStart}) AND timestamp <= toDateTime({cEnd})) AS v_now,
-         countIf(event = {conv} AND timestamp >= toDateTime({cStart}) AND timestamp <= toDateTime({cEnd})) AS s_now,
+         uniqIf(person_id, event = {conv} AND timestamp >= toDateTime({cStart}) AND timestamp <= toDateTime({cEnd})) AS s_now,
          uniqIf(person_id, event = '$pageview' AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({pEnd})) AS v_prev,
-         countIf(event = {conv} AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({pEnd})) AS s_prev
+         uniqIf(person_id, event = {conv} AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({pEnd})) AS s_prev
        FROM events
        WHERE event IN ('$pageview', {conv})
+         AND ${BOT_FILTER_SQL}
          AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})`,
       {
         conv: env.conversionEvent,
@@ -395,3 +382,196 @@ export async function getPosthogKpis(range: RangeParam, channel?: Channel | null
   };
 }
 
+
+/** Interaction events defined in the website's docs/analytics-events.md plan. */
+export const INTERACTION_EVENTS = [
+  { event: 'cta_clicked', label: 'Button clicks (calls to action)' },
+  { event: 'booking_opened', label: 'Booking calendar opened' },
+  { event: 'plan_selected', label: 'Membership plan chosen' },
+  { event: 'join_started', label: 'Join form started' },
+  { event: 'join_success_page_viewed', label: 'Reached the payment-success page' },
+  { event: 'enquiry_started', label: 'Enquiry form started' },
+  { event: 'enquiry_submitted', label: 'Enquiries sent' },
+  { event: 'faq_opened', label: 'FAQ questions opened' },
+  { event: 'outbound_link_clicked', label: 'Links to other sites clicked' },
+] as const;
+
+type NotTracked = { state: 'not_tracked' };
+
+function websiteTracked(env = getEnv()): boolean {
+  return env.marketingSitePosthogConfirmed && !env.mockPosthog;
+}
+
+function periodValues(range: RangeParam) {
+  const w = getRanges(range).posthog;
+  return {
+    pStart: `${w.previous.start} 00:00:00`,
+    pEnd: `${w.previous.end} 23:59:59`,
+    cStart: `${w.current.start} 00:00:00`,
+    cEnd: `${w.current.end} 23:59:59`,
+  };
+}
+
+/** Most-visited website pages: unique people and button clicks per page. */
+export async function getTopPages(range: RangeParam): Promise<
+  NotTracked | { state: 'ok'; rows: { path: string; visitors: number; previousVisitors: number; ctaClicks: number }[] }
+> {
+  if (!websiteTracked()) return { state: 'not_tracked' };
+  const { results } = await runHogQL(
+    `SELECT path,
+            uniqIf(person_id, event = '$pageview' AND timestamp >= toDateTime({cStart})) AS visitors,
+            uniqIf(person_id, event = '$pageview' AND timestamp <= toDateTime({pEnd})) AS prev_visitors,
+            countIf(event = 'cta_clicked' AND timestamp >= toDateTime({cStart})) AS cta_clicks
+     FROM (
+       SELECT person_id, event, timestamp,
+              if(event = '$pageview', properties.$pathname, properties.page_path) AS path
+       FROM events
+       WHERE event IN ('$pageview', 'cta_clicked')
+         AND ${BOT_FILTER_SQL}
+         AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})
+     )
+     WHERE path IS NOT NULL
+     GROUP BY path ORDER BY visitors DESC LIMIT 100`,
+    periodValues(range)
+  );
+  return {
+    state: 'ok',
+    rows: results.map((r) => ({
+      path: String(r[0]),
+      visitors: Number(r[1]),
+      previousVisitors: Number(r[2]),
+      ctaClicks: Number(r[3]),
+    })),
+  };
+}
+
+/** How often each tracked interaction happened, plus the most-clicked buttons. */
+export async function getInteractions(range: RangeParam): Promise<
+  | NotTracked
+  | {
+      state: 'ok';
+      events: { event: string; label: string; count: number; previous: number }[];
+      topCtas: { ctaId: string; location: string; clicks: number }[];
+    }
+> {
+  if (!websiteTracked()) return { state: 'not_tracked' };
+  const values = periodValues(range);
+  const names = INTERACTION_EVENTS.map((e) => e.event);
+  const [counts, ctas] = await Promise.all([
+    runHogQL(
+      `SELECT event,
+              countIf(timestamp >= toDateTime({cStart})) AS current,
+              countIf(timestamp <= toDateTime({pEnd})) AS previous
+       FROM events
+       WHERE event IN {names}
+         AND ${BOT_FILTER_SQL}
+         AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})
+       GROUP BY event`,
+      { ...values, names }
+    ),
+    runHogQL(
+      `SELECT properties.cta_id AS cta, properties.location AS location, count() AS clicks
+       FROM events
+       WHERE event = 'cta_clicked'
+         AND timestamp >= toDateTime({cStart}) AND timestamp <= toDateTime({cEnd})
+       GROUP BY cta, location ORDER BY clicks DESC LIMIT 15`,
+      values
+    ),
+  ]);
+  const byEvent = new Map(counts.results.map((r) => [String(r[0]), { current: Number(r[1]), previous: Number(r[2]) }]));
+  return {
+    state: 'ok',
+    events: INTERACTION_EVENTS.map((e) => ({
+      event: e.event,
+      label: e.label,
+      count: byEvent.get(e.event)?.current ?? 0,
+      previous: byEvent.get(e.event)?.previous ?? 0,
+    })),
+    topCtas: ctas.results.map((r) => ({
+      ctaId: String(r[0] ?? 'unlabelled'),
+      location: String(r[1] ?? ''),
+      clicks: Number(r[2]),
+    })),
+  };
+}
+
+/**
+ * Excludes likely bots and non-browser traffic so "visitors" means people.
+ * Signals verified against this project's events: `$raw_user_agent` and `$lib`
+ * are populated; `$virt_is_bot` is honoured when PostHog sets it. ClickHouse
+ * needs coalesce here because a missing property is NULL, which would make a
+ * plain NOT IN filter drop real visitors.
+ */
+export const BOT_FILTER_SQL = `coalesce(properties.$virt_is_bot, false) = false
+      AND coalesce(properties.$lib, 'web') IN ('web', 'js', 'posthog-js')
+      AND NOT match(coalesce(properties.$raw_user_agent, ''), '(?i)bot|crawl|spider|headless|python-requests|curl/|wget|ahrefs|semrush|bingbot|googlebot|datadog|lighthouse|pingdom|uptime|monitor')`;
+
+/** Only the coarse location fields the dashboard uses: country and region. */
+export async function getVisitorLocations(range: RangeParam): Promise<
+  | { state: 'not_tracked' }
+  | {
+      state: 'ok';
+      rows: { country: string; region: string; visitors: number; previousVisitors: number }[];
+    }
+> {
+  if (!websiteTracked()) return { state: 'not_tracked' };
+  const { results } = await runHogQL(
+    `SELECT coalesce(properties.$geoip_country_name, 'Unknown') AS country,
+            coalesce(properties.$geoip_subdivision_1_name, '') AS region,
+            uniqIf(person_id, event = '$pageview' AND timestamp >= toDateTime({cStart})) AS visitors,
+            uniqIf(person_id, event = '$pageview' AND timestamp <= toDateTime({pEnd})) AS prev_visitors
+     FROM events
+     WHERE event = '$pageview'
+       AND ${BOT_FILTER_SQL}
+       AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})
+     GROUP BY country, region ORDER BY visitors DESC LIMIT 40`,
+    periodValues(range)
+  );
+  return {
+    state: 'ok',
+    rows: results.map((r) => ({
+      country: String(r[0]),
+      region: String(r[1]),
+      visitors: Number(r[2]),
+      previousVisitors: Number(r[3]),
+    })),
+  };
+}
+
+/**
+ * Approximate postcodes for partner-coverage analysis, rolled up per area.
+ * PostHog derives these from the visitor's network (never from a form), so
+ * they are estimates: VPNs, mobile carriers and offices skew them. Latitude
+ * and longitude are deliberately not read.
+ */
+export async function getVisitorPostcodes(range: RangeParam): Promise<
+  | { state: 'not_tracked' }
+  | { state: 'ok'; rows: PostcodeRow[]; areas: AreaRow[]; districts: ReturnType<typeof groupPostcodes>['districts'] }
+> {
+  if (!websiteTracked()) return { state: 'not_tracked' };
+  const { results } = await runHogQL(
+    `SELECT coalesce(properties.$geoip_postal_code, '') AS postcode,
+            coalesce(properties.$geoip_city_name, '') AS city,
+            coalesce(properties.$geoip_subdivision_1_name, '') AS region,
+            coalesce(properties.$geoip_country_name, '') AS country,
+            uniqIf(person_id, event = '$pageview' AND timestamp >= toDateTime({cStart})) AS visitors,
+            uniqIf(person_id, event = '$pageview' AND timestamp <= toDateTime({pEnd})) AS prev_visitors
+     FROM events
+     WHERE event = '$pageview'
+       AND ${BOT_FILTER_SQL}
+       AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})
+     GROUP BY postcode, city, region, country
+     ORDER BY visitors DESC LIMIT 300`,
+    periodValues(range)
+  );
+  const rows: PostcodeRow[] = results.map((r) => ({
+    postcode: String(r[0] ?? ''),
+    city: String(r[1] ?? ''),
+    region: String(r[2] ?? ''),
+    country: String(r[3] ?? ''),
+    visitors: Number(r[4]),
+    previousVisitors: Number(r[5]),
+  }));
+  const grouped = groupPostcodes(rows);
+  return { state: 'ok', rows, areas: grouped.areas, districts: grouped.districts };
+}

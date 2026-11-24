@@ -18,9 +18,22 @@ export interface AppEnv {
     serviceAccountJson: string | null;
     available: boolean;
   };
+  openseo: {
+    url: string;
+    apiKey: string;
+    /** Optional; otherwise the first project whose domain contains "blckbx". */
+    projectId: string;
+    available: boolean;
+  };
+  falConfigured: boolean;
   conversionEvent: string;
+  conversionTrackingConfirmed: boolean;
+  marketingSitePosthogConfirmed: boolean;
+  funnelTrackingConfirmed: boolean;
   blogPathPrefix: string;
   blogHosts: string[];
+  /** Hosts counted as the marketing website in the page scorecard. */
+  websiteHosts: string[];
   brandTerms: string[];
   aiReferrerDomains: string[];
   searchEngineDomains: string[];
@@ -66,9 +79,20 @@ export function getEnv(): AppEnv {
       serviceAccountJson: serviceAccountJson || null,
       available: mockGsc || Boolean(serviceAccountJson),
     },
+    openseo: {
+      url: (e.OPENSEO_URL ?? 'https://openseo.blckbx.org').replace(/\/$/, ''),
+      apiKey: e.OPENSEO_API_KEY ?? '',
+      projectId: e.OPENSEO_PROJECT_ID ?? '',
+      available: Boolean(e.OPENSEO_API_KEY),
+    },
+    falConfigured: Boolean(e.FAL_KEY),
     conversionEvent: e.CONVERSION_EVENT ?? 'signed_up',
+    conversionTrackingConfirmed: flag(e.CONVERSION_TRACKING_CONFIRMED),
+    marketingSitePosthogConfirmed: flag(e.POSTHOG_MARKETING_SITE_CONFIRMED),
+    funnelTrackingConfirmed: flag(e.FUNNEL_TRACKING_CONFIRMED),
     blogPathPrefix: e.BLOG_PATH_PREFIX ?? '/blog/',
     blogHosts: list(e.BLOG_HOSTS, ['blog.blckbx.co.uk']),
+    websiteHosts: list(e.WEBSITE_HOSTS, ['blckbx.co.uk', 'www.blckbx.co.uk', 'blog.blckbx.co.uk']),
     brandTerms: list(e.BRAND_TERMS, ['blckbx', 'blck bx', 'blkbx', 'blackbx', 'black bx', 'blk bx', 'blcbx']),
     aiReferrerDomains: list(e.AI_REFERRER_DOMAINS, [
       'chatgpt.com',

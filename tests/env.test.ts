@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-const KEYS = ['MOCK_DATA', 'MOCK_POSTHOG', 'MOCK_GSC', 'POSTHOG_PERSONAL_API_KEY', 'POSTHOG_PROJECT_ID', 'GSC_SERVICE_ACCOUNT_JSON'];
+const KEYS = ['MOCK_DATA', 'MOCK_POSTHOG', 'MOCK_GSC', 'POSTHOG_PERSONAL_API_KEY', 'POSTHOG_PROJECT_ID', 'GSC_SERVICE_ACCOUNT_JSON', 'POSTHOG_MARKETING_SITE_CONFIRMED', 'CONVERSION_TRACKING_CONFIRMED', 'FUNNEL_TRACKING_CONFIRMED'];
 
 afterEach(() => {
   for (const k of KEYS) delete process.env[k];
@@ -34,6 +34,13 @@ describe('per-source mock flags (each connection goes live on its own)', () => {
     expect(env.mockGsc).toBe(true);
     expect(env.posthog.available).toBe(true);
     expect(env.gsc.available).toBe(true); // mocked counts as available
+  });
+
+  it('marketing and conversion confirmation default off', async () => {
+    const { getEnv } = await import('@/lib/env');
+    expect(getEnv().marketingSitePosthogConfirmed).toBe(false);
+    expect(getEnv().conversionTrackingConfirmed).toBe(false);
+    expect(getEnv().funnelTrackingConfirmed).toBe(false);
   });
 
   it('MOCK_POSTHOG forces PostHog to mock even with credentials set', async () => {

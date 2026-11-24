@@ -4,323 +4,126 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Panel } from '@/components/Panel';
 import { usePanel } from '@/components/usePanel';
-import { KpiCard } from '@/components/KpiCard';
 import { TrafficChart, type ShipMarker, type TrafficPoint } from '@/components/TrafficChart';
-import { ChannelMix } from '@/components/ChannelMix';
-import { Funnel, type FunnelData } from '@/components/Funnel';
-import { AiReferrals, type AiReferralsData } from '@/components/AiReferrals';
-import { QueryTable, type QueryRowData } from '@/components/QueryTable';
-import { BlogSummary, type BlogSummaryData } from '@/components/BlogSummary';
-import { BlogTable, type BlogRowData } from '@/components/BlogTable';
-import { DateRangeSelector } from '@/components/DateRangeSelector';
-import type { Channel } from '@/lib/types';
-
-interface PosthogKpis {
-  current: {
-    visitors: number;
-    signups: number;
-    conversion: number;
-    spark: { visitors: { date: string; value: number }[]; signups: { date: string; value: number }[] };
-  };
-  previous: { visitors: number; signups: number; conversion: number };
-}
+import { Change, NotTrackedStat, Notice, PageIntro, RangePicker, RatingBadge, SourceStatus, Stat, useHealth, websiteTracked } from '@/components/ui';
+import type { ScorecardRow } from '@/lib/scorecard';
+import type { OpenSeoOverview } from '@/lib/openseo';
 
 interface GscKpis {
-  current: { clicks: number; impressions: number; ctr: number; position: number; spark: { date: string; value: number }[] };
+  current: { clicks: number; impressions: number; ctr: number; position: number };
   previous: { clicks: number; impressions: number; ctr: number; position: number };
 }
+interface PosthogKpis { current: { visitors: number }; previous: { visitors: number } }
+type Interactions = { state: 'not_tracked' } | { state: 'ok'; events: { event: string; count: number; previous: number }[] };
 
-interface GscQueryPanel {
-  rows: (QueryRowData & { prevClicks: number })[];
-  range: { days: number; note: string };
-}
-
-interface BlogPanel {
-  rows: BlogRowData[];
-  summary: BlogSummaryData;
-  unmatched: { path: string; sources: string[] }[];
-}
-
-interface HealthInfo {
-  mockPosthog: boolean;
-  mockGsc: boolean;
-  posthogAvailable: boolean;
-  gscAvailable: boolean;
-  dbAvailable: boolean;
-  conversionEvent: string;
-  brandTerms: string[];
-}
-
-interface ChangeSummary {
-  id: string;
-  shipped_at: string;
-  page_path: string;
-  summary: string;
-  target_metric: string;
-  result: string | null;
-}
-
-export default function DashboardPage() {
+export default function HomePage() {
   const [range, setRange] = useState(28);
-  const [channel, setChannel] = useState<Channel | null>(null);
+  const health = useHealth();
+  const tracked = websiteTracked(health);
 
-  const health = usePanel<HealthInfo>('/api/health', range, null);
-  const phKpis = usePanel<PosthogKpis>('/api/posthog/kpis', range, channel);
-  const gscKpis = usePanel<GscKpis>('/api/gsc/kpis', range, null);
-  const phTraffic = usePanel<{ current: { daily: { date: string; visitors: number }[] } }>('/api/posthog/traffic', range, channel);
-  const gscTraffic = usePanel<{ current: { daily: { date: string; clicks: number }[] } }>('/api/gsc/traffic', range, null);
-  const channels = usePanel<{ rows: { channel: Channel; sessions: number; previousSessions: number }[] }>('/api/posthog/channels', range, null);
-  const funnel = usePanel<{ current: FunnelData; previous: FunnelData }>('/api/posthog/funnel', range, null);
-  const ai = usePanel<{ current: AiReferralsData; previous: AiReferralsData }>('/api/posthog/ai-referrals', range, null);
-  const queries = usePanel<GscQueryPanel>('/api/gsc/queries', range, null);
-  const blog = usePanel<BlogPanel>('/api/posthog/blog-analytics', range, channel);
-  const changes = usePanel<{ changes: ChangeSummary[] }>('/api/seo-changes?limit=50', range, null);
+  const gsc = usePanel<GscKpis>('/api/gsc/kpis', range, null);
+  const gscTraffic = usePanel<{ current: { daily: { date: string; clicks: number; impressions: number }[] } }>('/api/gsc/traffic', range, null);
+  const visitors = usePanel<PosthogKpis>(tracked ? '/api/posthog/kpis' : '/api/health', range, null);
+  const interactions = usePanel<Interactions>(tracked ? '/api/posthog/interactions' : '/api/health', range, null);
+  const scorecard = usePanel<{ rows: ScorecardRow[] }>('/api/scorecard', range, null);
+  const openseo = usePanel<OpenSeoOverview>(health?.openseoConfigured ? '/api/openseo' : '/api/health', 0, null);
+  const changes = usePanel<{ changes: { shipped_at?: string; shippedAt?: string; page_path?: string; pagePath?: string; summary: string }[] }>('/api/seo-changes?limit=50', 0, null);
 
-  const brandTerms = health.data?.brandTerms ?? ['blckbx'];
-
-  // Merge the two traffic series on date.
-  const trafficPoints: TrafficPoint[] = (() => {
-    const byDate = new Map<string, TrafficPoint>();
-    for (const d of phTraffic.data?.current.daily ?? []) {
-      byDate.set(d.date, { date: d.date, visitors: d.visitors, organicClicks: null });
-    }
-    for (const d of gscTraffic.data?.current.daily ?? []) {
-      const existing = byDate.get(d.date);
-      if (existing) existing.organicClicks = d.clicks;
-      else byDate.set(d.date, { date: d.date, visitors: null, organicClicks: d.clicks });
-    }
-    return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-  })();
-
+  const points: TrafficPoint[] = (gscTraffic.data?.current.daily ?? []).map((d) => ({ date: d.date, visitors: null, organicClicks: d.clicks, impressions: d.impressions }));
   const markers: ShipMarker[] = (changes.data?.changes ?? [])
-    .filter((c) => c.page_path === '*')
+    .filter((c) => (c.page_path ?? c.pagePath) === '*')
     .slice(0, 10)
-    .map((c) => ({ date: c.shipped_at.slice(0, 10), label: c.summary }));
+    .map((c) => ({ date: String(c.shipped_at ?? c.shippedAt).slice(0, 10), label: c.summary }));
 
-  const changesByPath = new Map((changes.data?.changes ?? []).map((c) => [c.page_path, c]));
-
-  const queryRows: QueryRowData[] = (queries.data?.rows ?? []).map((r) => ({
-    ...r,
-    clicksChange: r.prevClicks != null ? r.clicks - r.prevClicks : null,
-  }));
-
-  const showGscSeries = !channel || channel === 'Organic search';
+  const enquiries = interactions.data?.state === 'ok' ? interactions.data.events.find((e) => e.event === 'enquiry_submitted') : undefined;
+  const urgentIssues = openseo.data?.audit?.summary.filter((s) => s.severity === 'critical').reduce((n, s) => n + s.count, 0);
+  const needsAttention = (scorecard.data?.rows ?? []).filter((r) => r.rating === 'attention').slice(0, 5);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="pre-heading">Overview</p>
-          <h1 className="heading-1 mt-1">Growth dashboard</h1>
-          <p className="body-copy mt-2 max-w-xl">
-            Are we growing, what do people search for, which posts convert, and are AI assistants sending
-            visitors?
-          </p>
-        </div>
-        <DateRangeSelector range={range} onRange={setRange} channel={channel} onChannel={setChannel} />
-      </div>
+      <PageIntro eyebrow="Overview" title="How the website is doing" controls={<RangePicker range={range} onRange={setRange} />}>
+        The last {range} days compared with the {range} days before. Google figures run about two days behind and include every blckbx.co.uk subdomain (such as activitiesinlondon).
+      </PageIntro>
 
-      {(health.data?.mockPosthog || health.data?.mockGsc) && (
-        <div
-          role="status"
-          className="px-4 py-3 text-sm text-[#404040]"
-          style={{ background: 'var(--wash)', borderLeft: '3px solid var(--taupe)' }}
-        >
-          <strong className="text-[#171717]">Mock data mode.</strong>{' '}
-          PostHog: <strong>{health.data.mockPosthog ? 'mock' : 'live'}</strong> · Search Console:{' '}
-          <strong>{health.data.mockGsc ? 'mock' : 'live'}</strong>. Mocked sources show realistic sample
-          data (organic numbers are from the real GSC export). Add credentials to{' '}
-          <code className="border border-[#e7e5e4] bg-white px-1">.env.local</code> and clear that
-          source&apos;s <code className="border border-[#e7e5e4] bg-white px-1">MOCK_</code> flag to go live.
-        </div>
-      )}
+      <SourceStatus health={health} />
+      {health?.mockGsc && <Notice>Search Console is showing demo data, not live figures.</Notice>}
 
-      {/* KPI row: each card fails independently */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {phKpis.error ? (
-          <div className="col-span-2">
-            <Panel title="Visitors, signups, conversion" source="PostHog" loading={false} error={phKpis.error} onRetry={phKpis.retry}>
-              {null}
-            </Panel>
-          </div>
-        ) : (
-          phKpis.data && (
-            <>
-              <KpiCard
-                label="Visitors"
-                value={phKpis.data.current.visitors}
-                previous={phKpis.data.previous.visitors}
-                format="number"
-                spark={phKpis.data.current.spark.visitors}
-                source="PostHog"
-              />
-              <KpiCard
-                label="Signups"
-                value={phKpis.data.current.signups}
-                previous={phKpis.data.previous.signups}
-                format="number"
-                spark={phKpis.data.current.spark.signups}
-                source="PostHog"
-              />
-              <KpiCard
-                label="Conversion"
-                value={phKpis.data.current.conversion}
-                previous={phKpis.data.previous.conversion}
-                format="pct"
-                spark={phKpis.data.current.spark.signups}
-                source="PostHog"
-              />
-            </>
-          )
-        )}
-        {gscKpis.error ? (
-          <Panel title="Organic clicks" source="Search Console" loading={false} error={gscKpis.error} onRetry={gscKpis.retry}>
-            {null}
-          </Panel>
-        ) : (
-          gscKpis.data && (
-            <KpiCard
-              label="Organic clicks"
-              value={gscKpis.data.current.clicks}
-              previous={gscKpis.data.previous.clicks}
-              format="number"
-              spark={gscKpis.data.current.spark}
-              source="GSC"
-            />
-          )
-        )}
-        {phKpis.loading && !phKpis.data && !phKpis.error && (
+      <section aria-label="Headline numbers" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {gsc.data ? (
           <>
-            <Panel title="Visitors" source="PostHog" loading>
-              {null}
-            </Panel>
-            <Panel title="Signups" source="PostHog" loading>
-              {null}
-            </Panel>
-            <Panel title="Conversion" source="PostHog" loading>
-              {null}
-            </Panel>
+            <Stat label="Visits from Google" value={gsc.data.current.clicks} source="Search Console" help="Times someone clicked through to the website from a Google search." change={<Change current={gsc.data.current.clicks} previous={gsc.data.previous.clicks} />} />
+            <Stat label="Times shown on Google" value={gsc.data.current.impressions} source="Search Console" help="How often a website page appeared in someone's Google results." change={<Change current={gsc.data.current.impressions} previous={gsc.data.previous.impressions} />} />
+            <Stat label="Average Google position" value={gsc.data.current.position.toFixed(1)} source="Search Console" help="1 is the top result. Lower is better; 1–10 is page one." change={<Change current={gsc.data.current.position} previous={gsc.data.previous.position} lowerIsBetter />} />
           </>
+        ) : (
+          <Panel title="Google numbers" source="Search Console" loading={gsc.loading} error={gsc.error} onRetry={gsc.retry}>{null}</Panel>
         )}
-      </div>
+        {tracked && visitors.data?.current ? (
+          <Stat label="Website visitors" value={visitors.data.current.visitors} source="PostHog" help="Different people who viewed at least one page." change={<Change current={visitors.data.current.visitors} previous={visitors.data.previous.visitors} />} />
+        ) : (
+          <NotTrackedStat label="Website visitors" source="PostHog" help="Appears once the website's PostHog project is connected." />
+        )}
+        {enquiries ? (
+          <Stat label="Enquiries sent" value={enquiries.count} source="PostHog" help="People who reached the enquiry thank-you page." change={<Change current={enquiries.count} previous={enquiries.previous} />} />
+        ) : (
+          <NotTrackedStat label="Enquiries sent" source="PostHog" help="Appears once enquiry tracking is added to the website." />
+        )}
+        {urgentIssues != null ? (
+          <Stat label="Urgent website issues" value={urgentIssues} source="OpenSEO" help="Problems from the latest OpenSEO health check that can hurt Google rankings." />
+        ) : (
+          <NotTrackedStat label="Urgent website issues" source="OpenSEO" help={health?.openseoConfigured ? openseo.data?.auditMessage ?? 'Run a health check in OpenSEO.' : 'Appears once OpenSEO is connected.'} />
+        )}
+      </section>
 
-      <Panel
-        title="Traffic"
-        source={showGscSeries ? 'PostHog + Search Console' : 'PostHog'}
-        note={showGscSeries ? 'Search Console data lags about two days.' : undefined}
-        loading={phTraffic.loading}
-        error={phTraffic.error ?? gscTraffic.error}
-        onRetry={() => {
-          phTraffic.retry();
-          gscTraffic.retry();
-        }}
-      >
-        <TrafficChart points={trafficPoints} markers={markers} showGscSeries={showGscSeries && !!gscTraffic.data} />
+      <Panel title="Visits from Google over time" source="Search Console" note="Dots mark site-wide changes from the change log." loading={gscTraffic.loading} error={gscTraffic.error} onRetry={gscTraffic.retry}>
+        {gscTraffic.data && <TrafficChart points={points} markers={markers} showGscSeries />}
       </Panel>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Channel mix" source="PostHog" loading={channels.loading} error={channels.error} onRetry={channels.retry}>
-          {channels.data && (
-            <ChannelMix rows={channels.data.rows} selected={channel} onSelect={setChannel} />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="Pages that need attention" source="What's working" loading={scorecard.loading} error={scorecard.error} onRetry={scorecard.retry}>
+          {needsAttention.length === 0 ? (
+            <p className="body-copy">Nothing flagged right now.</p>
+          ) : (
+            <ul className="space-y-3">
+              {needsAttention.map((r) => (
+                <li key={r.path} className="text-sm">
+                  <div className="flex flex-wrap items-center gap-2"><RatingBadge rating={r.rating} /><span className="font-medium text-[#1d1c1a]">{r.path}</span></div>
+                  <p className="mt-0.5 text-[#706c67]">{r.reasons.join(' · ')}</p>
+                </li>
+              ))}
+            </ul>
           )}
+          <Link href="/working" className="link mt-4 inline-block text-sm">See every page →</Link>
         </Panel>
-        <Panel title="Signup funnel" source="PostHog" loading={funnel.loading} error={funnel.error} onRetry={funnel.retry}>
-          {funnel.data && <Funnel current={funnel.data.current} previous={funnel.data.previous} />}
+
+        <Panel title="Things to try next" source="Ideas">
+          <TopIdeas />
         </Panel>
       </div>
-
-      <Panel
-        title="AI assistant referrals"
-        source="PostHog"
-        loading={ai.loading}
-        error={ai.error}
-        onRetry={ai.retry}
-      >
-        {ai.data && <AiReferrals current={ai.data.current} previous={ai.data.previous} />}
-      </Panel>
-
-      <Panel
-        title="Top search queries"
-        source="Search Console"
-        note={queries.data?.range.note}
-        loading={queries.loading}
-        error={queries.error}
-        onRetry={queries.retry}
-      >
-        {queries.data && <QueryTable rows={queryRows} brandTerms={brandTerms} lastChanges={{}} />}
-      </Panel>
-
-      <Panel
-        title="Blog analysis"
-        source="PostHog + Search Console + sitemap"
-        loading={blog.loading}
-        error={blog.error}
-        onRetry={blog.retry}
-      >
-        {blog.data && (
-          <>
-            <BlogSummary summary={blog.data.summary} />
-            <BlogTable
-              rows={blog.data.rows.map((r) => ({
-                ...r,
-                lastChange: changesByPath.get(r.path)
-                  ? {
-                      summary: changesByPath.get(r.path)!.summary,
-                      result: changesByPath.get(r.path)!.result,
-                    }
-                  : null,
-              }))}
-              unmatched={blog.data.unmatched}
-            />
-          </>
-        )}
-      </Panel>
-
-      <Panel title="Top 3 things to try next" source="Backlog" loading={false} error={undefined}>
-        <TopOpportunities />
-      </Panel>
-
-      <p className="text-sm text-[#696969]">
-        Everything here is read-only. Logged changes appear on the{' '}
-        <Link href="/changes" className="link">
-          change log
-        </Link>
-        , ideas on the{' '}
-        <Link href="/backlog" className="link">
-          backlog
-        </Link>
-        .
-      </p>
     </div>
   );
 }
 
-function TopOpportunities() {
-  const { data, error, loading, retry } = usePanel<{
-    opportunities: { id: string; title: string; score: number; hypothesis: string }[];
-  }>('/api/opportunities?limit=3&status=open', 28, null);
-  if (loading) return <p className="text-sm text-[#696969]">Loading…</p>;
-  if (error)
-    return (
-      <div className="text-sm text-[#b91c1c]">
-        Backlog could not be loaded.{' '}
-        <button type="button" onClick={retry} className="link">
-          Retry
-        </button>
-      </div>
-    );
+function TopIdeas() {
+  const { data, error, loading, retry } = usePanel<{ opportunities: { id: string; title: string; hypothesis: string }[] }>('/api/opportunities?limit=3&status=open', 0, null);
+  if (loading) return <p className="text-sm text-[#706c67]">Loading…</p>;
+  if (error) return <p className="text-sm text-[#b73e38]">Ideas could not be loaded. <button type="button" onClick={retry} className="link">Try again</button></p>;
   const items = data?.opportunities ?? [];
-  if (items.length === 0)
-    return <p className="body-copy">No open opportunities yet. Run the nightly job or add one manually.</p>;
   return (
-    <ul className="diamond space-y-3">
-      {items.map((o) => (
-        <li key={o.id} className="compact">
-          <span className="font-medium text-[#171717]">{o.title}</span>
-          <span className="pre-heading-sm ml-2 border border-[#e7e5e4] px-1.5 py-0.5">score {o.score}</span>
-          <p className="mt-0.5 text-sm text-[#696969]">{o.hypothesis}</p>
-        </li>
-      ))}
-    </ul>
+    <>
+      {items.length === 0 ? (
+        <p className="body-copy">No open ideas yet.</p>
+      ) : (
+        <ol className="list-decimal space-y-3 pl-5 text-sm">
+          {items.map((o) => (
+            <li key={o.id}>
+              <span className="font-medium text-[#1d1c1a]">{o.title}</span>
+              <p className="mt-0.5 text-[#706c67]">{o.hypothesis}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+      <Link href="/backlog" className="link mt-4 inline-block text-sm">See all ideas →</Link>
+    </>
   );
 }

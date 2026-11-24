@@ -7,11 +7,12 @@ interface DateRangeSelectorProps {
   onRange: (r: number) => void;
   channel: Channel | null;
   onChannel: (c: Channel | null) => void;
+  allowChannelFilter?: boolean;
 }
 
 const RANGES = [7, 28, 90];
 
-export function DateRangeSelector({ range, onRange, channel, onChannel }: DateRangeSelectorProps) {
+export function DateRangeSelector({ range, onRange, channel, onChannel, allowChannelFilter = true }: DateRangeSelectorProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div className="flex items-center gap-1" role="group" aria-label="Date range">
@@ -27,7 +28,7 @@ export function DateRangeSelector({ range, onRange, channel, onChannel }: DateRa
           </button>
         ))}
       </div>
-      {channel ? (
+      {allowChannelFilter && channel ? (
         <div className="chip chip-active gap-2">
           <span>
             Channel: <strong>{channel}</strong>
@@ -41,7 +42,7 @@ export function DateRangeSelector({ range, onRange, channel, onChannel }: DateRa
             ×
           </button>
         </div>
-      ) : (
+      ) : allowChannelFilter ? (
         <select
           className="field"
           value=""
@@ -55,7 +56,7 @@ export function DateRangeSelector({ range, onRange, channel, onChannel }: DateRa
             </option>
           ))}
         </select>
-      )}
+      ) : null}
     </div>
   );
 }

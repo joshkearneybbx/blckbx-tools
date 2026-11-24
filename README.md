@@ -18,6 +18,35 @@ conversions until the snippet ships (see Known gaps).
 
 ---
 
+## The menu (for the team)
+
+| Page | What it shows | Data |
+|---|---|---|
+| **Home** | Headline numbers, Google visits over time, pages needing attention, top ideas | Search Console, PostHog, OpenSEO |
+| **Search** | Google visits, searches, page positions, **where people search from**, OpenSEO health check and keyword positions | Search Console, OpenSEO |
+| **Visitors** | Visitors, where they came from, **where they are (postcode area + district)**, what they clicked, top pages | PostHog (website project only) |
+| **What's working** | Every website page rated *Working / Keep an eye on / Needs attention*, with reasons and the last logged change | Search Console + OpenSEO + PostHog |
+| **Blog** | Write an AI draft (optional fal.ai image), draft history, how existing posts perform | AI writer, Search Console |
+| **Ideas** | Change log, ideas backlog and AI helpers | Dashboard database |
+
+Missing sources say *Not tracked yet* / *Not connected yet*, never 0. Publishing to the website is switched off: drafts stay in the dashboard.
+
+### Location, bots and privacy
+
+- **Search location** is country only. Search Console has no city or postcode dimension and reports no individuals — so partner-coverage planning cannot come from Google data.
+- **Visitor location** uses country, region and **postcode**, aggregated to UK postcode *areas* (N, NW, EC) with districts (NW6) as detail. This is what drives "where do we recruit partners" — e.g. a cluster in NW/E/EC means north and east London.
+- Areas and districts are **estimates from the visitor's network address**, not from a form: VPNs, mobile carriers and offices create false clusters (this project's own data shows US hits in Ashburn and Boardman, both data-centre towns). The bot filter removes much of that noise, but treat single-visitor areas as noise.
+- UK postcode parsing lives in `lib/postcodes.ts`; anything unrecognised counts as "Unknown area" rather than disappearing. A person who visits from two areas counts in both, so area totals can exceed total visitors.
+- Coordinates (`$geoip_latitude`, `$geoip_longitude`) are never read; `tests/locations.test.ts` fails if that changes. Postcode is the finest detail the dashboard uses.
+- **PostHog stores more at ingest** than the dashboard reads (including coordinates). The dashboard's own behaviour is what this repo controls; narrower storage or retention is a PostHog project setting.
+- **Bots** are excluded from visitor counts via `BOT_FILTER_SQL`: `$virt_is_bot`, non-browser `$lib` values, and crawler/monitoring user agents. It is NULL-safe on purpose — a plain `NOT IN` would drop real visitors when a property is missing. Bot filtering matters most for postcode data, where a data-centre cluster would otherwise look like a real neighbourhood.
+- Update the privacy notice to mention approximate location (country, region, postcode area) from IP, and settle the consent position. Postcode is more identifying than country, so this is now a required follow-up rather than optional.
+
+- **OpenSEO**: set `OPENSEO_API_KEY` (an `oseo_` key from OpenSEO → Settings → API keys). Only free, read-only tools are called (`list_projects`, `get_audit_issues`, `get_rank_tracker`); audits and paid research are run in OpenSEO itself.
+- **PostHog**: visitor pages stay hidden until `POSTHOG_PROJECT_ID` points at the website project and `POSTHOG_MARKETING_SITE_CONFIRMED=1`. Click data needs the website events in `blckbx-website/docs/analytics-events.md`.
+- **fal.ai**: set `FAL_KEY` to enable the optional featured image on blog drafts.
+- **Search Console scope**: the `sc-domain:` property covers every `blckbx.co.uk` subdomain. Headline totals include them; *What's working* rates only `WEBSITE_HOSTS`.
+
 ## Quick start (local)
 
 ```bash

@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // The Pi SDK is required at runtime, not bundled (native/vendored deps).
   serverExternalPackages: ["@earendil-works/pi-coding-agent"],
+  // Earlier report addresses now live in the simplified menu.
+  async redirects() {
+    return [
+      { source: "/search-seo", destination: "/search", permanent: false },
+      { source: "/content", destination: "/blog", permanent: false },
+      { source: "/acquisition", destination: "/visitors", permanent: false },
+      { source: "/behaviour", destination: "/visitors", permanent: false },
+      { source: "/conversions", destination: "/visitors", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

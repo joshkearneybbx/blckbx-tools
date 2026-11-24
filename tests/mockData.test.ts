@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 /**
  * Build-order step 1: the helpers must return data. In mock mode they read
@@ -62,12 +62,45 @@ describe('PostHog panels (mock mode return data)', () => {
     expect(kpis.current.signups).toBeGreaterThanOrEqual(0);
   });
 
-  it('channel mix classifies one row per channel', async () => {
+  it('channel mix labels attributed pageview counts, not sessions', async () => {
     const { getChannels } = await import('@/lib/posthog');
     const { rows } = await getChannels(28);
     expect(rows.map((r) => r.channel).sort()).toEqual(
       ['AI assistants', 'Direct', 'Email', 'Organic search', 'Paid', 'Referral', 'Social'].sort()
     );
+    expect(rows.every((r) => r.pageviews >= 0 && r.previousPageviews >= 0)).toBe(true);
+  });
+
+  it('live channel query uses bounded periods and reports pageview-event counts', async () => {
+    const saved = {
+      mock: process.env.MOCK_DATA,
+      projectId: process.env.POSTHOG_PROJECT_ID,
+      apiKey: process.env.POSTHOG_PERSONAL_API_KEY,
+    };
+    delete process.env.MOCK_DATA;
+    process.env.POSTHOG_PROJECT_ID = '117202';
+    process.env.POSTHOG_PERSONAL_API_KEY = 'test-key';
+    const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body));
+      expect(body.query.query).toContain('timestamp <= toDateTime({cEnd})');
+      expect(body.query.query).toContain('timestamp <= toDateTime({pEnd})');
+      return new Response(JSON.stringify({ columns: ['channel', 'prev', 'current'], results: [['Referral', 2, 3]] }), { status: 200 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const { getChannels } = await import('@/lib/posthog');
+      const result = await getChannels(7);
+      expect(result.rows).toEqual([{ channel: 'Referral', pageviews: 3, previousPageviews: 2 }]);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+      if (saved.mock === undefined) delete process.env.MOCK_DATA;
+      else process.env.MOCK_DATA = saved.mock;
+      if (saved.projectId === undefined) delete process.env.POSTHOG_PROJECT_ID;
+      else process.env.POSTHOG_PROJECT_ID = saved.projectId;
+      if (saved.apiKey === undefined) delete process.env.POSTHOG_PERSONAL_API_KEY;
+      else process.env.POSTHOG_PERSONAL_API_KEY = saved.apiKey;
+    }
   });
 
   it('funnel returns steps and a largest drop', async () => {

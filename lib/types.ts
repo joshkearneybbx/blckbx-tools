@@ -76,8 +76,9 @@ export interface QueryRow {
 
 export interface ChannelRow {
   channel: Channel;
-  sessions: number;
-  previousSessions: number;
+  /** Pageview events attributed by the current referrer/UTM classifier; not sessions or unique people. */
+  pageviews: number;
+  previousPageviews: number;
 }
 
 export interface FunnelStep {
@@ -90,6 +91,7 @@ export interface FunnelStep {
 export interface FunnelResult {
   steps: FunnelStep[];
   largestDrop: { from: string; to: string; dropPoints: number } | null;
+  state?: 'ok' | 'not_instrumented';
 }
 
 export interface AiAssistantRow {
@@ -131,7 +133,7 @@ export interface BlogRow {
 export interface BlogSummary {
   blogShareOfOrganicClicks: number | null;
   postsPublishedInPeriod: number;
-  signupsFromBlogReaders: number;
+  signupsFromBlogReaders: number | null;
   blogShareOfSignups: number | null;
 }
 

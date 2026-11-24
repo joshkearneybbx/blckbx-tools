@@ -94,13 +94,13 @@ export function mockPosthogTraffic(current: Period, channel?: Channel | null) {
 }
 
 export function mockChannels(current: Period, previous: Period): ChannelRow[] {
-  const sessionsNow = mockDailyVisitors(current.start, current.end).reduce((s, d) => s + d.value, 0) * 1.35;
-  const sessionsPrev =
+  const pageviewsNow = mockDailyVisitors(current.start, current.end).reduce((s, d) => s + d.value, 0) * 1.35;
+  const pageviewsPrev =
     mockDailyVisitors(previous.start, previous.end).reduce((s, d) => s + d.value, 0) * 1.35;
   return (Object.keys(CHANNEL_WEIGHTS) as Channel[]).map((channel) => ({
     channel,
-    sessions: Math.round(sessionsNow * channelShare(channel, `${current.start}|${current.end}`)),
-    previousSessions: Math.round(sessionsPrev * channelShare(channel, `${previous.start}|${previous.end}`)),
+    pageviews: Math.round(pageviewsNow * channelShare(channel, `${current.start}|${current.end}`)),
+    previousPageviews: Math.round(pageviewsPrev * channelShare(channel, `${previous.start}|${previous.end}`)),
   }));
 }
 

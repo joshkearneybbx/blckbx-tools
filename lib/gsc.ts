@@ -1,6 +1,7 @@
 import 'server-only';
 import { google } from 'googleapis';
 import { getEnv } from './env';
+import { countryName } from './countries';
 import { getRanges } from './dateRange';
 import type { Period, Periodized, RangeParam } from './types';
 import { mockGscQuery, mockGscTotals } from './mock/gscMock';
@@ -204,6 +205,56 @@ export async function getGscPages(
   return {
     rows,
     range: { days: range as RangeParam, note: 'Search Console data lags about two days.' },
+  };
+}
+
+export interface GscCountryMetrics {
+  code: string;
+  name: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  prevClicks: number;
+  prevImpressions: number;
+}
+
+/**
+ * Where people search from. Search Console reports this per country only —
+ * there is no city or postcode dimension, and no per-person data.
+ */
+export async function getGscCountries(range: RangeParam): Promise<{
+  rows: GscCountryMetrics[];
+  totals: { clicks: number; prevClicks: number };
+  range: { days: RangeParam; note: string };
+}> {
+  const windows = getRanges(range).gsc;
+  const [cur, prev] = await Promise.all([
+    gscQuery({ dimensions: ['country'], period: windows.current, rowLimit: 200 }),
+    gscQuery({ dimensions: ['country'], period: windows.previous, rowLimit: 200 }),
+  ]);
+  const prevMap = new Map(prev.map((r) => [r.keys[0], r]));
+  const rows = cur.map((r) => {
+    const p = prevMap.get(r.keys[0]);
+    return {
+      code: r.keys[0],
+      name: countryName(r.keys[0]),
+      clicks: r.clicks,
+      impressions: r.impressions,
+      ctr: r.ctr,
+      prevClicks: p?.clicks ?? 0,
+      prevImpressions: p?.impressions ?? 0,
+    };
+  });
+  return {
+    rows,
+    totals: {
+      clicks: rows.reduce((n, r) => n + r.clicks, 0),
+      prevClicks: rows.reduce((n, r) => n + r.prevClicks, 0),
+    },
+    range: {
+      days: range as RangeParam,
+      note: 'Country is the searcher\'s country as Google reports it. Google has no city or postcode breakdown, and reports no individuals.',
+    },
   };
 }
 
