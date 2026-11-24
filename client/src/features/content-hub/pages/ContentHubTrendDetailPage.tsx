@@ -7,7 +7,6 @@ import {
   Camera,
   Check,
   Copy,
-  FileText,
   Loader2,
   Pin,
   TrendingUp,
@@ -509,14 +508,6 @@ export default function ContentHubTrendDetailPage() {
                   {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ban className="h-4 w-4" />}
                   {trend.status === "dismissed" ? "Undismiss" : "Dismiss"}
                 </button>
-
-                <Link
-                  href={`/content-hub/compose/blog/${trend.id}`}
-                  className="ch-inline-button ch-inline-button-primary"
-                >
-                  <FileText className="h-4 w-4" />
-                  Compose Blog
-                </Link>
 
                 <Link
                   href={`/content-hub/compose/ig/${trend.id}`}

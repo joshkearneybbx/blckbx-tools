@@ -15,6 +15,7 @@ import {
   BookOpen,
   ShoppingBag,
   UtensilsCrossed,
+  BarChart3,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -132,6 +133,14 @@ const TOOL_ITEMS: DockItemConfig[] = [
     Icon: UtensilsCrossed,
     toolSlug: "meals",
     active: (location) => location.startsWith("/meals"),
+  },
+  {
+    key: "marketing",
+    label: "Marketing",
+    route: "/marketing",
+    Icon: BarChart3,
+    toolSlug: "marketing",
+    active: (location) => location.startsWith("/marketing"),
   },
 ];
 

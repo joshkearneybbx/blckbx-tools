@@ -26,7 +26,6 @@ const CONTENT_HUB_TREND_COUNT_QUERY_KEY = ["content-hub-trends-total-count-live"
 const CONTENT_HUB_TREND_QUERY_KEY = ["content-hub-trend-live"] as const;
 const CONTENT_HUB_TREND_SOURCES_QUERY_KEY = ["content-hub-trend-sources-live"] as const;
 const CONTENT_HUB_ASSETS_QUERY_KEY = ["content-hub-assets-live"] as const;
-const CONTENT_HUB_BLOG_DRAFT_QUERY_KEY = ["content-hub-blog-draft-live"] as const;
 const CONTENT_HUB_IG_DRAFT_QUERY_KEY = ["content-hub-ig-draft-live"] as const;
 
 type TrendStatusTarget = Pick<ContentHubTrendRecord, "id" | "status" | "topic">;
@@ -76,10 +75,6 @@ function getTrendQueryKey(trendId: string) {
 
 function getTrendSourcesQueryKey(trendId: string) {
   return [...CONTENT_HUB_TREND_SOURCES_QUERY_KEY, trendId] as const;
-}
-
-function getBlogDraftQueryKey(trendId: string) {
-  return [...CONTENT_HUB_BLOG_DRAFT_QUERY_KEY, trendId] as const;
 }
 
 function getIGDraftQueryKey(trendId: string) {
@@ -181,53 +176,6 @@ export function useContentHubTrendSources(trendId?: string) {
       return records as unknown as ContentHubTrendSourceRecord[];
     },
     enabled: pb.authStore.isValid && Boolean(trendId),
-    staleTime: 0,
-    gcTime: 0,
-    refetchOnMount: "always",
-  });
-}
-
-export function useContentHubBlogDraft(trendId?: string, enabled = true) {
-  return useQuery<ContentHubAssetRecord>({
-    queryKey: trendId ? getBlogDraftQueryKey(trendId) : [...CONTENT_HUB_BLOG_DRAFT_QUERY_KEY, "missing-id"],
-    queryFn: async () => {
-      if (!trendId) {
-        throw new Error("Trend id is required");
-      }
-
-      try {
-        const existingDraft = await pb.collection("ch_assets").getFirstListItem(
-          `type = "blog" && trends ~ "${trendId}" && status = "draft"`,
-          { requestKey: null },
-        );
-
-        return existingDraft as unknown as ContentHubAssetRecord;
-      } catch (error) {
-        if (!isPocketBaseNotFound(error)) {
-          throw error;
-        }
-      }
-
-      const userId = pb.authStore.model?.id;
-
-      const createdDraft = await pb.collection("ch_assets").create(
-        {
-          type: "blog",
-          status: "draft",
-          trends: [trendId],
-          title: "Untitled",
-          subtitle: "",
-          slug: "",
-          content: " ",
-          cleared_flags: [],
-          ...(userId ? { created_by: userId } : {}),
-        },
-        { requestKey: null },
-      );
-
-      return createdDraft as unknown as ContentHubAssetRecord;
-    },
-    enabled: pb.authStore.isValid && Boolean(trendId) && enabled,
     staleTime: 0,
     gcTime: 0,
     refetchOnMount: "always",
@@ -396,72 +344,6 @@ export function useUpdateContentHubTrendStatus() {
 
       await queryClient.invalidateQueries({ queryKey: CONTENT_HUB_TRENDS_QUERY_KEY });
       await queryClient.invalidateQueries({ queryKey: CONTENT_HUB_TREND_COUNT_QUERY_KEY });
-    },
-  });
-}
-
-type UpdateContentHubBlogDraftData = Partial<Pick<
-  ContentHubAssetRecord,
-  "title" | "subtitle" | "slug" | "content" | "model" | "cost_estimate" | "generation_params" | "cleared_flags"
->>;
-
-export function useUpdateContentHubBlogDraft() {
-  const queryClient = useQueryClient();
-
-  return useMutation<
-    ContentHubAssetRecord,
-    unknown,
-    {
-      draftId: string;
-      trendId: string;
-      data: UpdateContentHubBlogDraftData;
-    }
-  >({
-    mutationFn: async ({ draftId, data }) => {
-      const payload = {
-        ...data,
-        ...(Object.prototype.hasOwnProperty.call(data, "content")
-          ? { content: normalizeAssetContentValue(data.content) }
-          : {}),
-      };
-
-      const updatedDraft = await pb.collection("ch_assets").update(draftId, payload, {
-        requestKey: null,
-      });
-
-      return updatedDraft as unknown as ContentHubAssetRecord;
-    },
-    onSuccess: async (updatedDraft, variables) => {
-      queryClient.setQueryData(getBlogDraftQueryKey(variables.trendId), updatedDraft);
-      await queryClient.invalidateQueries({ queryKey: CONTENT_HUB_ASSETS_QUERY_KEY });
-    },
-  });
-}
-
-export function useUpdateClearedFlags() {
-  const queryClient = useQueryClient();
-
-  return useMutation<
-    ContentHubAssetRecord,
-    unknown,
-    {
-      draftId: string;
-      trendId: string;
-      clearedFlags: string[];
-    }
-  >({
-    mutationFn: async ({ draftId, clearedFlags }) => {
-      const updatedDraft = await pb.collection("ch_assets").update(
-        draftId,
-        { cleared_flags: clearedFlags },
-        { requestKey: null },
-      );
-
-      return updatedDraft as unknown as ContentHubAssetRecord;
-    },
-    onSuccess: async (updatedDraft, variables) => {
-      queryClient.setQueryData(getBlogDraftQueryKey(variables.trendId), updatedDraft);
-      await queryClient.invalidateQueries({ queryKey: CONTENT_HUB_ASSETS_QUERY_KEY });
     },
   });
 }

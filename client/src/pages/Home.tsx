@@ -13,6 +13,7 @@ import {
   BookOpen,
   ShoppingBag,
   UtensilsCrossed,
+  BarChart3,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -162,6 +163,18 @@ const PILLARS: Pillar[] = [
     description: "Plan and customise healthy meals",
     eyebrow: "Recipes",
     Icon: UtensilsCrossed,
+  },
+  {
+    slug: "marketing",
+    toolSlug: "marketing",
+    route: "/marketing",
+    label: "Marketing",
+    displayName: "Marketing",
+    description: "Sign-ups, emails, BlckBook and website numbers in one place",
+    eyebrow: "Growth",
+    Icon: BarChart3,
+    collapsedBadge: { text: "New", variant: "new" },
+    expandedBadge: "New",
   },
 ];
 

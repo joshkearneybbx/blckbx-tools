@@ -10,7 +10,8 @@ export type ToolSlug =
   | "images"
   | "task-guide"
   | "big-purchases"
-  | "meals";
+  | "meals"
+  | "marketing";
 
 export const TOOL_SLUGS: ToolSlug[] = [
   "foh",
@@ -25,6 +26,7 @@ export const TOOL_SLUGS: ToolSlug[] = [
   "task-guide",
   "big-purchases",
   "meals",
+  "marketing",
 ];
 
 export function isToolSlug(value: string): value is ToolSlug {

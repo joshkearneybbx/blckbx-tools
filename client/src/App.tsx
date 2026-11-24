@@ -27,7 +27,7 @@ import ResearchEdit from "@/features/research/pages/ResearchEdit";
 import ResearchCalendar from "@/features/research/pages/ResearchCalendar";
 import ClientInterests from "@/features/research/pages/ClientInterests";
 import ApprovalPage from "@/features/approval/ApprovalPage";
-import ContentHubBlogComposerPage from "@/features/content-hub/pages/ContentHubBlogComposerPage";
+import MarketingPage from "@/features/marketing/MarketingPage";
 import ContentHubIGComposerPage from "@/features/content-hub/pages/ContentHubIGComposerPage";
 import ContentHubTrendDetailPage from "@/features/content-hub/pages/ContentHubTrendDetailPage";
 import ContentHubTrendsPage from "@/features/content-hub/pages/ContentHubTrendsPage";
@@ -274,10 +274,17 @@ function Router() {
             </ToolGuard>
           )}
         </Route>
-        <Route path="/content-hub/compose/blog/:trendId">
+        <Route path="/marketing">
           {() => (
-            <ToolGuard slug="content-hub">
-              <ContentHubBlogComposerPage />
+            <ToolGuard slug="marketing">
+              <MarketingPage />
+            </ToolGuard>
+          )}
+        </Route>
+        <Route path="/marketing/:section">
+          {() => (
+            <ToolGuard slug="marketing">
+              <MarketingPage />
             </ToolGuard>
           )}
         </Route>
