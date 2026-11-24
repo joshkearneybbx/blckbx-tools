@@ -1,4 +1,34 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { getEnv } from './lib/env';
+import { bearerToken, verifyToolsToken } from './lib/marketing/auth';
+
+const CORS_BASE = {
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Max-Age': '600',
+  Vary: 'Origin',
+};
+
+function corsHeaders(request: NextRequest): Record<string, string> {
+  const origin = request.headers.get('origin') ?? '';
+  const allowed = getEnv().tools.origins.includes(origin);
+  return allowed ? { ...CORS_BASE, 'Access-Control-Allow-Origin': origin } : { ...CORS_BASE };
+}
+
+/**
+ * /api/marketing/* is called by the Marketing section in blckbx-tools, from
+ * another origin, with the user's PocketBase token. It does not use the
+ * dashboard password cookie.
+ */
+async function marketingApi(request: NextRequest): Promise<NextResponse> {
+  const headers = corsHeaders(request);
+  if (request.method === 'OPTIONS') return new NextResponse(null, { status: 204, headers });
+  const auth = await verifyToolsToken(bearerToken(request.headers.get('authorization')));
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status, headers });
+  const response = NextResponse.next();
+  for (const [k, v] of Object.entries(headers)) response.headers.set(k, v);
+  return response;
+}
 
 async function sessionValue(password: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
@@ -12,6 +42,8 @@ async function sessionValue(password: string): Promise<string> {
  * (e.g. behind Cloudflare Zero Trust), this passes through.
  */
 export default async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith('/api/marketing/')) return marketingApi(request);
+
   const password = process.env.DASHBOARD_PASSWORD;
   if (!password) return NextResponse.next();
 

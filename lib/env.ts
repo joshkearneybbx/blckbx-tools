@@ -25,6 +25,28 @@ export interface AppEnv {
     projectId: string;
     available: boolean;
   };
+  /** Brevo (email). The API key is full-access, so it never leaves the server. */
+  brevo: {
+    apiKey: string;
+    available: boolean;
+  };
+  /** BlckBook's own PostHog project (separate from the website/app project). */
+  blckbook: {
+    host: string;
+    projectId: string;
+    personalApiKey: string;
+    /** Hosts counted as BlckBook (e.g. blckbook.app). */
+    siteHosts: string[];
+    available: boolean;
+  };
+  /** blckbx-tools login: the Marketing section calls this API with a PocketBase token. */
+  tools: {
+    pocketbaseUrl: string;
+    /** Browser origins allowed to call /api/marketing (CORS). */
+    origins: string[];
+    /** Local development only; ignored when NODE_ENV=production. */
+    authDisabled: boolean;
+  };
   falConfigured: boolean;
   conversionEvent: string;
   conversionTrackingConfirmed: boolean;
@@ -84,6 +106,22 @@ export function getEnv(): AppEnv {
       apiKey: e.OPENSEO_API_KEY ?? '',
       projectId: e.OPENSEO_PROJECT_ID ?? '',
       available: Boolean(e.OPENSEO_API_KEY),
+    },
+    brevo: {
+      apiKey: e.BREVO_API_KEY ?? '',
+      available: Boolean(e.BREVO_API_KEY),
+    },
+    blckbook: {
+      host: (e.BLCKBOOK_POSTHOG_HOST ?? 'https://eu.posthog.com').replace(/\/$/, ''),
+      projectId: e.BLCKBOOK_POSTHOG_PROJECT_ID ?? '339307',
+      personalApiKey: e.BLCKBOOK_POSTHOG_API_KEY ?? '',
+      siteHosts: list(e.BLCKBOOK_HOSTS, ['blckbook.app', 'blckbook.blckbx.co.uk']),
+      available: Boolean(e.BLCKBOOK_POSTHOG_API_KEY),
+    },
+    tools: {
+      pocketbaseUrl: (e.TOOLS_POCKETBASE_URL ?? '').replace(/\/$/, ''),
+      origins: list(e.TOOLS_ORIGINS, []),
+      authDisabled: flag(e.MARKETING_AUTH_DISABLED) && e.NODE_ENV !== 'production',
     },
     falConfigured: Boolean(e.FAL_KEY),
     conversionEvent: e.CONVERSION_EVENT ?? 'signed_up',
