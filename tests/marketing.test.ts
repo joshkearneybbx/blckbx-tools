@@ -15,8 +15,8 @@ const NOW = Date.UTC(2026, 10, 24, 15, 0); // 24 Nov 2026
 
 describe('marketing periods', () => {
   it('defaults unknown keys to the last 30 days', () => {
-    expect(parsePeriodKey('nonsense')).toBe('30d');
-    expect(parsePeriodKey(null)).toBe('30d');
+    expect(parsePeriodKey('nonsense')).toBe('last_month');
+    expect(parsePeriodKey(null)).toBe('last_month');
   });
 
   it('last 30 days compares with the 30 days before', () => {

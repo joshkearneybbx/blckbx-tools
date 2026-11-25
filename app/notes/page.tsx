@@ -1,0 +1,82 @@
+import { PageHeader } from '@/components/marketing/ui';
+
+export const metadata = { title: 'Notes and data limits · BlckBx Marketing' };
+
+const SECTIONS: { title: string; points: string[] }[] = [
+  {
+    title: 'Dates and comparisons',
+    points: [
+      'Last month is a full calendar month, compared with the month before.',
+      'This month so far is compared with the same number of days last month, so an unfinished month is never compared with a full one.',
+      'Last 30 days is compared with the 30 days before that.',
+      'Days follow UK dates. Some sources count days in UTC, which can move an event to the neighbouring day around midnight in summer.',
+      'When there is no earlier figure, we say so rather than showing a percentage. A rise from zero reads "Up from 0".',
+    ],
+  },
+  {
+    title: 'Sign-ups',
+    points: [
+      'New paying members are people who reached the website’s payment-successful page.',
+      'Enquiries and call requests are people who reached the website’s thank-you page after sending an enquiry.',
+      'New email contacts are contacts added to Brevo in the period, shown by the lists they joined. Contacts deleted since are not counted.',
+      'BlckBook sign-ups are new BlckBook accounts. Members signing in again are not counted.',
+      'One person can be counted in several of these, so they are never added together.',
+    ],
+  },
+  {
+    title: 'Website',
+    points: [
+      'Visitors are different people who viewed at least one page, with known bots removed. People who block analytics are not counted.',
+      'Where people found us is based on how each person first arrived.',
+      'Period totals for the join page, clicks to pay and new members are not necessarily the same people, so we don’t present them as a conversion rate.',
+    ],
+  },
+  {
+    title: 'Email',
+    points: [
+      'Each email’s figures cover everything since it was sent, whatever period is selected, and keep rising for a few days after sending.',
+      'Open rates can be higher than reality because Apple Mail opens emails automatically for privacy. Clicks are more reliable.',
+      'Rates are out of the people the email was delivered to. Changes in a rate are shown in percentage points.',
+      'Names of people who unsubscribed are only shown to staff, and are never included in reports.',
+    ],
+  },
+  {
+    title: 'BlckBook',
+    points: [
+      'BlckBook figures start on 7 November 2026, when its analytics began. Earlier periods show no data rather than zero.',
+      '“Went to a shop” counts clicks to the shop’s website. Purchases happen there, so we can’t see them.',
+      'BlckBx team visits are included until BlckBook can mark team browsers.',
+      'Gift and member names are not sent to analytics yet, so these show as codes or numbers.',
+    ],
+  },
+  {
+    title: 'Search and LinkedIn',
+    points: [
+      'Search Console figures run about two days behind. “Times shown” is how often a page appeared in Google results, not the number of searches.',
+      'Average position: 1 is the top result, so a lower number is better.',
+      'LinkedIn is not connected. Its figures will come from LinkedIn’s monthly export file.',
+    ],
+  },
+];
+
+export default function NotesPage() {
+  return (
+    <>
+      <PageHeader title="Notes and data limits" subtitle={<p>What each number means, and what we can’t measure.</p>} />
+      <div className="mt-8 grid gap-6 xl:grid-cols-2">
+        {SECTIONS.map((s) => (
+          <section key={s.title} aria-labelledby={`notes-${s.title}`} className="rounded-lg border border-sand-300 bg-white p-5 sm:p-6">
+            <h2 id={`notes-${s.title}`} className="font-serif text-[26px] leading-[32px] text-ink sm:text-[28px] sm:leading-[34px]">
+              {s.title}
+            </h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-[14px] leading-[21px] text-grey-800 marker:text-sand-600">
+              {s.points.map((pt) => (
+                <li key={pt}>{pt}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}

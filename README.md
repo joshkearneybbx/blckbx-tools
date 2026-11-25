@@ -184,6 +184,29 @@ DASHBOARD_URL=https://host npm run seed:cro-audit
 
 ---
 
+## Marketing dashboard (redesign, phase 1)
+
+The dashboard is now a standalone marketing workspace (design spec: dark sidebar, sand canvas). Menu:
+Overview `/`, Website `/website`, Email `/email`, BlckBook `/blckbook`, Search & social `/search`,
+Blog writer `/blog`, plus Notes & data limits `/notes`. Earlier pages keep their addresses and sit under the
+matching menu item: `/visitors`, `/working`, `/snapshot` (the old home page), `/ideas`, `/changes`,
+`/backlog` under Website; `/skills` under Blog writer.
+
+- **Built:** shell, design tokens (`app/globals.css` `@theme`), shared components (`components/marketing/`),
+  Overview, Notes. Website, Email and BlckBook pages are holding pages until phase 2; the PDF report
+  button is marked "Soon".
+- **Shared rules:** `lib/marketing/compare.ts` (counts in %, rates in percentage points, positions in places,
+  "Up from 0", no-baseline wording), `lib/marketing/summary.ts` (the factual headline: mixed results never
+  read as growth), `lib/marketing/period.ts` (UK dates; last month is the default). Tested in
+  `tests/marketingLogic.test.ts`.
+- **No fake zeros:** BlckBook figures start on its first recorded day (7 November 2026). Earlier periods and
+  chart months show "no data", and a partly covered earlier window is not used for comparison.
+- **Data:** pages read `/api/marketing/*` (also `summary` and `trend?metric=`), all via `lib/marketing/sources.ts`
+  with a 5-minute cache. Same-origin calls use the dashboard's normal access; calls with a Tools token are
+  checked against PocketBase.
+- **Design review:** `MARKETING_DEMO=1 npm run dev` serves labelled example numbers (never in production).
+  Review screenshots: `outputs/design-qa/overview-2026-11-25/`.
+
 ## Marketing API for blckbx-tools
 
 The team uses the **Marketing** section of BlckBx Tools (`~/Developer/Tools/blckbx-tools`,

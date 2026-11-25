@@ -1,20 +1,17 @@
-import { getEnv } from '@/lib/env';
-import { getCampaignReport, listSentCampaigns } from '@/lib/brevo';
-import { cached, failure } from '@/lib/marketing/respond';
+import { loadEmail } from '@/lib/marketing/sources';
+import { failure } from '@/lib/marketing/respond';
+import { isDemoMode } from '@/lib/marketing/demo';
 
 export const dynamic = 'force-dynamic';
 
-/** Recent sent campaigns plus the full report for one (default: the latest). */
+/** Recent sent campaigns, one full report (default: the latest) and the one sent before it. */
 export async function GET(request: Request) {
-  if (!getEnv().brevo.available) return Response.json({ connected: false });
   const url = new URL(request.url);
-  const fresh = url.searchParams.get('fresh') === '1';
+  const raw = url.searchParams.get('campaign');
+  const requested = raw && Number.isInteger(Number(raw)) ? Number(raw) : null;
   try {
-    const campaigns = await cached('brevo:campaigns', () => listSentCampaigns(12), fresh);
-    const requested = Number(url.searchParams.get('campaign'));
-    const id = Number.isInteger(requested) && campaigns.some((c) => c.id === requested) ? requested : campaigns[0]?.id;
-    const report = id ? await cached(`brevo:report:${id}`, () => getCampaignReport(id), fresh) : null;
-    return Response.json({ connected: true, campaigns, report });
+    const result = await loadEmail(requested, url.searchParams.get('fresh') === '1');
+    return Response.json({ ...result, demo: isDemoMode() });
   } catch (err) {
     return failure('Brevo', err);
   }

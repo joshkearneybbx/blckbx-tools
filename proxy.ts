@@ -16,14 +16,20 @@ function corsHeaders(request: NextRequest): Record<string, string> {
 }
 
 /**
- * /api/marketing/* is called by the Marketing section in blckbx-tools, from
- * another origin, with the user's PocketBase token. It does not use the
- * dashboard password cookie.
+ * /api/marketing/* serves two callers:
+ * - the Marketing section in blckbx-tools (another origin), which sends the
+ *   user's PocketBase token: checked against PocketBase;
+ * - this dashboard's own pages (same origin, no token): these fall through
+ *   to the dashboard's normal access (Zero Trust or DASHBOARD_PASSWORD).
+ * MARKETING_API_TOOLS_ONLY=1 requires the token on every call, for a
+ * deployment where Zero Trust is bypassed for this path.
  */
-async function marketingApi(request: NextRequest): Promise<NextResponse> {
+async function marketingApi(request: NextRequest): Promise<NextResponse | null> {
   const headers = corsHeaders(request);
   if (request.method === 'OPTIONS') return new NextResponse(null, { status: 204, headers });
-  const auth = await verifyToolsToken(bearerToken(request.headers.get('authorization')));
+  const token = bearerToken(request.headers.get('authorization'));
+  if (!token && process.env.MARKETING_API_TOOLS_ONLY !== '1') return null;
+  const auth = await verifyToolsToken(token);
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status, headers });
   const response = NextResponse.next();
   for (const [k, v] of Object.entries(headers)) response.headers.set(k, v);
@@ -42,7 +48,10 @@ async function sessionValue(password: string): Promise<string> {
  * (e.g. behind Cloudflare Zero Trust), this passes through.
  */
 export default async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname.startsWith('/api/marketing/')) return marketingApi(request);
+  if (request.nextUrl.pathname.startsWith('/api/marketing/')) {
+    const handled = await marketingApi(request);
+    if (handled) return handled;
+  }
 
   const password = process.env.DASHBOARD_PASSWORD;
   if (!password) return NextResponse.next();

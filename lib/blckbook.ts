@@ -144,7 +144,47 @@ export interface BlckbookReport {
   topGifts: BlckbookGift[];
   topShelves: { kind: 'Shelf' | 'Category' | 'Personality'; name: string; people: number }[];
   topMembers: BlckbookMember[];
+  /** When BlckBook data starts, and how much of each window it covers. */
+  coverage: { dataSince: string | null; current: CoverageState; previous: CoverageState };
   notes: string[];
+}
+
+export type CoverageState = 'full' | 'partial' | 'none';
+
+/** How much of a window falls on or after the first recorded day. */
+export function coverageFor(p: Period, dataSince: string | null): CoverageState {
+  if (!dataSince || p.end < dataSince) return 'none';
+  return p.start < dataSince ? 'partial' : 'full';
+}
+
+let dataStartCache: { at: number; value: string | null } | null = null;
+
+/** First day (UTC) with any BlckBook event. Cached for an hour. */
+export async function getBlckbookDataStart(): Promise<string | null> {
+  if (dataStartCache && Date.now() - dataStartCache.at < 3_600_000) return dataStartCache.value;
+  const rows = await hogql(`SELECT toString(toDate(min(timestamp))) FROM events WHERE ${SITE}`, {
+    hosts: getEnv().blckbook.siteHosts,
+  });
+  const raw = rows[0]?.[0];
+  // An empty project returns 1970-01-01 for min().
+  const value = typeof raw === 'string' && raw > '2000-01-01' ? raw : null;
+  dataStartCache = { at: Date.now(), value };
+  return value;
+}
+
+/** New BlckBook accounts per UK calendar month, from `start` (YYYY-MM-DD) onwards. */
+export async function getBlckbookSignupsByMonth(start: string, end: string): Promise<Map<string, number>> {
+  const rows = await hogql(
+    `SELECT formatDateTime(toStartOfMonth(toTimeZone(timestamp, 'Europe/London')), '%Y-%m') AS month,
+       uniq(person_id) AS people
+     FROM events
+     WHERE ${SIGNUP} AND ${SITE}
+       AND toDate(toTimeZone(timestamp, 'Europe/London')) >= toDate({start})
+       AND toDate(toTimeZone(timestamp, 'Europe/London')) <= toDate({end})
+     GROUP BY month`,
+    { start, end, hosts: getEnv().blckbook.siteHosts }
+  );
+  return new Map(rows.map((r) => [String(r[0]), num(r[1])]));
 }
 
 export function prettyScope(scope: string): string {
@@ -161,7 +201,8 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
     pe: previous.end,
     hosts: env.blckbook.siteHosts,
   };
-  const [summaryRows, giftRows, shelfRows, memberRows] = await Promise.all([
+  const [dataSince, summaryRows, giftRows, shelfRows, memberRows] = await Promise.all([
+    getBlckbookDataStart(),
     hogql(buildSummaryQuery(), values),
     hogql(TOP_GIFTS, values),
     hogql(TOP_SHELVES, values),
@@ -171,7 +212,18 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
   const names = [...Object.keys(SUMMARY_METRICS), ...Object.keys(COUNT_METRICS)].flatMap((k) => [k, `${k}_prev`]);
   const row = summaryRows[0] ?? [];
   const s = Object.fromEntries(names.map((k, i) => [k, num(row[i])])) as Record<string, number>;
-  const c = (k: string) => compared(s[k], s[`${k}_prev`]);
+  const coverage = {
+    dataSince,
+    current: coverageFor(current, dataSince),
+    previous: coverageFor(previous, dataSince),
+  };
+  // Before BlckBook launched there is no data, which is not the same as zero.
+  // A partly covered earlier window would understate "last time", so it is not compared.
+  const c = (k: string) =>
+    compared(
+      coverage.current === 'none' ? null : s[k],
+      coverage.previous === 'full' && coverage.current !== 'none' ? s[`${k}_prev`] : null
+    );
 
   const topGifts: BlckbookGift[] = giftRows.map((r) => ({
     id: String(r[0]),
@@ -208,13 +260,21 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
   });
 
   const notes: string[] = [];
+  const since = dataSince ? formatDay(dataSince) : null;
+  if (since && coverage.current === 'none') {
+    notes.push(`BlckBook data starts on ${since}, so there are no figures for this period.`);
+  } else if (since && coverage.current === 'partial') {
+    notes.push(`BlckBook data starts on ${since}, so this period is only partly covered.`);
+  } else if (since && coverage.previous !== 'full') {
+    notes.push(`BlckBook data starts on ${since}, so there is no complete earlier period to compare with.`);
+  }
   if (topGifts.length && topGifts.every((g) => !g.name)) {
     notes.push('Gift names are not sent with BlckBook clicks yet, so gifts show as codes.');
   }
   if (topMembers.length && topMembers.every((m) => !m.identified)) {
     notes.push('BlckBook does not share member names with analytics, so top members are numbered.');
   }
-  if (s.blckbxClicks === 0 && s.blckbxClicks_prev === 0) {
+  if (coverage.current !== 'none' && s.blckbxClicks === 0) {
     notes.push('No clicks from BlckBook to the BlckBx website were recorded in this period.');
   }
   if (s.pageviews > 0 && s.loadFailures / s.pageviews > 0.05) {
@@ -242,6 +302,11 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
     topGifts,
     topShelves,
     topMembers,
+    coverage,
     notes,
   };
+}
+
+function formatDay(isoDay: string): string {
+  return new Date(`${isoDay}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 }

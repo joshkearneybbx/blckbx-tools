@@ -35,8 +35,60 @@
   --font-serif: var(--font-heading), ui-serif, serif;
 }
 
+/*
+ * Marketing dashboard tokens (design spec section 2). Brand palette plus two
+ * semantic colours that are always paired with words and an arrow.
+ */
+@theme {
+  --color-ink: #1d1c1b;
+  --color-sand-50: #fffdf9;
+  --color-sand-100: #efece6;
+  --color-sand-200: #dbd7cf;
+  --color-sand-300: #c6c2b8;
+  --color-sand-400: #b2ada3;
+  --color-sand-600: #898479;
+  --color-sand-700: #756f65;
+  --color-sand-800: #605b52;
+  --color-grey-800: #545454;
+  --color-positive: #2f6b3f;
+  --color-negative: #a1422f;
+}
+
+/* Big numbers: lining, equal-width figures so values line up. */
+.figures {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
+}
+
+/* Focus is always visible on the dashboard. */
+.mk-focus:focus-visible,
+.mk-shell a:focus-visible,
+.mk-shell button:focus-visible,
+.mk-shell select:focus-visible,
+.mk-shell summary:focus-visible {
+  outline: 2px solid #1d1c1b;
+  outline-offset: 2px;
+}
+.mk-nav a:focus-visible,
+.mk-nav button:focus-visible {
+  outline-color: #fffdf9;
+}
+
+.mk-drawer::backdrop {
+  background: rgb(29 28 27 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-shell *,
+  .mk-shell *::before,
+  .mk-shell *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 body {
-  background: var(--growth-bg);
+  background: #fffdf9;
   color: var(--body);
   font-family: var(--font-body), ui-sans-serif, sans-serif;
 }

@@ -1,0 +1,265 @@
+'use client';
+
+import Link from 'next/link';
+import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  AlertCircle,
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  CalendarDays,
+  ChevronDown,
+  Download,
+  FlaskConical,
+  Info,
+  Minus,
+  PlugZap,
+} from 'lucide-react';
+import type { ChangeDescription } from '@/lib/marketing/compare';
+import { PERIOD_OPTIONS, type MarketingPeriodKey } from '@/lib/marketing/period';
+
+// ------------------------------------------------------------------ layout
+
+export function PageHeader({
+  title,
+  subtitle,
+  controls,
+}: {
+  title: string;
+  subtitle?: ReactNode;
+  controls?: ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+      <div className="min-w-0">
+        <p className="text-[12px] font-medium uppercase leading-4 tracking-[0.2em] text-sand-700">Marketing dashboard</p>
+        <h1 className="mt-2 font-serif text-[34px] font-normal leading-[40px] text-ink sm:text-[44px] sm:leading-[48px]">{title}</h1>
+        {subtitle && <div className="mt-2 text-[15px] leading-6 text-grey-800">{subtitle}</div>}
+      </div>
+      {controls && <div className="flex flex-wrap items-start gap-3">{controls}</div>}
+    </header>
+  );
+}
+
+export function Card({
+  title,
+  aside,
+  action,
+  children,
+  className = '',
+  labelledBy,
+}: {
+  title: ReactNode;
+  /** Small text after the title, e.g. "(blckbx.co.uk)" */
+  aside?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  labelledBy?: string;
+}) {
+  const generated = useId();
+  const id = labelledBy ?? generated;
+  return (
+    <section aria-labelledby={id} className={`@container flex min-w-0 flex-col rounded-lg border border-sand-300 bg-white p-5 sm:p-6 ${className}`}>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id={id} className="font-serif text-[26px] font-normal leading-[32px] text-ink sm:text-[28px] sm:leading-[34px]">
+          {title}
+          {aside && <span className="ml-2 font-serif text-[20px] text-sand-700">{aside}</span>}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function DetailsLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-ink underline decoration-sand-400 underline-offset-4 hover:decoration-ink"
+    >
+      {children}
+      <ArrowRight aria-hidden size={15} />
+    </Link>
+  );
+}
+
+// ------------------------------------------------------------------ numbers
+
+const TONE_TEXT = { good: 'text-positive', bad: 'text-negative', neutral: 'text-sand-800' } as const;
+
+/** "↑ Up 20% on September (15)": arrow shows movement, colour shows whether it's good. */
+export function ComparisonLine({ change, stacked = false, className = '' }: { change: ChangeDescription; stacked?: boolean; className?: string }) {
+  if (change.movement === 'none') {
+    return <p className={`text-[13px] leading-[18px] text-sand-800 ${className}`}>{change.headline}</p>;
+  }
+  const Icon = change.movement === 'up' ? ArrowUp : change.movement === 'down' ? ArrowDown : Minus;
+  return (
+    <p className={`text-[13px] leading-[18px] ${className}`}>
+      <span className={`inline-flex items-center gap-1 font-semibold ${TONE_TEXT[change.tone]}`}>
+        <Icon aria-hidden size={14} strokeWidth={2.25} className="shrink-0" />
+        {change.headline}
+      </span>
+      {stacked ? <br /> : ' '}
+      <span className="text-sand-800">{change.context}</span>
+    </p>
+  );
+}
+
+/** A compact figure inside a channel card. */
+export function MetricTile({
+  value,
+  label,
+  eyebrow,
+  change,
+  note,
+}: {
+  value: ReactNode;
+  label: ReactNode;
+  /** Shown above the value, e.g. the button text "Become a member" */
+  eyebrow?: ReactNode;
+  change?: ChangeDescription;
+  note?: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col rounded-lg bg-sand-100 p-4">
+      {eyebrow && <p className="mb-1.5 text-[13px] font-semibold leading-[18px] text-ink [overflow-wrap:anywhere]">{eyebrow}</p>}
+      <p className="figures font-serif text-[32px] font-medium leading-9 text-ink">{value}</p>
+      <p className="mt-0.5 text-[14px] leading-5 text-grey-800">{label}</p>
+      {note && <p className="mt-1 text-[13px] leading-[18px] text-sand-800">{note}</p>}
+      {change && <ComparisonLine change={change} stacked className="mt-auto pt-3" />}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ states
+
+export function Skeleton({ className = '', style }: { className?: string; style?: CSSProperties }) {
+  return <div aria-hidden style={style} className={`animate-pulse rounded-lg bg-sand-100 ${className}`} />;
+}
+
+export function LoadingState({ label, rows = 3, tiles = false, height }: { label: string; rows?: number; tiles?: boolean; height?: number }) {
+  return (
+    <div role="status" aria-live="polite">
+      <span className="sr-only">Loading {label}…</span>
+      {height ? (
+        <Skeleton className="w-full" style={{ height }} />
+      ) : tiles ? (
+        <div className="grid grid-cols-2 gap-3 @min-[480px]:grid-cols-3">
+          {Array.from({ length: rows }).map((_, i) => (
+            <Skeleton key={i} className="h-[132px]" />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {Array.from({ length: rows }).map((_, i) => (
+            <Skeleton key={i} className="h-14" />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+type StateKind = 'not_connected' | 'not_tracked' | 'no_data' | 'empty';
+
+const STATE_ICON = { not_connected: PlugZap, not_tracked: Info, no_data: Info, empty: Info } as const;
+
+/** Calm, neutral explanation for missing data. Never shows a fake 0. */
+export function DataState({ kind, title, children }: { kind: StateKind; title: string; children?: ReactNode }) {
+  const Icon = STATE_ICON[kind];
+  return (
+    <div className="flex gap-3 rounded-lg bg-sand-100 p-4 text-[14px] leading-[21px] text-grey-800">
+      <Icon aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-sand-800" />
+      <div className="min-w-0">
+        <p className="font-semibold text-ink">{title}</p>
+        {children && <div className="mt-1">{children}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function ErrorState({ what, detail, onRetry }: { what: string; detail?: string; onRetry?: () => void }) {
+  return (
+    <div role="alert" className="flex gap-3 rounded-lg border border-[#e3c7bf] bg-[#fbf3f0] p-4 text-[14px] leading-[21px] text-grey-800">
+      <AlertCircle aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-negative" />
+      <div className="min-w-0">
+        <p className="font-semibold text-ink">We couldn&apos;t load {what}</p>
+        {detail && <p className="mt-1">{detail}</p>}
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-2 inline-flex min-h-11 items-center text-[14px] font-semibold text-ink underline underline-offset-4"
+          >
+            Try again
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function ExampleDataBanner() {
+  return (
+    <div className="mb-6 flex items-start gap-3 rounded-lg border border-dashed border-sand-600 bg-sand-100 px-4 py-3 text-[14px] leading-[21px] text-ink">
+      <FlaskConical aria-hidden size={18} className="mt-0.5 shrink-0 text-sand-800" />
+      <p>
+        <strong>Example numbers.</strong> This local preview uses made-up figures to review the design. They are not real
+        BlckBx data.
+      </p>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ controls
+
+export function PeriodPicker({ value, onChange }: { value: MarketingPeriodKey; onChange: (p: MarketingPeriodKey) => void }) {
+  const id = useId();
+  return (
+    <div className="relative">
+      <label htmlFor={id} className="sr-only">
+        Reporting period
+      </label>
+      <CalendarDays aria-hidden size={18} strokeWidth={1.6} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink" />
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value as MarketingPeriodKey)}
+        className="h-11 min-w-[208px] cursor-pointer appearance-none rounded-lg border border-sand-300 bg-white pl-11 pr-10 text-[14px] font-medium text-ink hover:border-sand-700"
+      >
+        {PERIOD_OPTIONS.map((o) => (
+          <option key={o.key} value={o.key}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown aria-hidden size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sand-800" />
+    </div>
+  );
+}
+
+/** The report action has its place in the header; the PDF itself is the next build step. */
+export function DownloadReportButton() {
+  const [told, setTold] = useState(false);
+  const hint = useId();
+  return (
+    <div className="flex flex-col items-end">
+      <button
+        type="button"
+        aria-disabled="true"
+        aria-describedby={hint}
+        onClick={() => setTold(true)}
+        className="inline-flex h-11 items-center gap-2.5 rounded-lg bg-ink px-4 text-[14px] font-medium text-sand-50"
+      >
+        <Download aria-hidden size={18} strokeWidth={1.75} />
+        Download report
+        <span className="rounded bg-white/15 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-sand-200">Soon</span>
+      </button>
+      <p id={hint} aria-live="polite" className={told ? 'mt-2 max-w-[260px] text-right text-[13px] leading-[18px] text-sand-800' : 'sr-only'}>
+        The monthly PDF report is being built next.
+      </p>
+    </div>
+  );
+}

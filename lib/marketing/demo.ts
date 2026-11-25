@@ -1,0 +1,149 @@
+import type { BlckbookReport } from '../blckbook';
+import type { BrevoSignups, CampaignReport, CampaignSummary } from '../brevo';
+import { compared, trendMonths } from './period';
+import { buildTrendPoints, TREND_METRICS, type TrendMetric, type TrendResponse } from './trendPoints';
+import type { WebsiteReport } from './website';
+
+/**
+ * EXAMPLE DATA for reviewing the design locally (MARKETING_DEMO=1).
+ * Never used in production: isDemoMode() is false when NODE_ENV=production,
+ * and every page shows an "Example numbers" banner while it is on.
+ */
+export function isDemoMode(): boolean {
+  return process.env.MARKETING_DEMO === '1' && process.env.NODE_ENV !== 'production';
+}
+
+export function demoWebsite(): WebsiteReport {
+  return {
+    connected: true,
+    visitors: compared(3420, 3048),
+    newMembers: compared(18, 15),
+    enquiries: compared(27, 24),
+    visitedJoinPage: compared(412, 389),
+    clickedToPay: compared(148, 125),
+    avgVisitSeconds: compared(186, 171),
+    sources: [
+      { source: 'Organic search', visitors: 1460, newMembers: 7, enquiries: 11 },
+      { source: 'Direct', visitors: 980, newMembers: 6, enquiries: 9 },
+      { source: 'Email', visitors: 410, newMembers: 3, enquiries: 4 },
+      { source: 'Social', visitors: 330, newMembers: 1, enquiries: 2 },
+      { source: 'AI assistants', visitors: 140, newMembers: 1, enquiries: 1 },
+      { source: 'Referral', visitors: 100, newMembers: 0, enquiries: 0 },
+    ],
+    topBlogPosts: [
+      { path: '/blog/example-post-one/', title: 'Example blog post one', readers: 1240, views: 1610 },
+      { path: '/blog/example-post-two/', title: 'Example blog post two', readers: 860, views: 1020 },
+      { path: '/blog/example-post-three/', title: 'Example blog post three', readers: 512, views: 640 },
+    ],
+    topFaqs: [],
+    notes: ['Example numbers for design review.'],
+  };
+}
+
+export function demoBlckbook(): BlckbookReport {
+  return {
+    connected: true,
+    visitors: compared(1980, 1596),
+    signups: compared(63, 48),
+    giftOpens: compared(4210, 3380),
+    peopleWhoOpened: compared(640, 512),
+    shopClicks: compared(610, 498),
+    peopleWhoWentToShop: compared(372, 312),
+    saves: compared(148, 112),
+    shares: compared(22, 15),
+    blckbxClicks: compared(41, 30),
+    peopleWhoClickedToBlckbx: compared(35, 26),
+    shopClickThrough: 372 / 640,
+    topGifts: [1, 2, 3, 4, 5].map((i) => ({
+      id: `EXAMPLE${i}`,
+      name: `Example gift ${i}`,
+      opens: 120 - i * 14,
+      openers: 90 - i * 10,
+      shopClicks: 40 - i * 5,
+      shopClickers: 30 - i * 4,
+      saves: 25 - i * 3,
+    })),
+    topShelves: [
+      { kind: 'Shelf', name: 'For her', people: 410 },
+      { kind: 'Shelf', name: 'For him', people: 352 },
+      { kind: 'Personality', name: 'Techie', people: 188 },
+    ],
+    topMembers: [],
+    coverage: { dataSince: '2026-07-01', current: 'full', previous: 'full' },
+    notes: ['Example numbers for design review.'],
+  };
+}
+
+export function demoBrevoSignups(): BrevoSignups {
+  return {
+    current: 52,
+    previous: 44,
+    byList: [
+      { listId: 1, listName: 'Newsletter', current: 40, previous: 33 },
+      { listId: 2, listName: 'Members', current: 12, previous: 11 },
+    ],
+  };
+}
+
+export const DEMO_CAMPAIGNS: CampaignSummary[] = [
+  { id: 903, name: 'Example newsletter (October)', subject: 'Example: your October edit', sentAt: '2026-10-20T09:00:00Z' },
+  { id: 902, name: 'Example newsletter (September)', subject: 'Example: your September edit', sentAt: '2026-09-22T09:00:00Z' },
+  { id: 901, name: 'Example newsletter (August)', subject: 'Example: your August edit', sentAt: '2026-08-21T09:00:00Z' },
+];
+
+export function demoCampaignReport(id: number): CampaignReport {
+  const summary = DEMO_CAMPAIGNS.find((c) => c.id === id) ?? DEMO_CAMPAIGNS[0];
+  const latest = summary.id === 903;
+  const delivered = latest ? 1000 : 960;
+  const opens = latest ? 560 : 480;
+  const clickers = latest ? 84 : 60;
+  const unsubs = latest ? 4 : 3;
+  return {
+    ...summary,
+    sent: delivered + 6,
+    delivered,
+    uniqueOpens: opens,
+    openRate: opens / delivered,
+    uniqueClickers: clickers,
+    totalClicks: latest ? 131 : 92,
+    clickRate: clickers / delivered,
+    clickToOpenRate: clickers / opens,
+    unsubscribes: unsubs,
+    unsubscribeRate: unsubs / delivered,
+    bounces: 6,
+    complaints: 0,
+    links: [
+      { url: 'https://blckbx.co.uk/join/', label: 'Become a member', clicks: latest ? 28 : 19 },
+      { url: 'https://blckbx.co.uk/blog/example/', label: 'Read the guide', clicks: latest ? 22 : 17 },
+    ],
+    byList: [
+      { listId: 1, listName: 'Newsletter', delivered: 760, uniqueOpens: 420, uniqueClickers: 61, unsubscribes: 3 },
+      { listId: 2, listName: 'Members', delivered: 240, uniqueOpens: 140, uniqueClickers: 23, unsubscribes: 1 },
+    ],
+  };
+}
+
+const DEMO_TREND: Record<TrendMetric, number[]> = {
+  members: [9, 11, 12, 14, 15, 18, 13],
+  enquiries: [19, 21, 20, 23, 24, 27, 17],
+  newsletter: [31, 35, 38, 41, 44, 52, 36],
+  blckbook: [0, 0, 22, 35, 48, 63, 41],
+};
+
+export function demoTrend(metric: TrendMetric, now: number = Date.now()): TrendResponse {
+  const meta = TREND_METRICS.find((m) => m.key === metric)!;
+  const months = trendMonths(6, now);
+  const counts = new Map(months.map((m, i) => [m.key, DEMO_TREND[metric][i]]));
+  // BlckBook shows the "no data before launch" state.
+  const since = metric === 'blckbook' ? months[2].start : null;
+  return {
+    metric,
+    label: meta.label,
+    unit: meta.unit,
+    connected: true,
+    points: buildTrendPoints(months, counts, since),
+    notes: ['Example numbers for design review.'],
+    demo: true,
+  };
+}
+

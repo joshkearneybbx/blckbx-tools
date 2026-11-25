@@ -61,6 +61,32 @@ export function firstTouchChannelSql(): string {
     .replaceAll('properties.utm_medium', 'person.properties.$initial_utm_medium');
 }
 
+/** Why the website can't be read yet, or null when it can. */
+export function websiteUnavailableReason(): string | null {
+  const env = getEnv();
+  if (env.mockPosthog || !env.posthog.available || !env.marketingSitePosthogConfirmed) {
+    return "The website's analytics aren't connected yet. Ask the tech team to connect them.";
+  }
+  return null;
+}
+
+/** People reaching the paid or enquiry page, per UK calendar month. */
+export async function getWebsiteMonthly(metric: 'members' | 'enquiries', start: string, end: string): Promise<Map<string, number>> {
+  const env = getEnv();
+  const cfg = websiteConfig();
+  const { results } = await runHogQL(
+    `SELECT formatDateTime(toStartOfMonth(toTimeZone(timestamp, 'Europe/London')), '%Y-%m') AS month,
+       uniq(person_id) AS people
+     FROM events
+     WHERE event = '$pageview' AND ${PATH} = {path} AND ${ON_SITE} AND ${BOT_FILTER_SQL}
+       AND toDate(toTimeZone(timestamp, 'Europe/London')) >= toDate({start})
+       AND toDate(toTimeZone(timestamp, 'Europe/London')) <= toDate({end})
+     GROUP BY month`,
+    { path: metric === 'members' ? cfg.paidPath : cfg.enquiryPath, start, end, hosts: env.websiteHosts }
+  );
+  return new Map(results.map((r) => [String(r[0]), num(r[1])]));
+}
+
 export async function getWebsiteReport(current: Period, previous: Period): Promise<WebsiteReport> {
   const env = getEnv();
   if (env.mockPosthog || !env.posthog.available) {

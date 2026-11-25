@@ -423,9 +423,8 @@ export function countSignups(
   };
 }
 
-/** New Brevo contacts in each window, by the lists they joined. */
-export async function getBrevoSignups(current: Period, previous: Period): Promise<BrevoSignups> {
-  const since = `${previous.start}T00:00:00.000Z`;
+async function contactsCreatedSince(day: string): Promise<RawContact[]> {
+  const since = `${day}T00:00:00.000Z`;
   const contacts: RawContact[] = [];
   for (let offset = 0; offset < 20_000; offset += 1000) {
     const page = await brevo<{ contacts?: RawContact[] }>(
@@ -434,5 +433,29 @@ export async function getBrevoSignups(current: Period, previous: Period): Promis
     contacts.push(...(page.contacts ?? []));
     if ((page.contacts ?? []).length < 1000) break;
   }
+  return contacts;
+}
+
+/** New Brevo contacts in each window, by the lists they joined. */
+export async function getBrevoSignups(current: Period, previous: Period): Promise<BrevoSignups> {
+  const contacts = await contactsCreatedSince(previous.start);
   return countSignups(contacts, current, previous, await getListNames());
+}
+
+/** "2026-10-31T23:30:00Z" → "2026-10" in UK time. */
+export function londonMonth(iso: string): string {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit' }).formatToParts(
+    new Date(iso)
+  );
+  return `${parts.find((p) => p.type === 'year')?.value}-${parts.find((p) => p.type === 'month')?.value}`;
+}
+
+/** New Brevo contacts per UK calendar month. Contacts deleted since are not counted. */
+export async function getBrevoContactsByMonth(start: string): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  for (const c of await contactsCreatedSince(start)) {
+    const month = londonMonth(c.createdAt);
+    counts.set(month, (counts.get(month) ?? 0) + 1);
+  }
+  return counts;
 }

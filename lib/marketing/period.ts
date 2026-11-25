@@ -1,23 +1,39 @@
 import type { Period } from '../types';
 
 /**
- * The three time choices the Marketing section offers. Each has a matching
- * earlier window so every number can say "up/down on last time".
+ * The three reporting periods. Each has a matching earlier window so every
+ * headline number can be compared with "last time".
+ * Days are UK calendar days (Europe/London); data sources query UTC days,
+ * which only differ around midnight in summer time.
  */
 export type MarketingPeriodKey = '30d' | 'this_month' | 'last_month';
 
+/** Last month is the default: staff review a completed month. */
+export const DEFAULT_PERIOD: MarketingPeriodKey = 'last_month';
+
+export const PERIOD_OPTIONS: { key: MarketingPeriodKey; label: string }[] = [
+  { key: 'last_month', label: 'Last month' },
+  { key: 'this_month', label: 'This month so far' },
+  { key: '30d', label: 'Last 30 days' },
+];
+
 export interface MarketingPeriod {
   key: MarketingPeriodKey;
-  /** e.g. "Last 30 days", "November so far", "October 2026" */
+  /** e.g. "October 2026", "November so far", "Last 30 days" */
   label: string;
-  /** e.g. "the 30 days before", "the same days in October", "September 2026" */
+  /** Used in comparisons: "October 2026", "the same days in October", "the 30 days before" */
   compareLabel: string;
+  /** Exact dates, e.g. "1–31 October 2026" */
+  rangeText: string;
+  compareRangeText: string;
+  /** True when the current window is still running (this month so far). */
+  partial: boolean;
   current: Period;
   previous: Period;
 }
 
 const DAY_MS = 86_400_000;
-const MONTHS = [
+export const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
@@ -34,31 +50,75 @@ function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 }
 
-export function parsePeriodKey(raw: string | null | undefined): MarketingPeriodKey {
-  return raw === 'this_month' || raw === 'last_month' ? raw : '30d';
+/** Today's date in the UK, as a UTC-midnight timestamp. */
+export function londonToday(now: number = Date.now()): number {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(now));
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return Date.UTC(get('year'), get('month') - 1, get('day'));
 }
 
-/** All dates are UTC calendar days, inclusive at both ends. */
+/** "1–31 October 2026", "26 October – 24 November 2026", "1 December 2026 – 3 January 2027" */
+export function formatRange(p: Period): string {
+  const [sy, sm, sd] = p.start.split('-').map(Number);
+  const [ey, em, ed] = p.end.split('-').map(Number);
+  if (sy === ey && sm === em) {
+    return sd === ed ? `${sd} ${MONTHS[sm - 1]} ${sy}` : `${sd}–${ed} ${MONTHS[sm - 1]} ${sy}`;
+  }
+  if (sy === ey) return `${sd} ${MONTHS[sm - 1]} – ${ed} ${MONTHS[em - 1]} ${ey}`;
+  return `${sd} ${MONTHS[sm - 1]} ${sy} – ${ed} ${MONTHS[em - 1]} ${ey}`;
+}
+
+export function parsePeriodKey(raw: string | null | undefined): MarketingPeriodKey {
+  return raw === 'this_month' || raw === 'last_month' || raw === '30d' ? raw : DEFAULT_PERIOD;
+}
+
+function build(
+  key: MarketingPeriodKey,
+  label: string,
+  compareLabel: string,
+  current: Period,
+  previous: Period,
+  partial: boolean
+): MarketingPeriod {
+  return {
+    key,
+    label,
+    compareLabel,
+    rangeText: formatRange(current),
+    compareRangeText: formatRange(previous),
+    partial,
+    current,
+    previous,
+  };
+}
+
 export function getMarketingPeriod(key: MarketingPeriodKey, now: number = Date.now()): MarketingPeriod {
-  const today = new Date(now);
+  const todayMs = londonToday(now);
+  const today = new Date(todayMs);
   const y = today.getUTCFullYear();
   const m = today.getUTCMonth();
 
   if (key === 'this_month') {
-    const start = monthStart(y, m);
     const dayOfMonth = today.getUTCDate();
     const prevY = m === 0 ? y - 1 : y;
     const prevM = m === 0 ? 11 : m - 1;
-    // Same number of days into the previous month, capped at its length.
+    // Same number of days into the previous month, capped at its length,
+    // so an unfinished month is never compared with a full one.
     const prevDays = Math.min(dayOfMonth, daysInMonth(prevY, prevM));
     const prevStart = monthStart(prevY, prevM);
-    return {
+    return build(
       key,
-      label: `${MONTHS[m]} so far`,
-      compareLabel: `the same days in ${MONTHS[prevM]}`,
-      current: { start: iso(start), end: iso(now) },
-      previous: { start: iso(prevStart), end: iso(prevStart + (prevDays - 1) * DAY_MS) },
-    };
+      `${MONTHS[m]} so far`,
+      `the same days in ${MONTHS[prevM]}`,
+      { start: iso(monthStart(y, m)), end: iso(todayMs) },
+      { start: iso(prevStart), end: iso(prevStart + (prevDays - 1) * DAY_MS) },
+      true
+    );
   }
 
   if (key === 'last_month') {
@@ -66,31 +126,33 @@ export function getMarketingPeriod(key: MarketingPeriodKey, now: number = Date.n
     const lastM = m === 0 ? 11 : m - 1;
     const beforeY = lastM === 0 ? lastY - 1 : lastY;
     const beforeM = lastM === 0 ? 11 : lastM - 1;
-    return {
+    return build(
       key,
-      label: `${MONTHS[lastM]} ${lastY}`,
-      compareLabel: `${MONTHS[beforeM]} ${beforeY}`,
-      current: {
+      `${MONTHS[lastM]} ${lastY}`,
+      MONTHS[beforeM] + (beforeY === lastY ? '' : ` ${beforeY}`),
+      {
         start: iso(monthStart(lastY, lastM)),
         end: iso(monthStart(lastY, lastM) + (daysInMonth(lastY, lastM) - 1) * DAY_MS),
       },
-      previous: {
+      {
         start: iso(monthStart(beforeY, beforeM)),
         end: iso(monthStart(beforeY, beforeM) + (daysInMonth(beforeY, beforeM) - 1) * DAY_MS),
       },
-    };
+      false
+    );
   }
 
-  return {
-    key: '30d',
-    label: 'Last 30 days',
-    compareLabel: 'the 30 days before',
-    current: { start: iso(now - 29 * DAY_MS), end: iso(now) },
-    previous: { start: iso(now - 59 * DAY_MS), end: iso(now - 30 * DAY_MS) },
-  };
+  return build(
+    '30d',
+    'Last 30 days',
+    'the 30 days before',
+    { start: iso(todayMs - 29 * DAY_MS), end: iso(todayMs) },
+    { start: iso(todayMs - 59 * DAY_MS), end: iso(todayMs - 30 * DAY_MS) },
+    true
+  );
 }
 
-/** A number with its comparison, ready for a plain-English card. */
+/** A number with its comparison. Missing values stay null, never 0. */
 export interface Compared {
   value: number | null;
   previous: number | null;
@@ -102,4 +164,38 @@ export function compared(value: number | null, previous: number | null): Compare
   const change =
     value === null || previous === null || previous === 0 ? null : (value - previous) / previous;
   return { value, previous, change };
+}
+
+/** Calendar months for trend charts: the last `count` completed months plus the current one. */
+export interface TrendMonth {
+  /** "2026-10" */
+  key: string;
+  /** "Oct" */
+  short: string;
+  /** "October 2026" */
+  label: string;
+  start: string;
+  end: string;
+  complete: boolean;
+}
+
+export function trendMonths(count = 6, now: number = Date.now()): TrendMonth[] {
+  const today = new Date(londonToday(now));
+  const y = today.getUTCFullYear();
+  const m = today.getUTCMonth();
+  const out: TrendMonth[] = [];
+  for (let i = count; i >= 0; i--) {
+    const d = new Date(Date.UTC(y, m - i, 1));
+    const my = d.getUTCFullYear();
+    const mm = d.getUTCMonth();
+    out.push({
+      key: `${my}-${String(mm + 1).padStart(2, '0')}`,
+      short: MONTHS[mm].slice(0, 3),
+      label: `${MONTHS[mm]} ${my}`,
+      start: iso(d.getTime()),
+      end: i === 0 ? iso(today.getTime()) : iso(d.getTime() + (daysInMonth(my, mm) - 1) * DAY_MS),
+      complete: i !== 0,
+    });
+  }
+  return out;
 }
