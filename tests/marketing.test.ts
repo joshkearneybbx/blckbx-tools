@@ -204,3 +204,11 @@ describe('blckbx-tools sign-in check', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('BlckBook load failures', () => {
+  it('counts only real failures, not guide edits or sign-in prompts', async () => {
+    const { buildSummaryQuery, LOAD_FAILURE } = await import('@/lib/blckbook');
+    expect(LOAD_FAILURE).toContain("NOT IN ('guide_changed', 'registration_required'");
+    expect(buildSummaryQuery()).toContain(LOAD_FAILURE);
+  });
+});

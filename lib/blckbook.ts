@@ -35,6 +35,14 @@ const SITE = 'properties.$host IN {hosts}';
 const SIGNUP = "event = 'verification_succeeded' AND properties.source != 'existing_verification'";
 const BLCKBX_LINK = `event = '$autocapture' AND match(elements_chain, 'href="https?://(www\\\\.)?blckbx\\\\.co\\\\.uk')`;
 
+/**
+ * Real gift-list failures: server errors and lost connections. Excludes
+ * "guide_changed" (the guide was edited while open, so the page reloads it)
+ * and "registration_required" (a visitor who isn't signed in), which are expected.
+ */
+export const LOAD_FAILURE =
+  "event = 'catalogue_load_failed' AND coalesce(toString(properties.error_code), '') NOT IN ('guide_changed', 'registration_required', 'persona_changed')";
+
 export const SUMMARY_METRICS = {
   visitors: "event = '$pageview'",
   signups: SIGNUP,
@@ -51,7 +59,7 @@ export const COUNT_METRICS = {
   shares: "event = 'gift_share_link_copied'",
   blckbxClicks: BLCKBX_LINK,
   pageviews: "event = '$pageview'",
-  loadFailures: "event = 'catalogue_load_failed'",
+  loadFailures: LOAD_FAILURE,
 } as const;
 
 export function buildSummaryQuery(): string {
@@ -361,7 +369,7 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
   const attention: string[] = [];
   if (s.pageviews > 0 && s.loadFailures / s.pageviews > 0.05) {
     attention.push(
-      `The gift list failed to load ${s.loadFailures.toLocaleString('en-GB')} times ` +
+      `The gift list failed to load ${s.loadFailures.toLocaleString('en-GB')} times because of server or connection errors ` +
         `(about ${Math.round((100 * s.loadFailures) / s.pageviews)} in every 100 page views). Worth passing to the tech team.`
     );
   }
