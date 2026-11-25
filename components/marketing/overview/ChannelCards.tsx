@@ -118,18 +118,20 @@ export function WebsiteCard({ q }: { q: Loaded<WithPeriod<WebsiteReport>> }) {
 
 function WebsiteTiles({ d }: { d: WithPeriod<Extract<WebsiteReport, { connected: true }>> }) {
   const opts = { compareLabel: d.period.compareLabel };
+  const ch = (c: { value: number | null; previous: number | null }) =>
+    d.period.comparable ? describeCountChange(c.value, c.previous, opts) : undefined;
   const top = d.topBlogPosts[0];
   return (
     <div className="grid grid-cols-1 gap-3 @min-[300px]:grid-cols-2 @min-[760px]:grid-cols-3">
       <MetricTile
         value={formatCount(d.visitors.value)}
         label="visitors"
-        change={describeCountChange(d.visitors.value, d.visitors.previous, opts)}
+        change={ch(d.visitors)}
       />
       <MetricTile
         value={formatCount(d.clickedToPay.value)}
         label="clicked through to pay"
-        change={describeCountChange(d.clickedToPay.value, d.clickedToPay.previous, opts)}
+        change={ch(d.clickedToPay)}
       />
       {top ? (
         <div className="flex min-w-0 flex-col rounded-lg bg-sand-100 p-4 @min-[300px]:col-span-2 @min-[760px]:col-span-1">
@@ -174,25 +176,27 @@ export function BlckbookCard({ q }: { q: Loaded<WithPeriod<BlckbookResult>> }) {
 
 function BlckbookTiles({ d }: { d: WithPeriod<Extract<BlckbookResult, { connected: true }>> }) {
   const opts = { compareLabel: d.period.compareLabel };
-  const coverageNote = d.coverage.current === 'partial' || d.coverage.previous !== 'full' ? d.notes[0] : null;
+  const ch = (c: { value: number | null; previous: number | null }) =>
+    d.period.comparable ? describeCountChange(c.value, c.previous, opts) : undefined;
+  const coverageNote = d.coverage.current === 'partial' || (d.period.comparable && d.coverage.previous !== 'full') ? d.notes[0] : null;
   return (
     <>
       <div className="grid grid-cols-1 gap-3 @min-[480px]:grid-cols-3">
         <MetricTile
           value={formatCount(d.visitors.value)}
           label="visitors"
-          change={describeCountChange(d.visitors.value, d.visitors.previous, opts)}
+          change={ch(d.visitors)}
         />
         <MetricTile
           value={formatCount(d.peopleWhoWentToShop.value)}
           label={d.peopleWhoWentToShop.value === 1 ? 'person went to a shop' : 'people went to a shop'}
           note={`${countOf(d.shopClicks.value, 'click', 'clicks')} to shops`}
-          change={describeCountChange(d.peopleWhoWentToShop.value, d.peopleWhoWentToShop.previous, opts)}
+          change={ch(d.peopleWhoWentToShop)}
         />
         <MetricTile
           value={formatCount(d.saves.value)}
           label="gifts saved"
-          change={describeCountChange(d.saves.value, d.saves.previous, opts)}
+          change={ch(d.saves)}
         />
       </div>
       <p className="mt-3 flex gap-2 text-[13px] leading-[18px] text-sand-800">

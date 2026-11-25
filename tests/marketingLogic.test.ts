@@ -90,8 +90,8 @@ describe('formatting', () => {
 });
 
 describe('periods', () => {
-  it('defaults to last month', () => {
-    expect(parsePeriodKey(undefined)).toBe('last_month');
+  it('defaults to since launch', () => {
+    expect(parsePeriodKey(undefined)).toBe('since_launch');
   });
 
   it('last month shows exact dates and is complete', () => {
@@ -258,5 +258,55 @@ describe('countOf', () => {
     expect(countOf(0, 'person', 'people')).toBe('0 people');
     expect(countOf(1240, 'reader', 'readers')).toBe('1,240 readers');
     expect(countOf(null, 'reader', 'readers')).toBe('–');
+  });
+});
+
+describe('since launch, last week and chosen dates', () => {
+  const now = Date.UTC(2026, 10, 25, 10); // Wednesday 25 November 2026
+
+  it('since launch runs from the launch date to today, with no comparison', async () => {
+    const { getMarketingPeriod, LAUNCH_DATE } = await import('@/lib/marketing/period');
+    const p = getMarketingPeriod('since_launch', now);
+    expect(p.current).toEqual({ start: LAUNCH_DATE, end: '2026-11-25' });
+    expect(p.comparable).toBe(false);
+    expect(p.partial).toBe(true);
+  });
+
+  it('last week is the previous Monday to Sunday', async () => {
+    const { getMarketingPeriod } = await import('@/lib/marketing/period');
+    const p = getMarketingPeriod('last_week', now);
+    expect(p.current).toEqual({ start: '2026-11-16', end: '2026-11-22' });
+    expect(p.previous).toEqual({ start: '2026-11-09', end: '2026-11-15' });
+    expect(p.rangeText).toBe('16–22 November 2026');
+    // On a Monday, last week ended yesterday.
+    expect(getMarketingPeriod('last_week', Date.UTC(2026, 10, 23, 10)).current).toEqual({ start: '2026-11-16', end: '2026-11-22' });
+  });
+
+  it('chosen dates compare with the same number of days before', async () => {
+    const { getMarketingPeriod } = await import('@/lib/marketing/period');
+    const p = getMarketingPeriod('custom', now, { from: '2026-11-10', to: '2026-11-19' });
+    expect(p.current).toEqual({ start: '2026-11-10', end: '2026-11-19' });
+    expect(p.previous).toEqual({ start: '2026-10-31', end: '2026-11-09' });
+    expect(p.compareLabel).toBe('the 10 days before');
+    expect(p.range).toEqual({ from: '2026-11-10', to: '2026-11-19' });
+  });
+
+  it('rejects impossible or reversed dates and caps the end at today', async () => {
+    const { parseCustomRange, getMarketingPeriod, DEFAULT_PERIOD } = await import('@/lib/marketing/period');
+    expect(parseCustomRange('2026-11-20', '2026-11-10', now)).toBeNull();
+    expect(parseCustomRange('2026-02-30', '2026-03-10', now)).toBeNull();
+    expect(parseCustomRange('nonsense', '2026-03-10', now)).toBeNull();
+    expect(parseCustomRange('2019-12-31', '2026-01-10', now)).toBeNull();
+    expect(parseCustomRange('2026-11-01', '2027-01-01', now)).toEqual({ from: '2026-11-01', to: '2026-11-25' });
+    expect(getMarketingPeriod('custom', now, null).key).toBe(DEFAULT_PERIOD);
+  });
+
+  it('drops previous figures for running totals, keeping current values', async () => {
+    const { withoutComparison, compared } = await import('@/lib/marketing/period');
+    const out = withoutComparison({ visitors: compared(10, 8), shopThrough: { rate: 0.4, previousRate: 0.3 }, list: [compared(3, 1)], label: 'x' });
+    expect(out.visitors).toEqual({ value: 10, previous: null, change: null });
+    expect(out.shopThrough).toEqual({ rate: 0.4, previousRate: null });
+    expect(out.list[0].previous).toBeNull();
+    expect(out.label).toBe('x');
   });
 });

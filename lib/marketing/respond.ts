@@ -1,6 +1,6 @@
 import 'server-only';
 import { BrevoError } from '../brevo';
-import { getMarketingPeriod, parsePeriodKey, type MarketingPeriod } from './period';
+import { getMarketingPeriod, parseCustomRange, parsePeriodKey, type MarketingPeriod } from './period';
 
 /** Five-minute in-memory cache so page loads do not hammer Brevo/PostHog. Failures are not kept. */
 const TTL_MS = 5 * 60_000;
@@ -15,8 +15,11 @@ export function cached<T>(key: string, load: () => Promise<T>, fresh = false): P
   return value;
 }
 
+/** period=since_launch|last_week|30d|this_month|last_month, or period=custom&from=YYYY-MM-DD&to=YYYY-MM-DD */
 export function periodFrom(url: URL): MarketingPeriod {
-  return getMarketingPeriod(parsePeriodKey(url.searchParams.get('period')));
+  const key = parsePeriodKey(url.searchParams.get('period'));
+  const custom = key === 'custom' ? parseCustomRange(url.searchParams.get('from'), url.searchParams.get('to')) : null;
+  return getMarketingPeriod(key, Date.now(), custom);
 }
 
 /** Plain-English failure; the technical detail goes to the server log only. */

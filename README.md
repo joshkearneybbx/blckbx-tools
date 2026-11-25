@@ -199,7 +199,9 @@ tabbed section (`app/(website)/layout.tsx`): Summary `/website`, Visitors `/visi
   button is marked "Soon".
 - **Shared rules:** `lib/marketing/compare.ts` (counts in %, rates in percentage points, positions in places,
   "Up from 0", no-baseline wording), `lib/marketing/summary.ts` (the factual headline: mixed results never
-  read as growth), `lib/marketing/period.ts` (UK dates; last month is the default). Tested in
+  read as growth), `lib/marketing/period.ts` (UK dates; periods: since launch (default, running totals with no comparison, from
+  `NEXT_PUBLIC_MARKETING_LAUNCH_DATE`), last week (Mon–Sun), last 30 days, this month so far, last month, and
+  chosen dates (`period=custom&from=&to=`, compared with the same number of days before)). Tested in
   `tests/marketingLogic.test.ts`.
 - **BlckBook page** (`components/marketing/blckbook/`): six headline figures (people and event counts kept
   apart), day-by-day chart, shopping interest (per person: of people who opened a gift, how many went to a

@@ -2,9 +2,22 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { DEFAULT_PERIOD, parsePeriodKey, type MarketingPeriodKey } from '@/lib/marketing/period';
+import {
+  DEFAULT_PERIOD,
+  getMarketingPeriod,
+  parseCustomRange,
+  parsePeriodKey,
+  type CustomRange,
+  type MarketingPeriod,
+  type MarketingPeriodKey,
+} from '@/lib/marketing/period';
 
 const STORAGE_KEY = 'blckbx_marketing_period';
+
+export interface PeriodChoice {
+  key: MarketingPeriodKey;
+  range: CustomRange | null;
+}
 
 function readSaved(): string | null {
   try {
@@ -12,6 +25,49 @@ function readSaved(): string | null {
   } catch {
     return null; // storage unavailable (private mode): the URL still carries it
   }
+}
+
+/** Saved as JSON ({key, range}); older saves are just the key. */
+function parseSaved(raw: string | null | undefined): PeriodChoice | null {
+  if (!raw) return null;
+  try {
+    const o = JSON.parse(raw) as { key?: string; range?: CustomRange | null };
+    const key = parsePeriodKey(o.key);
+    if (key !== o.key) return null;
+    const range = key === 'custom' && o.range ? parseCustomRange(o.range.from, o.range.to) : null;
+    if (key === 'custom' && !range) return null;
+    return { key, range };
+  } catch {
+    const key = parsePeriodKey(raw);
+    return key === raw && key !== 'custom' ? { key, range: null } : null;
+  }
+}
+
+function choiceFromUrl(params: URLSearchParams): PeriodChoice | null {
+  const raw = params.get('period');
+  if (!raw) return null;
+  const key = parsePeriodKey(raw);
+  if (key !== 'custom') return { key, range: null };
+  const range = parseCustomRange(params.get('from'), params.get('to'));
+  return range ? { key, range } : { key: DEFAULT_PERIOD, range: null };
+}
+
+function withChoice(params: URLSearchParams, c: PeriodChoice): URLSearchParams {
+  const next = new URLSearchParams(params.toString());
+  next.set('period', c.key);
+  if (c.key === 'custom' && c.range) {
+    next.set('from', c.range.from);
+    next.set('to', c.range.to);
+  } else {
+    next.delete('from');
+    next.delete('to');
+  }
+  return next;
+}
+
+/** "period=custom&from=…&to=…" for API calls. */
+export function periodQuery(c: PeriodChoice): string {
+  return withChoice(new URLSearchParams(), c).toString();
 }
 
 const noSubscription = () => () => {};
@@ -22,40 +78,55 @@ const noSubscription = () => () => {};
  * `ready` stays false until the saved choice has been read, so panels do
  * not load the default period first and then reload.
  */
-export function usePeriod(): { period: MarketingPeriodKey; setPeriod: (p: MarketingPeriodKey) => void; ready: boolean } {
+export function usePeriod(): {
+  period: MarketingPeriod;
+  choice: PeriodChoice;
+  setPeriod: (key: MarketingPeriodKey, range?: CustomRange | null) => void;
+  ready: boolean;
+  /** Query string for /api/marketing calls. */
+  query: string;
+} {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const fromUrl = params.get('period');
+  const fromUrl = choiceFromUrl(new URLSearchParams(params.toString()));
   // undefined while hydrating: the browser's saved choice isn't known yet.
-  const saved = useSyncExternalStore(noSubscription, readSaved, () => undefined);
-  const savedKey = saved && parsePeriodKey(saved) === saved ? (saved as MarketingPeriodKey) : null;
-  const period = fromUrl ? parsePeriodKey(fromUrl) : savedKey ?? DEFAULT_PERIOD;
+  const savedRaw = useSyncExternalStore(noSubscription, readSaved, () => undefined);
+  const saved = parseSaved(savedRaw);
+  const choice: PeriodChoice = fromUrl ?? saved ?? { key: DEFAULT_PERIOD, range: null };
+  // "Today" is fixed when the page opens, so dates don't shift between renders.
+  const [now] = useState(() => Date.now());
 
   const setPeriod = useCallback(
-    (p: MarketingPeriodKey) => {
+    (key: MarketingPeriodKey, range: CustomRange | null = null) => {
+      const c: PeriodChoice = { key, range: key === 'custom' ? range : null };
       try {
-        window.localStorage.setItem(STORAGE_KEY, p);
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(c));
       } catch {
         /* see readSaved */
       }
-      const next = new URLSearchParams(params.toString());
-      next.set('period', p);
-      router.replace(`${pathname}?${next}`, { scroll: false });
+      router.replace(`${pathname}?${withChoice(new URLSearchParams(params.toString()), c)}`, { scroll: false });
     },
     [params, pathname, router]
   );
 
   // Put a restored choice in the address bar so the URL matches the view.
+  const savedKey = saved ? JSON.stringify(saved) : null;
+  const hasUrlChoice = Boolean(fromUrl);
   useEffect(() => {
-    if (!fromUrl && savedKey && savedKey !== DEFAULT_PERIOD) {
-      const next = new URLSearchParams(params.toString());
-      next.set('period', savedKey);
-      router.replace(`${pathname}?${next}`, { scroll: false });
-    }
-  }, [fromUrl, savedKey, params, pathname, router]);
+    if (hasUrlChoice || !savedKey) return;
+    const c = JSON.parse(savedKey) as PeriodChoice;
+    if (c.key === DEFAULT_PERIOD) return;
+    router.replace(`${pathname}?${withChoice(new URLSearchParams(params.toString()), c)}`, { scroll: false });
+  }, [hasUrlChoice, savedKey, params, pathname, router]);
 
-  return { period, setPeriod, ready: Boolean(fromUrl) || saved !== undefined };
+  return {
+    period: getMarketingPeriod(choice.key, now, choice.range),
+    choice,
+    setPeriod,
+    ready: hasUrlChoice || savedRaw !== undefined,
+    query: periodQuery(choice),
+  };
 }
 
 export interface Loaded<T> {

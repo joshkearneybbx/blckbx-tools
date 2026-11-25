@@ -15,7 +15,7 @@ const STATUS_COPY = {
   error: { label: "Couldn't load", Icon: CircleAlert },
 } as const;
 
-function SignupRow({ line, compareLabel, lead }: { line: SignupLine; compareLabel: string; lead: boolean }) {
+function SignupRow({ line, compareLabel, comparable, lead }: { line: SignupLine; compareLabel: string; comparable: boolean; lead: boolean }) {
   const label = (
     <p className={`text-ink ${lead ? 'text-[16px] font-semibold leading-6' : 'text-[15px] font-semibold leading-[22px]'}`}>
       {line.label} <span className="font-normal text-grey-800">({line.source})</span>
@@ -58,7 +58,7 @@ function SignupRow({ line, compareLabel, lead }: { line: SignupLine; compareLabe
         <p className={`figures font-serif font-medium text-ink ${lead ? 'text-[44px] leading-[48px]' : 'text-[34px] leading-10'}`}>
           {formatCount(line.count.value)}
         </p>
-        <ComparisonLine change={change} className="mt-0.5" />
+        {comparable && <ComparisonLine change={change} className="mt-0.5" />}
       </div>
     </li>
   );
@@ -75,7 +75,7 @@ export function SignupsCard({ q }: { q: Loaded<{ period: MarketingPeriod; lines:
         <>
           <ul className="divide-y divide-sand-300 border-y border-sand-300">
             {q.data.lines.map((line, i) => (
-              <SignupRow key={line.key} line={line} lead={i === 0} compareLabel={q.data!.period.compareLabel} />
+              <SignupRow key={line.key} line={line} lead={i === 0} compareLabel={q.data!.period.compareLabel} comparable={q.data!.period.comparable} />
             ))}
           </ul>
           <p className="mt-4 flex gap-2 text-[13px] leading-[18px] text-sand-800">

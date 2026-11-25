@@ -101,8 +101,32 @@ function headlineFor(tone: SummaryTone, period: PeriodInfo): string {
       mixed: 'A mixed 30 days.',
       steady: 'A steady 30 days.',
     },
+    last_week: {
+      good: 'A good week.',
+      bad: 'A quieter week.',
+      mixed: 'A mixed week.',
+      steady: 'A steady week.',
+    },
+    custom: {
+      good: 'Up on the period before.',
+      bad: 'Down on the period before.',
+      mixed: 'Mixed results.',
+      steady: 'Steady on the period before.',
+    },
+    // Running totals have no comparison, so only the 'none' headline is used.
+    since_launch: {
+      good: 'Since launch.',
+      bad: 'Since launch.',
+      mixed: 'Since launch.',
+      steady: 'Since launch.',
+    },
   };
-  if (tone === 'none') return period.key === '30d' ? 'The last 30 days at a glance.' : `${period.label} at a glance.`;
+  if (tone === 'none') {
+    if (period.key === '30d') return 'The last 30 days at a glance.';
+    if (period.key === 'since_launch') return 'Since launch at a glance.';
+    if (period.key === 'custom') return 'The chosen dates at a glance.';
+    return `${period.label} at a glance.`;
+  }
   return table[period.key][tone];
 }
 

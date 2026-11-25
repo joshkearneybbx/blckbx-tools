@@ -2,7 +2,7 @@ import 'server-only';
 import { getEnv } from '../env';
 import { getBlckbookReport, type BlckbookReport } from '../blckbook';
 import { getBrevoSignups, getCampaignReport, listSentCampaigns, type CampaignReport, type CampaignSummary } from '../brevo';
-import { compared, type Compared, type MarketingPeriod } from './period';
+import { compared, withoutComparison, type Compared, type MarketingPeriod } from './period';
 import { cached } from './respond';
 import { buildMonthlySummary, type MonthlySummary, type SummaryFact } from './summary';
 import { getTrend } from './trend';
@@ -23,7 +23,10 @@ import {
  * the monthly summary share one cache and one set of definitions. In local
  * development MARKETING_DEMO=1 swaps in clearly labelled example data.
  */
-const span = (p: MarketingPeriod) => `${p.current.start}:${p.current.end}`;
+const span = (p: MarketingPeriod) => `${p.current.start}:${p.current.end}:${p.previous.start}`;
+
+/** Running totals ("since launch") carry no previous figures. */
+const forPeriod = <T,>(p: MarketingPeriod, x: T): T => (p.comparable ? x : withoutComparison(x));
 
 export function sourcesConnected() {
   const env = getEnv();
@@ -40,16 +43,16 @@ export function sourcesConnected() {
 }
 
 export function loadWebsite(p: MarketingPeriod): Promise<WebsiteReport> {
-  if (isDemoMode()) return Promise.resolve(demoWebsite());
-  return cached(`website:${span(p)}`, () => getWebsiteReport(p.current, p.previous));
+  if (isDemoMode()) return Promise.resolve(forPeriod(p, demoWebsite()));
+  return cached(`website:${span(p)}`, () => getWebsiteReport(p.current, p.previous)).then((r) => forPeriod(p, r));
 }
 
 export type BlckbookResult = BlckbookReport | { connected: false };
 
 export function loadBlckbook(p: MarketingPeriod): Promise<BlckbookResult> {
-  if (isDemoMode()) return Promise.resolve(demoBlckbook(p));
+  if (isDemoMode()) return Promise.resolve(forPeriod(p, demoBlckbook(p)));
   if (!getEnv().blckbook.available) return Promise.resolve({ connected: false });
-  return cached(`blckbook:${span(p)}`, () => getBlckbookReport(p.current, p.previous));
+  return cached(`blckbook:${span(p)}`, () => getBlckbookReport(p.current, p.previous)).then((r) => forPeriod(p, r));
 }
 
 export function loadBrevoSignups(p: MarketingPeriod) {
@@ -137,8 +140,8 @@ export async function loadSignupLines(p: MarketingPeriod): Promise<SignupLine[]>
     return {
       ...base,
       status: 'ok',
-      count: compared(r.current, r.previous),
-      detail: r.byList.slice(0, 6).map((l) => ({ label: l.listName, count: compared(l.current, l.previous) })),
+      count: compared(r.current, p.comparable ? r.previous : null),
+      detail: r.byList.slice(0, 6).map((l) => ({ label: l.listName, count: compared(l.current, p.comparable ? l.previous : null) })),
     };
   })().catch((err): SignupLine => {
     console.error('[marketing:signups] brevo', err);
@@ -222,7 +225,7 @@ export async function loadSummary(p: MarketingPeriod): Promise<MonthlySummary & 
     count('blckbook-visitors', 6, 'BlckBook visitors', 'BlckBook visitors', 'BlckBook visitors', blckbook.visitors, (n) => `BlckBook had ${n} visitors`, 'BlckBook', (n) => `${n} visitors`);
   }
   if (brevo) {
-    count('newsletter', 4, 'New email contacts', 'new email contacts', 'Email contacts', compared(brevo.current, brevo.previous), (n) => `${n} new email contacts joined`, 'Brevo', (n) => `${n} new email contacts`);
+    count('newsletter', 4, 'New email contacts', 'new email contacts', 'Email contacts', compared(brevo.current, p.comparable ? brevo.previous : null), (n) => `${n} new email contacts joined`, 'Brevo', (n) => `${n} new email contacts`);
   }
   // Only an email sent during the period says something about the period.
   if (email?.connected && email.report && inPeriod(email.report.sentAt, p) && email.report.clickRate !== null) {

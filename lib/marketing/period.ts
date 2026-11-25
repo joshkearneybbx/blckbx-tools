@@ -1,21 +1,38 @@
 import type { Period } from '../types';
 
 /**
- * The three reporting periods. Each has a matching earlier window so every
- * headline number can be compared with "last time".
+ * The reporting periods. Most have a matching earlier window so headline
+ * numbers can be compared with "last time"; "since launch" is a running
+ * total with nothing before it to compare with.
  * Days are UK calendar days (Europe/London); data sources query UTC days,
  * which only differ around midnight in summer time.
  */
-export type MarketingPeriodKey = '30d' | 'this_month' | 'last_month';
+export type MarketingPeriodKey = 'since_launch' | 'last_week' | '30d' | 'this_month' | 'last_month' | 'custom';
 
-/** Last month is the default: staff review a completed month. */
-export const DEFAULT_PERIOD: MarketingPeriodKey = 'last_month';
+/** Running totals since launch are the default. */
+export const DEFAULT_PERIOD: MarketingPeriodKey = 'since_launch';
+
+/** The launch date for "Since launch". Set NEXT_PUBLIC_MARKETING_LAUNCH_DATE to change it. */
+export const LAUNCH_DATE = /^\d{4}-\d{2}-\d{2}$/.test(process.env.NEXT_PUBLIC_MARKETING_LAUNCH_DATE ?? '')
+  ? (process.env.NEXT_PUBLIC_MARKETING_LAUNCH_DATE as string)
+  : '2026-11-07';
+
+/** Earliest date a custom range may start. */
+export const EARLIEST_DATE = '2020-01-01';
 
 export const PERIOD_OPTIONS: { key: MarketingPeriodKey; label: string }[] = [
-  { key: 'last_month', label: 'Last month' },
-  { key: 'this_month', label: 'This month so far' },
+  { key: 'since_launch', label: 'Since launch' },
+  { key: 'last_week', label: 'Last week' },
   { key: '30d', label: 'Last 30 days' },
+  { key: 'this_month', label: 'This month so far' },
+  { key: 'last_month', label: 'Last month' },
+  { key: 'custom', label: 'Choose dates…' },
 ];
+
+export interface CustomRange {
+  from: string;
+  to: string;
+}
 
 export interface MarketingPeriod {
   key: MarketingPeriodKey;
@@ -26,8 +43,12 @@ export interface MarketingPeriod {
   /** Exact dates, e.g. "1–31 October 2026" */
   rangeText: string;
   compareRangeText: string;
-  /** True when the current window is still running (this month so far). */
+  /** True when the current window is still running (e.g. this month so far). */
   partial: boolean;
+  /** False for "since launch": there is no earlier period to compare with. */
+  comparable: boolean;
+  /** Set for "custom", so the dates can go back into the address. */
+  range?: CustomRange;
   current: Period;
   previous: Period;
 }
@@ -74,7 +95,26 @@ export function formatRange(p: Period): string {
 }
 
 export function parsePeriodKey(raw: string | null | undefined): MarketingPeriodKey {
-  return raw === 'this_month' || raw === 'last_month' || raw === '30d' ? raw : DEFAULT_PERIOD;
+  return PERIOD_OPTIONS.some((o) => o.key === raw) ? (raw as MarketingPeriodKey) : DEFAULT_PERIOD;
+}
+
+function isRealDate(d: string | null | undefined): d is string {
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const t = Date.parse(`${d}T00:00:00Z`);
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d;
+}
+
+/** A valid custom range, with the end no later than today, or null. */
+export function parseCustomRange(
+  from: string | null | undefined,
+  to: string | null | undefined,
+  now: number = Date.now()
+): CustomRange | null {
+  if (!isRealDate(from) || !isRealDate(to)) return null;
+  const today = iso(londonToday(now));
+  const end = to > today ? today : to;
+  if (from > end || from < EARLIEST_DATE) return null;
+  return { from, to: end };
 }
 
 function build(
@@ -83,7 +123,8 @@ function build(
   compareLabel: string,
   current: Period,
   previous: Period,
-  partial: boolean
+  partial: boolean,
+  comparable = true
 ): MarketingPeriod {
   return {
     key,
@@ -92,16 +133,62 @@ function build(
     rangeText: formatRange(current),
     compareRangeText: formatRange(previous),
     partial,
+    comparable,
     current,
     previous,
   };
 }
 
-export function getMarketingPeriod(key: MarketingPeriodKey, now: number = Date.now()): MarketingPeriod {
+const ms = (d: string) => Date.parse(`${d}T00:00:00Z`);
+
+/** The same number of days immediately before a window. */
+function windowBefore(p: Period): Period {
+  const days = Math.round((ms(p.end) - ms(p.start)) / DAY_MS) + 1;
+  return { start: iso(ms(p.start) - days * DAY_MS), end: iso(ms(p.start) - DAY_MS) };
+}
+
+export function getMarketingPeriod(
+  key: MarketingPeriodKey,
+  now: number = Date.now(),
+  custom: CustomRange | null = null
+): MarketingPeriod {
   const todayMs = londonToday(now);
   const today = new Date(todayMs);
   const y = today.getUTCFullYear();
   const m = today.getUTCMonth();
+
+  if (key === 'since_launch') {
+    const start = LAUNCH_DATE > iso(todayMs) ? iso(todayMs) : LAUNCH_DATE;
+    const current = { start, end: iso(todayMs) };
+    // The window before launch is only there so queries have a range; it is never compared.
+    return build(key, 'Since launch', 'before launch', current, windowBefore(current), true, false);
+  }
+
+  if (key === 'last_week') {
+    // Monday to Sunday of the previous full week.
+    const daysSinceMonday = (today.getUTCDay() + 6) % 7;
+    const thisMonday = todayMs - daysSinceMonday * DAY_MS;
+    const current = { start: iso(thisMonday - 7 * DAY_MS), end: iso(thisMonday - DAY_MS) };
+    return build(key, 'Last week', 'the week before', current, windowBefore(current), false);
+  }
+
+  if (key === 'custom') {
+    const range = custom ? parseCustomRange(custom.from, custom.to, now) : null;
+    if (!range) return getMarketingPeriod(DEFAULT_PERIOD, now);
+    const current = { start: range.from, end: range.to };
+    const days = Math.round((ms(range.to) - ms(range.from)) / DAY_MS) + 1;
+    return {
+      ...build(
+        key,
+        'Chosen dates',
+        days === 1 ? 'the day before' : `the ${days} days before`,
+        current,
+        windowBefore(current),
+        range.to === iso(todayMs)
+      ),
+      range,
+    };
+  }
 
   if (key === 'this_month') {
     const dayOfMonth = today.getUTCDate();
@@ -198,4 +285,18 @@ export function trendMonths(count = 6, now: number = Date.now()): TrendMonth[] {
     });
   }
   return out;
+}
+
+/**
+ * For periods with nothing to compare with: drops every "previous" figure so
+ * pages show running totals rather than "no earlier numbers" on each card.
+ */
+export function withoutComparison<T>(x: T): T {
+  if (Array.isArray(x)) return x.map(withoutComparison) as T;
+  if (x === null || typeof x !== 'object') return x;
+  const o = x as Record<string, unknown>;
+  if ('value' in o && 'previous' in o && 'change' in o) return { ...o, previous: null, change: null } as T;
+  return Object.fromEntries(
+    Object.entries(o).map(([k, v]) => [k, k === 'previousRate' ? null : withoutComparison(v)])
+  ) as T;
 }

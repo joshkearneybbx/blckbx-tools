@@ -6,6 +6,9 @@ const SECTIONS: { title: string; points: string[] }[] = [
   {
     title: 'Dates and comparisons',
     points: [
+      'Since launch is a running total from the launch date to today. There is nothing before launch to compare with, so it shows no comparison.',
+      'Last week is Monday to Sunday of the previous full week, compared with the week before.',
+      'Chosen dates are compared with the same number of days immediately before.',
       'Last month is a full calendar month, compared with the month before.',
       'This month so far is compared with the same number of days last month, so an unfinished month is never compared with a full one.',
       'Last 30 days is compared with the 30 days before that.',

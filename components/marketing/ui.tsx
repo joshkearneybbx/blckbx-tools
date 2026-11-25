@@ -16,7 +16,16 @@ import {
   PlugZap,
 } from 'lucide-react';
 import type { ChangeDescription } from '@/lib/marketing/compare';
-import { PERIOD_OPTIONS, type MarketingPeriodKey } from '@/lib/marketing/period';
+import {
+  EARLIEST_DATE,
+  LAUNCH_DATE,
+  londonToday,
+  parseCustomRange,
+  PERIOD_OPTIONS,
+  type CustomRange,
+  type MarketingPeriod,
+  type MarketingPeriodKey,
+} from '@/lib/marketing/period';
 
 // ------------------------------------------------------------------ layout
 
@@ -36,7 +45,7 @@ export function PageHeader({
         <h1 className="mt-2 font-serif text-[34px] font-normal leading-[40px] text-ink sm:text-[44px] sm:leading-[48px]">{title}</h1>
         {subtitle && <div className="mt-2 text-[15px] leading-6 text-grey-800">{subtitle}</div>}
       </div>
-      {controls && <div className="flex flex-wrap items-start gap-3">{controls}</div>}
+      {controls && <div className="flex flex-wrap items-end gap-3">{controls}</div>}
     </header>
   );
 }
@@ -295,28 +304,133 @@ export function ErrorState({ what, detail, onRetry }: { what: string; detail?: s
 
 // ------------------------------------------------------------------ controls
 
-export function PeriodPicker({ value, onChange }: { value: MarketingPeriodKey; onChange: (p: MarketingPeriodKey) => void }) {
+const isoToday = () => new Date(londonToday()).toISOString().slice(0, 10);
+
+/**
+ * Period choice. "Choose dates…" opens two date fields; nothing reloads
+ * until the dates are applied.
+ */
+export function PeriodPicker({
+  choice,
+  onChange,
+}: {
+  choice: { key: MarketingPeriodKey; range: CustomRange | null };
+  onChange: (key: MarketingPeriodKey, range?: CustomRange | null) => void;
+}) {
   const id = useId();
+  const [picking, setPicking] = useState(false);
+  const showDates = picking || choice.key === 'custom';
+  const today = isoToday();
+  const [from, setFrom] = useState(choice.range?.from ?? LAUNCH_DATE);
+  const [to, setTo] = useState(choice.range?.to ?? today);
+  const [error, setError] = useState<string | null>(null);
+
+  const apply = () => {
+    const range = parseCustomRange(from, to);
+    if (!range) {
+      setError(from > to ? 'The start date must be on or before the end date.' : 'Choose a start and end date.');
+      return;
+    }
+    setError(null);
+    setPicking(false);
+    onChange('custom', range);
+  };
+
   return (
-    <div className="relative">
-      <label htmlFor={id} className="sr-only">
-        Reporting period
-      </label>
-      <CalendarDays aria-hidden size={18} strokeWidth={1.6} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink" />
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value as MarketingPeriodKey)}
-        className="h-11 min-w-[208px] cursor-pointer appearance-none rounded-lg border border-sand-300 bg-white pl-11 pr-10 text-[14px] font-medium text-ink hover:border-sand-700"
-      >
-        {PERIOD_OPTIONS.map((o) => (
-          <option key={o.key} value={o.key}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown aria-hidden size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sand-800" />
+    <div className="flex flex-wrap items-end gap-3">
+      <div className="relative">
+        <label htmlFor={id} className="sr-only">
+          Reporting period
+        </label>
+        <CalendarDays aria-hidden size={18} strokeWidth={1.6} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink" />
+        <select
+          id={id}
+          value={showDates ? 'custom' : choice.key}
+          onChange={(e) => {
+            const key = e.target.value as MarketingPeriodKey;
+            if (key === 'custom') {
+              setPicking(true);
+              return;
+            }
+            setPicking(false);
+            setError(null);
+            onChange(key);
+          }}
+          className="h-11 min-w-[208px] cursor-pointer appearance-none rounded-lg border border-sand-300 bg-white pl-11 pr-10 text-[14px] font-medium text-ink hover:border-sand-700"
+        >
+          {PERIOD_OPTIONS.map((o) => (
+            <option key={o.key} value={o.key}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown aria-hidden size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sand-800" />
+      </div>
+
+      {showDates && (
+        <form
+          className="flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            apply();
+          }}
+          aria-describedby={error ? `${id}-error` : undefined}
+        >
+          <label className="flex flex-col text-[12px] font-medium text-sand-800">
+            From
+            <input
+              type="date"
+              value={from}
+              min={EARLIEST_DATE}
+              max={today}
+              onChange={(e) => setFrom(e.target.value)}
+              className="mt-1 h-11 rounded-lg border border-sand-300 bg-white px-3 text-[14px] text-ink"
+            />
+          </label>
+          <label className="flex flex-col text-[12px] font-medium text-sand-800">
+            To
+            <input
+              type="date"
+              value={to}
+              min={EARLIEST_DATE}
+              max={today}
+              onChange={(e) => setTo(e.target.value)}
+              className="mt-1 h-11 rounded-lg border border-sand-300 bg-white px-3 text-[14px] text-ink"
+            />
+          </label>
+          <button type="submit" className="h-11 rounded-lg border border-ink bg-white px-4 text-[14px] font-medium text-ink hover:bg-sand-100">
+            Show
+          </button>
+          {error && (
+            <p id={`${id}-error`} role="alert" className="basis-full text-[13px] text-negative">
+              {error}
+            </p>
+          )}
+        </form>
+      )}
     </div>
+  );
+}
+
+/** "Since launch: 7–25 November 2026 · Running totals" or "… · Compared with …" */
+export function PeriodSubtitle({ p }: { p: MarketingPeriod }) {
+  return (
+    <p>
+      <span className="whitespace-nowrap">
+        {p.key === 'since_launch' && 'Since launch: '}
+        {p.key === 'last_week' && 'Last week: '}
+        {p.rangeText}
+        {p.partial && ' (so far)'}
+      </span>{' '}
+      <span aria-hidden>·</span>{' '}
+      {p.comparable ? (
+        <>
+          Compared with <span className="whitespace-nowrap">{p.compareRangeText}</span>
+        </>
+      ) : (
+        'Running totals, so there is no comparison'
+      )}
+    </p>
   );
 }
 

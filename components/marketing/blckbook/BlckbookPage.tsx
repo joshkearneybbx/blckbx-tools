@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import { ChevronDown, ExternalLink, Info } from 'lucide-react';
 import type { BlckbookReport, DailyKey } from '@/lib/blckbook';
 import { countOf, describeCountChange, describeRateChange, formatCount, formatPercent } from '@/lib/marketing/compare';
-import { getMarketingPeriod, type MarketingPeriod } from '@/lib/marketing/period';
+import type { MarketingPeriod } from '@/lib/marketing/period';
 import type { BlckbookResult } from '@/lib/marketing/sources';
 import { DailyChart } from '../DailyChart';
 import { useMarketing, usePeriod } from '../hooks';
@@ -18,6 +18,7 @@ import {
   LoadingState,
   PageHeader,
   PeriodPicker,
+  PeriodSubtitle,
   RankedBarList,
   Skeleton,
   StatCard,
@@ -70,7 +71,8 @@ function Select<T extends string>({
 
 function Headline({ d }: { d: Data }) {
   const opts = { compareLabel: d.period.compareLabel };
-  const ch = (c: { value: number | null; previous: number | null }) => describeCountChange(c.value, c.previous, opts);
+  const ch = (c: { value: number | null; previous: number | null }) =>
+    d.period.comparable ? describeCountChange(c.value, c.previous, opts) : undefined;
   return (
     <section aria-label="BlckBook at a glance" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <StatCard lead label="New sign-ups" value={formatCount(d.signups.value)} unit="people created an account" change={ch(d.signups)} />
@@ -135,7 +137,7 @@ function ShoppingCard({ d }: { d: Data }) {
           <p className="mt-1 text-[15px] leading-[22px] text-ink">
             of people who looked at a gift went on to a shop: {formatCount(t.shopped)} of {formatCount(t.opened)}.
           </p>
-          {t.previousRate !== null ? (
+          {!d.period.comparable ? null : t.previousRate !== null ? (
             <p className="mt-3 text-[13px] leading-[18px]">
               {(() => {
                 const c = describeRateChange(t.rate, t.previousRate, { compareLabel: d.period.compareLabel });
@@ -352,13 +354,13 @@ function Loading() {
 }
 
 export function BlckbookPage() {
-  const { period, setPeriod, ready } = usePeriod();
-  const p = getMarketingPeriod(period);
-  const q = useMarketing<BlckbookResult & { period: MarketingPeriod }>(ready ? `blckbook?period=${period}` : null);
+  const { period: p, choice, setPeriod, ready, query } = usePeriod();
+  const q = useMarketing<BlckbookResult & { period: MarketingPeriod }>(ready ? `blckbook?${query}` : null);
   const d = q.data?.connected ? (q.data as Data) : null;
 
   // Coverage sits above the figures; definitions go in "About these numbers"; real problems stand out.
-  const coverageNote = d && (d.coverage.current === 'partial' || d.coverage.previous !== 'full') ? d.notes[0] : null;
+  const coverageNote =
+    d && (d.coverage.current === 'partial' || (d.period.comparable && d.coverage.previous !== 'full')) ? d.notes[0] : null;
   const about = d
     ? [
         ...d.notes.filter((n) => n !== coverageNote),
@@ -374,18 +376,12 @@ export function BlckbookPage() {
         subtitle={
           <>
             <p>blckbook.app</p>
-            <p>
-              <span className="whitespace-nowrap">
-                {p.rangeText}
-                {p.partial && ' (so far)'}
-              </span>{' '}
-              <span aria-hidden>·</span> Compared with <span className="whitespace-nowrap">{p.compareRangeText}</span>
-            </p>
+            <PeriodSubtitle p={p} />
           </>
         }
         controls={
           <>
-            <PeriodPicker value={period} onChange={setPeriod} />
+            <PeriodPicker key={p.key + (p.range?.from ?? '')} choice={choice} onChange={setPeriod} />
             <DownloadReportButton />
           </>
         }
@@ -405,10 +401,10 @@ export function BlckbookPage() {
             <p>{d.notes[0]}</p>
             <button
               type="button"
-              onClick={() => setPeriod('this_month')}
+              onClick={() => setPeriod('since_launch')}
               className="mt-2 inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-[14px] font-medium text-sand-50"
             >
-              Show this month so far
+              Show since launch
             </button>
           </DataState>
         ) : d ? (

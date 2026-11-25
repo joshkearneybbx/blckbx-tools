@@ -1,10 +1,10 @@
 'use client';
 
-import { getMarketingPeriod, type MarketingPeriod } from '@/lib/marketing/period';
+import type { MarketingPeriod } from '@/lib/marketing/period';
 import type { BlckbookResult, EmailResult, SignupLine } from '@/lib/marketing/sources';
 import type { WebsiteReport } from '@/lib/marketing/website';
 import { useMarketing, usePeriod } from '../hooks';
-import { DownloadReportButton, PageHeader, PeriodPicker } from '../ui';
+import { DownloadReportButton, PageHeader, PeriodPicker, PeriodSubtitle } from '../ui';
 import { BlckbookCard, LatestEmailCard, WebsiteCard } from './ChannelCards';
 import { SignupsCard } from './SignupsCard';
 import { TrendCard } from './TrendCard';
@@ -12,10 +12,9 @@ import { TrendCard } from './TrendCard';
 type P<T> = T & { period: MarketingPeriod };
 
 export function Overview() {
-  const { period, setPeriod, ready } = usePeriod();
-  const p = getMarketingPeriod(period);
+  const { period: p, choice, setPeriod, ready, query } = usePeriod();
   // Each panel loads on its own; nothing starts until the saved period is known.
-  const at = (path: string) => (ready ? `${path}?period=${period}` : null);
+  const at = (path: string) => (ready ? `${path}?${query}` : null);
 
   const status = useMarketing<{ website: boolean; email: boolean; blckbook: boolean }>('status');
   const signups = useMarketing<{ period: MarketingPeriod; lines: SignupLine[] }>(at('signups'));
@@ -27,19 +26,10 @@ export function Overview() {
     <>
       <PageHeader
         title="Marketing overview"
-        subtitle={
-          <p>
-            {/* Keep each date range on one line. */}
-            <span className="whitespace-nowrap">
-              {p.rangeText}
-              {p.partial && ' (so far)'}
-            </span>{' '}
-            <span aria-hidden>·</span> Compared with <span className="whitespace-nowrap">{p.compareRangeText}</span>
-          </p>
-        }
+        subtitle={<PeriodSubtitle p={p} />}
         controls={
           <>
-            <PeriodPicker value={period} onChange={setPeriod} />
+            <PeriodPicker key={p.key + (p.range?.from ?? '')} choice={choice} onChange={setPeriod} />
             <DownloadReportButton />
           </>
         }
