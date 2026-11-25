@@ -194,13 +194,18 @@ tabbed section (`app/(website)/layout.tsx`): Summary `/website`, Visitors `/visi
 `/changes`, `/backlog`). `/skills` sits under Blog writer.
 
 - **Built:** shell, design tokens (`app/globals.css` `@theme`), shared components (`components/marketing/`),
-  Overview (sign-ups, trend, latest email, website, BlckBook), Notes. The summary headline
+  Overview (sign-ups, trend, latest email, website, BlckBook), BlckBook page, Notes. The summary headline
   (`/api/marketing/summary`) is kept for the PDF report but not shown on the Overview. Website, Email and BlckBook pages are holding pages until phase 2; the PDF report
   button is marked "Soon".
 - **Shared rules:** `lib/marketing/compare.ts` (counts in %, rates in percentage points, positions in places,
   "Up from 0", no-baseline wording), `lib/marketing/summary.ts` (the factual headline: mixed results never
   read as growth), `lib/marketing/period.ts` (UK dates; last month is the default). Tested in
   `tests/marketingLogic.test.ts`.
+- **BlckBook page** (`components/marketing/blckbook/`): six headline figures (people and event counts kept
+  apart), day-by-day chart, shopping interest (per person: of people who opened a gift, how many went to a
+  shop), top five gifts with "View on BlckBook" links (names aren't public: the BlckBook API needs a signed-in
+  account), shelves / personalities / categories, most active members as stable codes, and real problems
+  (such as gift-list load failures) shown as "Worth checking".
 - **No fake zeros:** BlckBook figures start on its first recorded day (7 November 2026). Earlier periods and
   chart months show "no data", and a partly covered earlier window is not used for comparison.
 - **Data:** pages read `/api/marketing/*` (also `summary` and `trend?metric=`), all via `lib/marketing/sources.ts`

@@ -1,6 +1,7 @@
 import type { BlckbookReport } from '../blckbook';
 import type { BrevoSignups, CampaignReport, CampaignSummary } from '../brevo';
-import { compared, trendMonths } from './period';
+import { compared, londonToday, trendMonths, type MarketingPeriod } from './period';
+import { buildDailyPoints } from './daily';
 import { buildTrendPoints, TREND_METRICS, type TrendMetric, type TrendResponse } from './trendPoints';
 import type { WebsiteReport } from './website';
 
@@ -40,7 +41,15 @@ export function demoWebsite(): WebsiteReport {
   };
 }
 
-export function demoBlckbook(): BlckbookReport {
+export function demoBlckbook(p: MarketingPeriod): BlckbookReport {
+  const today = new Date(londonToday()).toISOString().slice(0, 10);
+  // A gentle weekly rhythm so the chart has shape; clearly example data.
+  const wave = (i: number, base: number) => Math.round(base * (1 + 0.35 * Math.sin(i / 1.3)) + (i % 5));
+  const days = buildDailyPoints(p.current, ['visitors', 'openers', 'shoppers', 'signups'] as const, new Map(), p.current.start, today);
+  const daily = days.map((d, i) => ({
+    ...d,
+    values: { visitors: wave(i, 64), openers: wave(i, 22), shoppers: wave(i, 12), signups: Math.max(0, wave(i, 2) - 2) },
+  }));
   return {
     connected: true,
     visitors: compared(1980, 1596),
@@ -57,6 +66,7 @@ export function demoBlckbook(): BlckbookReport {
     topGifts: [1, 2, 3, 4, 5].map((i) => ({
       id: `EXAMPLE${i}`,
       name: `Example gift ${i}`,
+      link: 'https://blckbook.app/collections/christmas-gift-guide-2026',
       opens: 120 - i * 14,
       openers: 90 - i * 10,
       shopClicks: 40 - i * 5,
@@ -68,7 +78,31 @@ export function demoBlckbook(): BlckbookReport {
       { kind: 'Shelf', name: 'For him', people: 352 },
       { kind: 'Personality', name: 'Techie', people: 188 },
     ],
-    topMembers: [],
+    browse: {
+      shelves: [
+        { name: 'For her', people: 410 },
+        { name: 'For him', people: 352 },
+        { name: 'For little ones', people: 140 },
+      ],
+      personalities: [
+        { name: 'Techie', people: 188 },
+        { name: 'Person who has everything', people: 160 },
+        { name: 'Home', people: 121 },
+        { name: 'Trendsetter', people: 98 },
+      ],
+      categories: [
+        { name: 'Experiences', people: 76 },
+        { name: 'Stocking fillers', people: 54 },
+      ],
+    },
+    shopThrough: { opened: 640, shopped: 352, rate: 352 / 640, previousRate: 290 / 512 },
+    daily,
+    attention: [],
+    topMembers: [
+      { label: 'Member 9C1E', identified: false, opens: 140, saves: 22, shopClicks: 18, activeDays: 9 },
+      { label: 'Member 41AF', identified: false, opens: 96, saves: 31, shopClicks: 6, activeDays: 7 },
+      { label: 'Member 0B7D', identified: false, opens: 71, saves: 12, shopClicks: 9, activeDays: 5 },
+    ],
     coverage: { dataSince: '2026-07-01', current: 'full', previous: 'full' },
     notes: ['Example numbers for design review.'],
   };

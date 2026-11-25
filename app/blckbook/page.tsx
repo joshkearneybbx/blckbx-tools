@@ -1,13 +1,20 @@
-import { ComingNext } from '@/components/marketing/ComingNext';
+import { Suspense } from 'react';
+import { BlckbookPage } from '@/components/marketing/blckbook/BlckbookPage';
 
 export const metadata = { title: 'BlckBook performance · BlckBx Marketing' };
 
-export default function BlckbookPage() {
+/** The period lives in the URL, so the page renders in the browser below this boundary. */
+export default function Page() {
   return (
-    <ComingNext
-      title="BlckBook performance"
-      subtitle="blckbook.app"
-      summary="It will show sign-ups, the most popular gifts, what people browsed, clicks through to shops and the most active members. The headline figures are on the Overview."
-    />
+    <Suspense
+      fallback={
+        <div role="status" className="pt-2">
+          <span className="sr-only">Loading BlckBook…</span>
+          <div aria-hidden className="h-[120px] w-2/3 animate-pulse rounded-lg bg-sand-100" />
+        </div>
+      }
+    >
+      <BlckbookPage />
+    </Suspense>
   );
 }

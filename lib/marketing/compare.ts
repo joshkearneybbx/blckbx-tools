@@ -30,6 +30,12 @@ export function formatCount(n: number | null | undefined): string {
   return Math.round(n).toLocaleString('en-GB');
 }
 
+/** "1 person", "2 people", "1,240 readers": a count with the right word. */
+export function countOf(n: number | null | undefined, one: string, many: string): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return '–';
+  return `${formatCount(n)} ${Math.round(n) === 1 ? one : many}`;
+}
+
 /** 0.084 → "8.4%"; 0.5 → "50%". */
 export function formatPercent(fraction: number | null | undefined, digits = 1): string {
   if (fraction === null || fraction === undefined || !Number.isFinite(fraction)) return '–';

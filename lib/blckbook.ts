@@ -1,6 +1,7 @@
 import 'server-only';
 import { getEnv } from './env';
-import { compared, type Compared } from './marketing/period';
+import { compared, londonToday, type Compared } from './marketing/period';
+import { buildDailyPoints, type DailyPoint } from './marketing/daily';
 import type { Period } from './types';
 
 /**
@@ -70,6 +71,7 @@ WHERE ${SITE} AND toDate(timestamp) >= toDate({ps}) AND toDate(timestamp) <= toD
 
 const TOP_GIFTS = `SELECT replaceOne(toString(properties.product_id), 'entities/', '') AS pid,
   any(properties.product_name) AS name,
+  anyIf(properties.$pathname, event = 'gift_opened') AS opened_on,
   countIf(event = 'gift_opened') AS opens,
   uniqIf(person_id, event = 'gift_opened') AS openers,
   countIf(event = 'retailer_clicked') AS clicks,
@@ -89,10 +91,40 @@ WHERE event IN ('shelf_opened', 'category_opened', 'personality_opened')
   AND properties.scope_key IS NOT NULL AND ${SITE} AND ${CUR}
 GROUP BY event, scope
 ORDER BY people DESC
-LIMIT 8`;
+LIMIT 60`;
+
+/**
+ * Of the people who opened a gift, how many also clicked through to a shop,
+ * counted per person so the share is a real rate (never above 100%).
+ */
+const SHOP_THROUGH = `SELECT
+  countIf(w = 'c' AND opened), countIf(w = 'c' AND opened AND shopped),
+  countIf(w = 'p' AND opened), countIf(w = 'p' AND opened AND shopped)
+FROM (
+  SELECT person_id,
+    multiIf(${CUR}, 'c', ${PREV}, 'p', 'x') AS w,
+    max(event = 'gift_opened') AS opened,
+    max(event = 'retailer_clicked') AS shopped
+  FROM events
+  WHERE event IN ('gift_opened', 'retailer_clicked') AND ${SITE}
+    AND toDate(timestamp) >= toDate({ps}) AND toDate(timestamp) <= toDate({ce})
+  GROUP BY person_id, w
+)`;
+
+export const DAILY_KEYS = ['visitors', 'openers', 'shoppers', 'signups'] as const;
+export type DailyKey = (typeof DAILY_KEYS)[number];
+
+const DAILY = `SELECT toString(toDate(timestamp)) AS day,
+  uniqIf(person_id, event = '$pageview') AS visitors,
+  uniqIf(person_id, event = 'gift_opened') AS openers,
+  uniqIf(person_id, event = 'retailer_clicked') AS shoppers,
+  uniqIf(person_id, ${SIGNUP}) AS signups
+FROM events
+WHERE ${SITE} AND ${CUR}
+GROUP BY day`;
 
 /** Most active signed-up members. BlckBook does not send names or emails yet. */
-const TOP_MEMBERS = `SELECT person_id,
+const TOP_MEMBERS = `SELECT toString(person_id) AS pid,
   any(person.properties.email) AS email,
   any(person.properties.name) AS name,
   countIf(event = 'gift_opened') AS opens,
@@ -110,6 +142,8 @@ LIMIT 5`;
 export interface BlckbookGift {
   id: string;
   name: string | null;
+  /** The BlckBook page it was opened on, for a "view on BlckBook" link. */
+  link: string;
   opens: number;
   openers: number;
   /** Clicks through to the shop's website. */
@@ -119,6 +153,7 @@ export interface BlckbookGift {
 }
 
 export interface BlckbookMember {
+  /** Named if BlckBook shares it, otherwise a code that stays the same between periods. */
   label: string;
   identified: boolean;
   opens: number;
@@ -143,6 +178,13 @@ export interface BlckbookReport {
   shopClickThrough: number | null;
   topGifts: BlckbookGift[];
   topShelves: { kind: 'Shelf' | 'Category' | 'Personality'; name: string; people: number }[];
+  /** Separate rankings, by different people. */
+  browse: { shelves: BrowseRow[]; personalities: BrowseRow[]; categories: BrowseRow[] };
+  /** Of people who opened a gift, how many went on to a shop: same people, so a valid rate. */
+  shopThrough: { opened: number; shopped: number; rate: number | null; previousRate: number | null };
+  daily: DailyPoint<DailyKey>[];
+  /** Real problems worth passing on, shown prominently. */
+  attention: string[];
   topMembers: BlckbookMember[];
   /** When BlckBook data starts, and how much of each window it covers. */
   coverage: { dataSince: string | null; current: CoverageState; previous: CoverageState };
@@ -150,6 +192,25 @@ export interface BlckbookReport {
 }
 
 export type CoverageState = 'full' | 'partial' | 'none';
+
+export interface BrowseRow {
+  name: string;
+  people: number;
+}
+
+const DEFAULT_GUIDE = '/collections/christmas-gift-guide-2026';
+
+/** Link to the gift on BlckBook, on the guide it was opened from. Staff signed in to BlckBook can see it. */
+export function giftLink(id: string, openedOn: unknown): string {
+  const guide = typeof openedOn === 'string' ? /^\/collections\/[a-z0-9-]+/.exec(openedOn)?.[0] : undefined;
+  const path = guide && guide !== '/collections/shared' ? guide : DEFAULT_GUIDE;
+  return `https://blckbook.app${path}?gift=${encodeURIComponent(`entities/${id}`)}`;
+}
+
+/** "Member 9C1E": the end of the analytics id, stable across periods, not a name. */
+export function memberCode(personId: string): string {
+  return `Member ${personId.replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase()}`;
+}
 
 /** How much of a window falls on or after the first recorded day. */
 export function coverageFor(p: Period, dataSince: string | null): CoverageState {
@@ -201,12 +262,14 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
     pe: previous.end,
     hosts: env.blckbook.siteHosts,
   };
-  const [dataSince, summaryRows, giftRows, shelfRows, memberRows] = await Promise.all([
+  const [dataSince, summaryRows, giftRows, shelfRows, memberRows, throughRows, dailyRows] = await Promise.all([
     getBlckbookDataStart(),
     hogql(buildSummaryQuery(), values),
     hogql(TOP_GIFTS, values),
     hogql(TOP_SHELVES, values),
     hogql(TOP_MEMBERS, values),
+    hogql(SHOP_THROUGH, values),
+    hogql(DAILY, values),
   ]);
 
   const names = [...Object.keys(SUMMARY_METRICS), ...Object.keys(COUNT_METRICS)].flatMap((k) => [k, `${k}_prev`]);
@@ -228,11 +291,12 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
   const topGifts: BlckbookGift[] = giftRows.map((r) => ({
     id: String(r[0]),
     name: typeof r[1] === 'string' && r[1] ? r[1] : null,
-    opens: num(r[2]),
-    openers: num(r[3]),
-    shopClicks: num(r[4]),
-    shopClickers: num(r[5]),
-    saves: num(r[6]),
+    link: giftLink(String(r[0]), r[2]),
+    opens: num(r[3]),
+    openers: num(r[4]),
+    shopClicks: num(r[5]),
+    shopClickers: num(r[6]),
+    saves: num(r[7]),
   }));
 
   const kinds: Record<string, 'Shelf' | 'Category' | 'Personality'> = {
@@ -240,17 +304,34 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
     category_opened: 'Category',
     personality_opened: 'Personality',
   };
-  const topShelves = shelfRows.map((r) => ({
+  const allShelves = shelfRows.map((r) => ({
     kind: kinds[String(r[0])] ?? 'Shelf',
     name: prettyScope(String(r[1])),
     people: num(r[2]),
   }));
+  const topShelves = allShelves.slice(0, 8);
+  const ofKind = (k: string) => allShelves.filter((x) => x.kind === k).slice(0, 5).map(({ name, people }) => ({ name, people }));
+  const browse = { shelves: ofKind('Shelf'), personalities: ofKind('Personality'), categories: ofKind('Category') };
+
+  const t = (throughRows[0] ?? []).map(num);
+  const shopThrough = {
+    opened: t[0] ?? 0,
+    shopped: t[1] ?? 0,
+    rate: coverage.current !== 'none' && t[0] > 0 ? t[1] / t[0] : null,
+    previousRate: coverage.previous === 'full' && t[2] > 0 ? t[3] / t[2] : null,
+  };
+
+  const dailyMap = new Map(
+    dailyRows.map((r) => [String(r[0]), Object.fromEntries(DAILY_KEYS.map((k, i) => [k, num(r[i + 1])])) as Record<DailyKey, number>])
+  );
+  const today = new Date(londonToday()).toISOString().slice(0, 10);
+  const daily = buildDailyPoints(current, DAILY_KEYS, dailyMap, dataSince, today);
 
   const topMembers: BlckbookMember[] = memberRows.map((r, i) => {
     const email = typeof r[1] === 'string' ? r[1] : '';
     const name = typeof r[2] === 'string' ? r[2] : '';
     return {
-      label: name || email || `Member ${i + 1}`,
+      label: name || email || (r[0] ? memberCode(String(r[0])) : `Member ${i + 1}`),
       identified: Boolean(name || email),
       opens: num(r[3]),
       saves: num(r[4]),
@@ -269,17 +350,18 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
     notes.push(`BlckBook data starts on ${since}, so there is no complete earlier period to compare with.`);
   }
   if (topGifts.length && topGifts.every((g) => !g.name)) {
-    notes.push('Gift names are not sent with BlckBook clicks yet, so gifts show as codes.');
+    notes.push('Gift names are not sent to analytics yet, so gifts show as codes. Use "View on BlckBook" to see each one.');
   }
   if (topMembers.length && topMembers.every((m) => !m.identified)) {
-    notes.push('BlckBook does not share member names with analytics, so top members are numbered.');
+    notes.push('BlckBook does not share member names with analytics, so members show as codes that stay the same over time.');
   }
   if (coverage.current !== 'none' && s.blckbxClicks === 0) {
     notes.push('No clicks from BlckBook to the BlckBx website were recorded in this period.');
   }
+  const attention: string[] = [];
   if (s.pageviews > 0 && s.loadFailures / s.pageviews > 0.05) {
-    notes.push(
-      `Heads up: the gift list failed to load ${s.loadFailures.toLocaleString('en-GB')} times ` +
+    attention.push(
+      `The gift list failed to load ${s.loadFailures.toLocaleString('en-GB')} times ` +
         `(about ${Math.round((100 * s.loadFailures) / s.pageviews)} in every 100 page views). Worth passing to the tech team.`
     );
   }
@@ -298,9 +380,13 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
     shares: c('shares'),
     blckbxClicks: c('blckbxClicks'),
     peopleWhoClickedToBlckbx: c('blckbxClickers'),
-    shopClickThrough: s.openers > 0 ? Math.min(1, s.shoppers / s.openers) : null,
+    shopClickThrough: shopThrough.rate,
     topGifts,
     topShelves,
+    browse,
+    shopThrough,
+    daily,
+    attention,
     topMembers,
     coverage,
     notes,

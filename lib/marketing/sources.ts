@@ -47,7 +47,7 @@ export function loadWebsite(p: MarketingPeriod): Promise<WebsiteReport> {
 export type BlckbookResult = BlckbookReport | { connected: false };
 
 export function loadBlckbook(p: MarketingPeriod): Promise<BlckbookResult> {
-  if (isDemoMode()) return Promise.resolve(demoBlckbook());
+  if (isDemoMode()) return Promise.resolve(demoBlckbook(p));
   if (!getEnv().blckbook.available) return Promise.resolve({ connected: false });
   return cached(`blckbook:${span(p)}`, () => getBlckbookReport(p.current, p.previous));
 }

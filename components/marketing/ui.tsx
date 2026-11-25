@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   ArrowDown,
   ArrowRight,
   ArrowUp,
@@ -129,6 +130,98 @@ export function MetricTile({
       {note && <p className="mt-1 text-[13px] leading-[18px] text-sand-800">{note}</p>}
       {change && <ComparisonLine change={change} stacked className="mt-auto pt-3" />}
     </div>
+  );
+}
+
+/** A headline figure on a channel page. `lead` gives business outcomes more weight. */
+export function StatCard({
+  label,
+  value,
+  unit,
+  support,
+  change,
+  lead = false,
+}: {
+  label: string;
+  value: ReactNode;
+  /** What the number counts: "people", "times" */
+  unit?: ReactNode;
+  support?: ReactNode;
+  change?: ChangeDescription;
+  lead?: boolean;
+}) {
+  return (
+    <div className={`flex min-w-0 flex-col rounded-lg border p-5 ${lead ? 'border-sand-600 bg-white' : 'border-sand-300 bg-white'}`}>
+      <p className="text-[14px] font-semibold leading-5 text-ink">{label}</p>
+      <p className={`figures mt-2 font-serif font-medium text-ink ${lead ? 'text-[44px] leading-[48px]' : 'text-[38px] leading-[44px]'}`}>{value}</p>
+      {unit && <p className="text-[14px] leading-5 text-grey-800">{unit}</p>}
+      {support && <p className="mt-1.5 text-[13px] leading-[18px] text-sand-800">{support}</p>}
+      {change && <ComparisonLine change={change} className="mt-auto pt-4" />}
+    </div>
+  );
+}
+
+/** Ranked horizontal bars with labels and counts. Bars start at zero. */
+export function RankedBarList({
+  rows,
+  unit,
+  empty,
+}: {
+  rows: { label: ReactNode; value: number; key?: string }[];
+  /** [singular, plural], e.g. ['person', 'people'] */
+  unit: [string, string];
+  empty: string;
+}) {
+  if (!rows.length) return <p className="text-[14px] leading-[21px] text-sand-800">{empty}</p>;
+  const max = Math.max(...rows.map((r) => r.value), 1);
+  return (
+    <ol className="space-y-3">
+      {rows.map((r, i) => (
+        <li key={r.key ?? i}>
+          <div className="flex items-baseline justify-between gap-4 text-[14px] leading-5">
+            <span className="min-w-0 text-ink [overflow-wrap:anywhere]">{r.label}</span>
+            <span className="figures shrink-0 font-semibold text-ink">
+              {r.value.toLocaleString('en-GB')} <span className="font-normal text-sand-800">{r.value === 1 ? unit[0] : unit[1]}</span>
+            </span>
+          </div>
+          <div aria-hidden className="mt-1.5 h-2 rounded-full bg-sand-100">
+            <div className="h-2 rounded-full bg-sand-700" style={{ width: `${Math.max(2, (100 * r.value) / max)}%` }} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** A real problem worth passing on. Kept for genuine issues so it keeps its weight. */
+export function AttentionNote({ title = 'Worth checking', children }: { title?: string; children: ReactNode }) {
+  return (
+    <div role="note" className="flex gap-3 rounded-lg border border-[#e3c7bf] bg-[#fbf3f0] p-4 text-[14px] leading-[21px] text-grey-800">
+      <AlertTriangle aria-hidden size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-negative" />
+      <div className="min-w-0">
+        <p className="font-semibold text-ink">{title}</p>
+        <div className="mt-1">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Fuller definitions, collapsed so they don't compete with the numbers. */
+export function AboutNumbers({ points }: { points: string[] }) {
+  if (!points.length) return null;
+  return (
+    <details className="group rounded-lg border border-sand-300 bg-white">
+      <summary className="flex min-h-12 cursor-pointer items-center gap-2.5 px-5 text-[15px] font-semibold text-ink">
+        <Info aria-hidden size={18} strokeWidth={1.75} />
+        About these numbers
+        <ChevronDown aria-hidden size={18} className="ml-auto text-sand-800 transition-transform group-open:rotate-180" />
+      </summary>
+      <ul className="list-disc space-y-2 px-5 pb-5 pl-10 text-[14px] leading-[21px] text-grey-800 marker:text-sand-600">
+        {points.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

@@ -2,6 +2,7 @@
 
 import { Info } from 'lucide-react';
 import {
+  countOf,
   describeCountChange,
   describeRateChange,
   formatCount,
@@ -58,13 +59,13 @@ export function LatestEmailCard({ q }: { q: Loaded<EmailResult> }) {
             <MetricTile
               value={formatPercent(report.clickRate)}
               label="clicked something"
-              note={`${formatCount(report.uniqueClickers)} people`}
+              note={countOf(report.uniqueClickers, 'person', 'people')}
               change={before ? describeRateChange(report.clickRate, before.clickRate, vsPrevious) : undefined}
             />
             <MetricTile
               value={formatPercent(report.openRate)}
               label="opened it"
-              note={`${formatCount(report.uniqueOpens)} people`}
+              note={countOf(report.uniqueOpens, 'person', 'people')}
               change={before ? describeRateChange(report.openRate, before.openRate, vsPrevious) : undefined}
             />
             {report.links[0] ? (
@@ -72,7 +73,7 @@ export function LatestEmailCard({ q }: { q: Loaded<EmailResult> }) {
                 eyebrow={report.links[0].label}
                 value={formatCount(report.links[0].clicks)}
                 label="clicks on the top button"
-                note={`of ${formatCount(report.totalClicks)} clicks in total`}
+                note={`of ${countOf(report.totalClicks, 'click', 'clicks')} in total`}
               />
             ) : (
               <MetricTile value="–" label="no clicks yet" />
@@ -134,7 +135,7 @@ function WebsiteTiles({ d }: { d: WithPeriod<Extract<WebsiteReport, { connected:
         <div className="flex min-w-0 flex-col rounded-lg bg-sand-100 p-4 @min-[300px]:col-span-2 @min-[760px]:col-span-1">
           <p className="text-[13px] font-semibold leading-[18px] text-ink">Top blog post</p>
           <p className="mt-1.5 font-serif text-[22px] leading-[26px] text-ink [overflow-wrap:anywhere]">{top.title || top.path}</p>
-          <p className="figures mt-auto pt-3 text-[14px] leading-5 text-grey-800">{formatCount(top.readers)} readers</p>
+          <p className="figures mt-auto pt-3 text-[14px] leading-5 text-grey-800">{countOf(top.readers, 'reader', 'readers')}</p>
         </div>
       ) : (
         <div className="@min-[300px]:col-span-2 @min-[760px]:col-span-1">
@@ -184,8 +185,8 @@ function BlckbookTiles({ d }: { d: WithPeriod<Extract<BlckbookResult, { connecte
         />
         <MetricTile
           value={formatCount(d.peopleWhoWentToShop.value)}
-          label="people went to a shop"
-          note={`${formatCount(d.shopClicks.value)} clicks to shops`}
+          label={d.peopleWhoWentToShop.value === 1 ? 'person went to a shop' : 'people went to a shop'}
+          note={`${countOf(d.shopClicks.value, 'click', 'clicks')} to shops`}
           change={describeCountChange(d.peopleWhoWentToShop.value, d.peopleWhoWentToShop.previous, opts)}
         />
         <MetricTile

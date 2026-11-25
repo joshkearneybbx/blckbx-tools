@@ -225,3 +225,38 @@ describe('monthly summary', () => {
     expect(s.headline).toBe('A steady month.');
   });
 });
+
+describe('BlckBook page helpers', () => {
+  it('builds every day of the period, null before tracking, today incomplete', async () => {
+    const { buildDailyPoints } = await import('@/lib/marketing/daily');
+    const rows = new Map([['2026-11-08', { visitors: 7 }]]);
+    const points = buildDailyPoints({ start: '2026-11-06', end: '2026-11-09' }, ['visitors'] as const, rows, '2026-11-07', '2026-11-09');
+    expect(points.map((p) => p.values.visitors)).toEqual([null, 0, 7, 0]);
+    expect(points.map((p) => p.complete)).toEqual([true, true, true, false]);
+    expect(points[2].short).toBe('8 Nov');
+  });
+
+  it('links a gift to the guide it was opened on, defaulting to the Christmas guide', async () => {
+    const { giftLink } = await import('@/lib/blckbook');
+    expect(giftLink('01ABC', '/collections/summer-guide/gifts/for-her')).toBe(
+      'https://blckbook.app/collections/summer-guide?gift=entities%2F01ABC'
+    );
+    expect(giftLink('01ABC', '/collections/shared/xyz')).toContain('/collections/christmas-gift-guide-2026?gift=');
+    expect(giftLink('01ABC', null)).toContain('/collections/christmas-gift-guide-2026?gift=');
+  });
+
+  it('gives members a stable code, not a rank', async () => {
+    const { memberCode } = await import('@/lib/blckbook');
+    expect(memberCode('0190a1b2-c3d4-7e8f-9a0b-1c2d3e4f98ed')).toBe('Member 98ED');
+  });
+});
+
+describe('countOf', () => {
+  it('uses the singular for exactly one', async () => {
+    const { countOf } = await import('@/lib/marketing/compare');
+    expect(countOf(1, 'person', 'people')).toBe('1 person');
+    expect(countOf(0, 'person', 'people')).toBe('0 people');
+    expect(countOf(1240, 'reader', 'readers')).toBe('1,240 readers');
+    expect(countOf(null, 'reader', 'readers')).toBe('–');
+  });
+});
