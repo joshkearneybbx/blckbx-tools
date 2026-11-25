@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // The Pi SDK is required at runtime, not bundled (native/vendored deps).
   serverExternalPackages: ["@earendil-works/pi-coding-agent"],
+  // Next.js's security-upgrade agent tracks this app on the security channel.
+  experimental: {
+    agentUpgrade: "security",
+  },
   // Earlier report addresses now live in the simplified menu.
   async redirects() {
     return [
