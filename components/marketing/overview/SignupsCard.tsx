@@ -4,46 +4,8 @@ import { CircleAlert, Info, PlugZap } from 'lucide-react';
 import { describeCountChange, formatCount } from '@/lib/marketing/compare';
 import type { MarketingPeriod } from '@/lib/marketing/period';
 import type { SignupLine } from '@/lib/marketing/sources';
-import type { MonthlySummary } from '@/lib/marketing/summary';
 import type { Loaded } from '../hooks';
-import { Card, ComparisonLine, ErrorState, LoadingState, Skeleton } from '../ui';
-
-// ------------------------------------------------------------------ summary
-
-export function SummaryStrip({ q }: { q: Loaded<MonthlySummary & { period: MarketingPeriod }> }) {
-  return (
-    <section
-      aria-labelledby="summary-headline"
-      aria-busy={q.loading}
-      className="grid gap-x-10 gap-y-3 rounded-lg bg-sand-100 px-6 py-6 sm:px-8 sm:py-7 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-center"
-    >
-      {q.error ? (
-        <div className="md:col-span-2">
-          <ErrorState what="this period's summary" detail={q.error} onRetry={q.retry} />
-        </div>
-      ) : q.loading || !q.data ? (
-        <>
-          <h2 id="summary-headline" className="sr-only">
-            Summary loading
-          </h2>
-          <Skeleton className="h-11 w-4/5 bg-sand-200" />
-          <Skeleton className="h-12 bg-sand-200" />
-        </>
-      ) : (
-        <>
-          <h2 id="summary-headline" className="font-serif text-[30px] font-normal leading-9 text-ink sm:text-[36px] sm:leading-[42px]">
-            {q.data.headline}
-          </h2>
-          <div className="space-y-1.5 text-[15px] leading-6 text-grey-800 md:border-l md:border-sand-300 md:pl-10">
-            {q.data.sentences.map((s) => (
-              <p key={s}>{s}</p>
-            ))}
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
+import { Card, ComparisonLine, ErrorState, LoadingState } from '../ui';
 
 // ------------------------------------------------------------------ sign-ups
 

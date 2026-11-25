@@ -204,26 +204,3 @@ function BlckbookTiles({ d }: { d: WithPeriod<Extract<BlckbookResult, { connecte
     </>
   );
 }
-
-// ------------------------------------------------------------------ notes
-
-export function NotesCard({ blckbook }: { blckbook: BlckbookResult | undefined }) {
-  // One verified observation, if BlckBook flagged a real problem.
-  const heads = blckbook?.connected ? blckbook.notes.find((n) => n.startsWith('Heads up')) : undefined;
-  return (
-    <section aria-labelledby="notes-title" className="flex flex-col rounded-lg bg-sand-100 p-5 sm:p-6">
-      <h2 id="notes-title" className="flex items-center gap-2.5 text-[15px] font-semibold leading-[22px] text-ink">
-        <Info aria-hidden size={18} strokeWidth={1.75} />A note on the data
-      </h2>
-      <ul className="mt-3 space-y-2 text-[14px] leading-[21px] text-grey-800">
-        <li>These numbers show activity and interest, not final outcomes. We can&apos;t see purchases on shop websites.</li>
-        <li>Email open rates can be higher than reality because Apple Mail opens emails automatically. Clicks are more reliable.</li>
-        <li>BlckBx team visits are included in BlckBook figures for now.</li>
-        {heads && <li className="font-medium text-ink">{heads.replace(/^Heads up: /, 'BlckBook: ')}</li>}
-      </ul>
-      <div className="mt-auto pt-3">
-        <DetailsLink href="/notes">See all notes and data limits</DetailsLink>
-      </div>
-    </section>
-  );
-}

@@ -4,6 +4,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { usePanel } from '@/components/usePanel';
 import { Panel } from '@/components/Panel';
 import { formatDateLondon, formatPct } from '@/lib/dateRange';
+import { PageTitle } from '@/components/marketing/SectionTabs';
 
 interface ChangeRow {
   id: string;
@@ -126,8 +127,7 @@ export default function ChangesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="pre-heading">Measurement</p>
-        <h1 className="heading-1 mt-1">SEO change log</h1>
+        <PageTitle>SEO change log</PageTitle>
         <p className="body-copy mt-2 max-w-2xl">
           Every SEO and CRO change, and whether it worked. Impact is a 28-day before/after comparison —
           not a controlled test.

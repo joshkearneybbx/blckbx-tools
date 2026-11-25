@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PageTitle } from '@/components/marketing/SectionTabs';
 
 const AREAS = [
   {
@@ -22,8 +23,7 @@ export default function IdeasPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="pre-heading">Plan and learn</p>
-        <h1 className="heading-1 mt-1">Ideas</h1>
+        <PageTitle>Ideas</PageTitle>
         <p className="body-copy mt-2 max-w-2xl">
           Track what we&apos;ve changed, what to try next, and whether it worked. Pair this with{' '}
           <Link href="/working" className="link">What&apos;s working</Link> to see which pages need help.

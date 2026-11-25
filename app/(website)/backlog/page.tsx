@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { usePanel } from '@/components/usePanel';
 import { Panel } from '@/components/Panel';
+import { PageTitle } from '@/components/marketing/SectionTabs';
 
 interface OpportunityRow {
   id: string;
@@ -74,8 +75,7 @@ export default function BacklogPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="pre-heading">What to try next</p>
-        <h1 className="heading-1 mt-1">Opportunities backlog</h1>
+        <PageTitle>Opportunities backlog</PageTitle>
         <p className="body-copy mt-2 max-w-2xl">
           Ranked ideas tied to evidence. Move each through idea → planned → in progress → shipped →
           measured (or rejected).

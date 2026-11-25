@@ -10,7 +10,6 @@ import {
   CalendarDays,
   ChevronDown,
   Download,
-  FlaskConical,
   Info,
   Minus,
   PlugZap,
@@ -197,18 +196,6 @@ export function ErrorState({ what, detail, onRetry }: { what: string; detail?: s
           </button>
         )}
       </div>
-    </div>
-  );
-}
-
-export function ExampleDataBanner() {
-  return (
-    <div className="mb-6 flex items-start gap-3 rounded-lg border border-dashed border-sand-600 bg-sand-100 px-4 py-3 text-[14px] leading-[21px] text-ink">
-      <FlaskConical aria-hidden size={18} className="mt-0.5 shrink-0 text-sand-800" />
-      <p>
-        <strong>Example numbers.</strong> This local preview uses made-up figures to review the design. They are not real
-        BlckBx data.
-      </p>
     </div>
   );
 }

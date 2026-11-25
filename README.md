@@ -188,12 +188,14 @@ DASHBOARD_URL=https://host npm run seed:cro-audit
 
 The dashboard is now a standalone marketing workspace (design spec: dark sidebar, sand canvas). Menu:
 Overview `/`, Website `/website`, Email `/email`, BlckBook `/blckbook`, Search & social `/search`,
-Blog writer `/blog`, plus Notes & data limits `/notes`. Earlier pages keep their addresses and sit under the
-matching menu item: `/visitors`, `/working`, `/snapshot` (the old home page), `/ideas`, `/changes`,
-`/backlog` under Website; `/skills` under Blog writer.
+Blog writer `/blog`, plus Notes & data limits `/notes`. Earlier pages keep their addresses. Website is a
+tabbed section (`app/(website)/layout.tsx`): Summary `/website`, Visitors `/visitors`, What's working
+`/working`, Google and page health `/snapshot` (the old home page), Changes and ideas `/ideas` (with
+`/changes`, `/backlog`). `/skills` sits under Blog writer.
 
 - **Built:** shell, design tokens (`app/globals.css` `@theme`), shared components (`components/marketing/`),
-  Overview, Notes. Website, Email and BlckBook pages are holding pages until phase 2; the PDF report
+  Overview (sign-ups, trend, latest email, website, BlckBook), Notes. The summary headline
+  (`/api/marketing/summary`) is kept for the PDF report but not shown on the Overview. Website, Email and BlckBook pages are holding pages until phase 2; the PDF report
   button is marked "Soon".
 - **Shared rules:** `lib/marketing/compare.ts` (counts in %, rates in percentage points, positions in places,
   "Up from 0", no-baseline wording), `lib/marketing/summary.ts` (the factual headline: mixed results never
@@ -204,7 +206,8 @@ matching menu item: `/visitors`, `/working`, `/snapshot` (the old home page), `/
 - **Data:** pages read `/api/marketing/*` (also `summary` and `trend?metric=`), all via `lib/marketing/sources.ts`
   with a 5-minute cache. Same-origin calls use the dashboard's normal access; calls with a Tools token are
   checked against PocketBase.
-- **Design review:** `MARKETING_DEMO=1 npm run dev` serves labelled example numbers (never in production).
+- **Design review:** `MARKETING_DEMO=1 npm run dev` serves example numbers (never in production). There is
+  no on-page banner, so only use it locally.
   Review screenshots: `outputs/design-qa/overview-2026-11-25/`.
 
 ## Marketing API for blckbx-tools

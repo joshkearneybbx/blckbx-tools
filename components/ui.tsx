@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { PageTitle, useInSection } from '@/components/marketing/SectionTabs';
 import { usePanel } from '@/components/usePanel';
 
 export interface HealthInfo {
@@ -26,11 +27,12 @@ export function websiteTracked(h: HealthInfo | undefined): boolean {
 }
 
 export function PageIntro({ eyebrow, title, children, controls }: { eyebrow: string; title: string; children?: ReactNode; controls?: ReactNode }) {
+  const inSection = useInSection();
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="pre-heading">{eyebrow}</p>
-        <h1 className="heading-1 mt-1">{title}</h1>
+        {!inSection && <p className="pre-heading">{eyebrow}</p>}
+        <PageTitle>{title}</PageTitle>
         {children && <p className="body-copy mt-2 max-w-2xl">{children}</p>}
       </div>
       {controls}

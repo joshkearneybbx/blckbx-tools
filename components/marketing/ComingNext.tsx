@@ -9,15 +9,16 @@ export function ComingNext({
   summary,
   links = [],
 }: {
-  title: string;
-  subtitle: string;
+  /** Omit inside a section that already has a header. */
+  title?: string;
+  subtitle?: string;
   summary: string;
   links?: { href: string; label: string; text: string }[];
 }) {
   return (
     <>
-      <PageHeader title={title} subtitle={<p>{subtitle}</p>} />
-      <section className="mt-8 rounded-lg bg-sand-100 p-6 sm:p-8">
+      {title && <PageHeader title={title} subtitle={subtitle ? <p>{subtitle}</p> : undefined} />}
+      <section className={`${title ? 'mt-8 ' : ''}rounded-lg bg-sand-100 p-6 sm:p-8`}>
         <h2 className="font-serif text-[28px] leading-[34px] text-ink">This page is being redesigned next</h2>
         <p className="mt-2 max-w-2xl text-[15px] leading-6 text-grey-800">{summary}</p>
       </section>
