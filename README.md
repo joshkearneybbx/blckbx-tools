@@ -53,7 +53,7 @@ Missing sources say *Not tracked yet* / *Not connected yet*, never 0. Publishing
 npm install
 cp .env.example .env.local      # already created in this repo
 docker compose up -d postgres   # Postgres for change log + backlog
-npm run db:push                 # create tables
+npm run db:push                 # create tables (POSTGRES_PORT=5433 if 5432 is taken)
 npm run dev                     # http://localhost:3000
 ```
 
@@ -208,6 +208,16 @@ tabbed section (`app/(website)/layout.tsx`): Summary `/website`, Visitors `/visi
   shop), top five gifts with "View on BlckBook" links (names aren't public: the BlckBook API needs a signed-in
   account), shelves / personalities / categories, most active members as stable codes, and real problems
   (such as gift-list load failures) shown as "Worth checking".
+- **Search & social** (`app/(search)/`, tabs): *Google search* (`/search`, `lib/marketing/search.ts`: visits,
+  searches for BlckBx via an `includingRegex` brand filter, times shown, average position in places, day by day,
+  search phrases, pages, countries; ends two days ago for Search Console's lag), *LinkedIn* (`/linkedin`), and
+  *All Google data* (`/search/details`, the earlier page).
+- **LinkedIn uploads:** staff upload the page's Content, Followers and Visitors `.xls` exports
+  (`POST /api/marketing/linkedin/upload`; ≤3 files, ≤3 MB, Excel signature checked, columns found by header
+  name, `lib/linkedin/parse.ts`). Read with SheetJS 0.20.3 from cdn.sheetjs.com (the npm 0.18.5 build has known
+  CVEs). Stored per day in Postgres (`linkedin_*` tables); re-uploaded days are replaced, not added. Figures
+  only compare when both periods are fully uploaded (`lib/linkedin/windows.ts`). The export has no follower
+  total, so staff can type it in.
 - **No fake zeros:** BlckBook figures start on its first recorded day (7 November 2026). Earlier periods and
   chart months show "no data", and a partly covered earlier window is not used for comparison.
 - **Data:** pages read `/api/marketing/*` (also `summary` and `trend?metric=`), all via `lib/marketing/sources.ts`

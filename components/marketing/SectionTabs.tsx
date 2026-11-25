@@ -9,6 +9,8 @@ export interface SectionTab {
   label: string;
   /** Other addresses that belong to this tab (e.g. sub-pages). */
   also?: string[];
+  /** Only this exact address, not pages under it (when a sibling tab lives below it). */
+  exact?: boolean;
 }
 
 /**
@@ -28,7 +30,9 @@ export function SectionTabs({ tabs, label }: { tabs: SectionTab[]; label: string
     <nav aria-label={label} className="mt-6 border-b border-sand-300">
       <ul className="-mb-px flex gap-x-7 overflow-x-auto [scrollbar-width:thin]">
         {tabs.map((t) => {
-          const active = [t.href, ...(t.also ?? [])].some((p) => pathname === p || pathname.startsWith(`${p}/`));
+          const active = t.exact
+            ? pathname === t.href
+            : [t.href, ...(t.also ?? [])].some((p) => pathname === p || pathname.startsWith(`${p}/`));
           return (
             <li key={t.href} className="shrink-0">
               <Link

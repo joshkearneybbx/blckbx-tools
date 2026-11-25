@@ -1,4 +1,5 @@
 import {
+  date,
   integer,
   jsonb,
   pgEnum,
@@ -119,3 +120,76 @@ export const skillRuns = pgTable('skill_runs', {
 
 export type SkillRun = typeof skillRuns.$inferSelect;
 export type NewSkillRun = typeof skillRuns.$inferInsert;
+
+// ---------------------------------------------------------------- LinkedIn
+// Staff upload LinkedIn's page exports (content, followers, visitors). Each
+// file fills its own columns per day; uploading overlapping days replaces them.
+
+export const linkedinFileKindEnum = pgEnum('linkedin_file_kind', ['content', 'followers', 'visitors']);
+
+export const linkedinUploads = pgTable('linkedin_uploads', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  uploadedAt: timestamp('uploaded_at', { withTimezone: true }).notNull().defaultNow(),
+  kind: linkedinFileKindEnum('kind').notNull(),
+  fileName: text('file_name').notNull(),
+  coverageStart: date('coverage_start', { mode: 'string' }).notNull(),
+  coverageEnd: date('coverage_end', { mode: 'string' }).notNull(),
+  daysImported: integer('days_imported').notNull(),
+  daysReplaced: integer('days_replaced').notNull(),
+  postsImported: integer('posts_imported').notNull().default(0),
+});
+
+export const linkedinDaily = pgTable('linkedin_daily', {
+  /** UTC day, as LinkedIn reports it. */
+  day: date('day', { mode: 'string' }).primaryKey(),
+  // content file
+  impressions: integer('impressions'),
+  uniqueImpressions: integer('unique_impressions'),
+  clicks: integer('clicks'),
+  reactions: integer('reactions'),
+  comments: integer('comments'),
+  reposts: integer('reposts'),
+  contentUploadId: uuid('content_upload_id'),
+  // followers file
+  newFollowers: integer('new_followers'),
+  followersUploadId: uuid('followers_upload_id'),
+  // visitors file
+  pageViews: integer('page_views'),
+  uniqueVisitors: integer('unique_visitors'),
+  visitorsUploadId: uuid('visitors_upload_id'),
+});
+
+export const linkedinPosts = pgTable('linkedin_posts', {
+  link: text('link').primaryKey(),
+  title: text('title').notNull(),
+  postedBy: text('posted_by'),
+  createdDay: date('created_day', { mode: 'string' }).notNull(),
+  contentType: text('content_type'),
+  impressions: integer('impressions'),
+  views: integer('views'),
+  clicks: integer('clicks'),
+  likes: integer('likes'),
+  comments: integer('comments'),
+  reposts: integer('reposts'),
+  follows: integer('follows'),
+  /** Post figures are lifetime totals as of this export. */
+  asOf: date('as_of', { mode: 'string' }).notNull(),
+  uploadId: uuid('upload_id'),
+});
+
+/** Latest follower/visitor breakdown (location, industry, …); replaced on each upload of that file. */
+export const linkedinAudience = pgTable('linkedin_audience', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  kind: linkedinFileKindEnum('kind').notNull(),
+  dimension: text('dimension').notNull(),
+  name: text('name').notNull(),
+  value: integer('value').notNull(),
+  uploadId: uuid('upload_id').notNull(),
+});
+
+/** Total followers as shown on the LinkedIn page, typed in by staff (the export doesn't include it). */
+export const linkedinFollowerTotals = pgTable('linkedin_follower_totals', {
+  day: date('day', { mode: 'string' }).primaryKey(),
+  total: integer('total').notNull(),
+  enteredAt: timestamp('entered_at', { withTimezone: true }).notNull().defaultNow(),
+});

@@ -142,6 +142,41 @@ export function MetricTile({
   );
 }
 
+/** A labelled dropdown for choosing what a chart shows. */
+export function MetricSelect<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: { key: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="relative w-full min-w-0 @min-[440px]:w-auto">
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value as T)}
+        className="h-11 w-full max-w-full cursor-pointer appearance-none rounded-lg border border-sand-300 bg-white pl-3.5 pr-10 text-[14px] font-medium text-ink hover:border-sand-700"
+      >
+        {options.map((o) => (
+          <option key={o.key} value={o.key}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown aria-hidden size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sand-800" />
+    </div>
+  );
+}
+
 /** A headline figure on a channel page. `lead` gives business outcomes more weight. */
 export function StatCard({
   label,

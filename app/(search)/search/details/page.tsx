@@ -33,7 +33,7 @@ export default function SearchPage() {
 
   return (
     <div className="space-y-6">
-      <PageIntro eyebrow="Google search" title="Search" controls={<RangePicker range={range} onRange={setRange} />}>
+      <PageIntro eyebrow="Google search" title="All Google data" controls={<RangePicker range={range} onRange={setRange} />}>
         How people find the website on Google, which searches bring them, and what OpenSEO says to fix.
       </PageIntro>
       {health?.mockGsc && <Notice>Search Console is showing demo data, not live figures.</Notice>}

@@ -57,7 +57,9 @@ const SECTIONS: { title: string; points: string[] }[] = [
     points: [
       'Search Console figures run about two days behind. “Times shown” is how often a page appeared in Google results, not the number of searches.',
       'Average position: 1 is the top result, so a lower number is better.',
-      'LinkedIn is not connected. Its figures will come from LinkedIn’s monthly export file.',
+      'Searches for BlckBx are the times we were shown for searches containing our name or a common misspelling. Google hides rare searches for privacy, so this is a minimum.',
+      'LinkedIn figures come from the Content, Followers and Visitors exports staff upload. They only cover uploaded days, and are compared only when both periods are fully uploaded.',
+      'LinkedIn’s export has no total follower count, so staff type it in when they upload. New followers do not subtract unfollows.',
     ],
   },
 ];

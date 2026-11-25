@@ -35,7 +35,7 @@ const NAV: NavItem[] = [
   },
   { href: '/email', label: 'Email', Icon: Mail },
   { href: '/blckbook', label: 'BlckBook', Icon: Gift },
-  { href: '/search', label: 'Search & social', Icon: BarChart3 },
+  { href: '/search', label: 'Search & social', Icon: BarChart3, also: ['/linkedin'] },
   { href: '/blog', label: 'Blog writer', Icon: PenLine, also: ['/skills'] },
 ];
 

@@ -163,7 +163,8 @@ export function useMarketing<T>(path: string | null): Loaded<T> {
 
   const current = result.key === key && result.nonce === nonce;
   return {
-    data: current ? result.data : undefined,
+    // While \"Try again\" or a refresh reloads the same request, the last figures stay available.
+    data: result.key === key ? result.data : undefined,
     error: current ? result.error : undefined,
     loading: !current,
     retry: useCallback(() => setNonce((n) => n + 1), []),
