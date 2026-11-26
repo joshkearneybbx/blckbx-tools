@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { MarkdownView } from '@/components/MarkdownView';
+import { PageTitle } from '@/components/marketing/SectionTabs';
+import { DraftStatus } from '@/components/marketing/blog/shared';
 import { skills, skillLimits, skillModel, type SkillConfig } from '@/skills.config';
 
 interface RunEvent {
@@ -39,25 +41,9 @@ interface ToolEntry {
   output?: string;
 }
 
-const STATUS_STYLE: Record<RunStatus, string> = {
-  running: 'border border-[#171717] bg-[#171717] text-white',
-  completed: 'border border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d]',
-  failed: 'border border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]',
-  stopped: 'border border-[#d6d3d1] bg-[#f7f5f2] text-[#57534e]',
-  interrupted: 'border border-[#fde68a] bg-[#fffbeb] text-[#92600a]',
-};
-
+/** Same words and colours as the Drafts tab: "Writing", "Ready to review"… */
 function StatusChip({ status }: { status: RunStatus }) {
-  // Deliberately not .pre-heading-sm: its unlayered color would beat the
-  // Tailwind text-color utilities and every chip would render grey.
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium uppercase tracking-[2px] ${STATUS_STYLE[status]}`}
-    >
-      {status === 'running' && <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-white" />}
-      {status}
-    </span>
-  );
+  return <DraftStatus status={status} />;
 }
 
 function summarizeInputs(inputs: Record<string, unknown>): string {
@@ -119,19 +105,16 @@ export default function SkillsPage() {
       {!runId && (
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="pre-heading">Blog research</p>
-            <h1 className="heading-1 mt-1">Skills</h1>
+            <PageTitle>All AI helpers</PageTitle>
             <p className="body-copy mt-2 max-w-2xl">
-              Run research grounded in dashboard data, with full unpublished article drafts on request. Optional
-              Fal.ai featured-image generation is paid and requires opt-in. No publishing; skills can never run{' '}
-              <code className="border border-[#e7e5e4] bg-[#f7f5f2] px-1">bash</code>,{' '}
-              <code className="border border-[#e7e5e4] bg-[#f7f5f2] px-1">write</code> or{' '}
-              <code className="border border-[#e7e5e4] bg-[#f7f5f2] px-1">edit</code>.
+              Every writing and research helper, including the question deep-dive. They read the dashboard&apos;s data
+              and can draft unpublished articles. They can&apos;t publish or change anything on the website. Cover
+              images cost a little extra and are only made if you ask.
             </p>
           </div>
           <p className="pre-heading-sm">
-            {skillLimits.maxConcurrentPerUser} concurrent · {skillLimits.dailyRunsPerUser}/day ·{' '}
-            {skillLimits.timeoutMinutes} min/run
+            Up to {skillLimits.maxConcurrentPerUser} at once · {skillLimits.dailyRunsPerUser} a day ·{' '}
+            {skillLimits.timeoutMinutes} min each
           </p>
         </div>
       )}
@@ -425,12 +408,11 @@ function RunView({
     <div className="surface p-6">
       <header className="sticky top-0 z-10 -mx-6 -mt-6 border-b border-[#e7e5e4] bg-white px-6 pb-4 pt-5">
         <button type="button" className="link text-xs" onClick={onClose}>
-          ← All skills
+          ← All AI helpers
         </button>
         <div className="mt-1.5 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="pre-heading">Skill run</p>
-            <h1 className="heading-1 mt-1">{skillName}</h1>
+            <PageTitle>{skillName}</PageTitle>
             <div className="mt-2 flex flex-wrap items-center gap-2.5">
               <StatusChip status={status} />
               {meta && summarizeInputs(meta.inputs) && (

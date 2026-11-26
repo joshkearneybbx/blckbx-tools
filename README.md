@@ -221,6 +221,12 @@ tabbed section (`app/(website)/layout.tsx`): Summary `/website`, Visitors `/visi
   CVEs). Stored per day in Postgres (`linkedin_*` tables); re-uploaded days are replaced, not added. Figures
   only compare when both periods are fully uploaded (`lib/linkedin/windows.ts`). The export has no follower
   total, so staff can type it in.
+- **Blog writer** (`app/(blog)/`, tabs, no reporting period): *Write a draft* (`/blog`), *Find ideas*
+  (`/blog/ideas`), *Drafts* (`/blog/drafts`, run history with plain statuses: Writing, Ready to review, Failed,
+  Stopped, Interrupted), *How posts are doing* (`/blog/performance`), *All AI helpers* (`/skills`, the live run
+  view with stop and follow-up instructions). Runs start through `/api/skills/runs` as before. "Send to the
+  website for review" is shown as coming later: the Wagtail endpoints in
+  `blckbx-website/docs/blog-creator-wagtail-handover-spec-2026-11-05.md` aren't built or approved yet.
 - **No fake zeros:** BlckBook figures start on its first recorded day (7 November 2026). Earlier periods and
   chart months show "no data", and a partly covered earlier window is not used for comparison.
 - **Data:** pages read `/api/marketing/*` (also `summary` and `trend?metric=`), all via `lib/marketing/sources.ts`

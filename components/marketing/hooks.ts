@@ -141,8 +141,13 @@ export interface Loaded<T> {
  * Try again repeats only this request. Pass null to wait.
  */
 export function useMarketing<T>(path: string | null): Loaded<T> {
+  return useJson<T>(path ? `/api/marketing/${path}` : null);
+}
+
+/** Any same-origin JSON request for one panel, with the same loading and retry behaviour. */
+export function useJson<T>(url: string | null): Loaded<T> {
   const [nonce, setNonce] = useState(0);
-  const key = path ? `/api/marketing/${path}` : null;
+  const key = url;
   const [result, setResult] = useState<{ key: string | null; nonce: number; data?: T; error?: string }>({ key: null, nonce: -1 });
 
   useEffect(() => {
