@@ -12,7 +12,9 @@ import {
 } from '@/lib/marketing/compare';
 import type { MarketingPeriod } from '@/lib/marketing/period';
 import type { SearchReport, SearchRow } from '@/lib/marketing/search';
+import type { OpenSeoOverview } from '@/lib/openseo';
 import { DailyChart } from '../DailyChart';
+import { RankingsCard } from './RankingsCard';
 import { useMarketing, usePeriod } from '../hooks';
 import {
   AboutNumbers,
@@ -240,6 +242,8 @@ export function GoogleSearchPage() {
   const { ready, query } = usePeriod();
   const q = useMarketing<SearchReport & { period: MarketingPeriod }>(ready ? `search?${query}` : null);
   const [metric, setMetric] = useState<DailyKey>('clicks');
+  // OpenSEO doesn't depend on the period: it shows current tracked positions and the latest audit.
+  const openseo = useMarketing<OpenSeoOverview>('openseo');
 
   if (q.error) return <ErrorState what="Google search figures" detail={q.error} onRetry={q.retry} />;
   if (q.loading || !q.data) return <Loading />;
@@ -296,12 +300,7 @@ export function GoogleSearchPage() {
             empty="No visits from Google in this period."
           />
         </Card>
-        <Card title="Google rankings">
-          <DataState kind="not_connected" title="OpenSEO isn't connected yet">
-            Once it is, this shows where the keywords we track rank on Google and the latest website health check. Until then, positions come
-            from Search Console above.
-          </DataState>
-        </Card>
+        <RankingsCard q={openseo} />
       </div>
 
       <AboutNumbers points={d.notes} />
