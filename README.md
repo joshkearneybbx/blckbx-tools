@@ -49,15 +49,18 @@ Missing sources say *Not tracked yet* / *Not connected yet*, never 0. Publishing
 
 ## Quick start (local)
 
+This project uses **pnpm** (version pinned in `package.json`; run `corepack enable` once). Install scripts
+are allowed only for the packages listed under `allowBuilds` in `pnpm-workspace.yaml`.
+
 ```bash
-npm install
+pnpm install
 cp .env.example .env.local      # already created in this repo
 docker compose up -d postgres   # Postgres for change log + backlog
-npm run db:push                 # create tables (POSTGRES_PORT=5433 if 5432 is taken)
-npm run dev                     # http://localhost:3000
+pnpm db:push                 # create tables (POSTGRES_PORT=5433 if 5432 is taken)
+pnpm dev                     # http://localhost:3000
 ```
 
-`npm run build && npm start` for the production build. `npm test` runs the unit tests (50 tests covering
+`pnpm build && pnpm start` for the production build. `pnpm test` runs the unit tests (50 tests covering
 channel rules, date windows, path joins, impact verdicts, and the mock data layer).
 
 ---
@@ -164,8 +167,8 @@ Each item keeps the audit's evidence-quality verdict and guardrails (no borrowed
 urgency, no forecasted lifts) in its `evidence` JSON. Load them with:
 
 ```bash
-npm run seed:cro-audit          # POSTs to http://localhost:3000 by default
-DASHBOARD_URL=https://host npm run seed:cro-audit
+pnpm seed:cro-audit          # POSTs to http://localhost:3000 by default
+DASHBOARD_URL=https://host pnpm seed:cro-audit
 ```
 
 ---
@@ -176,8 +179,8 @@ DASHBOARD_URL=https://host npm run seed:cro-audit
 
 1. Create a Postgres database (or keep the compose one) and set `DATABASE_URL`.
 2. Set every env var from `.env.example` (this file is the contract).
-3. Run `npm run db:push` once against the production `DATABASE_URL` (or run the container with
-   `npx drizzle-kit push` in a one-off shell).
+3. Run `pnpm db:push` once against the production `DATABASE_URL` (or run the container with
+   `pnpm exec drizzle-kit push` in a one-off shell).
 4. Put Cloudflare Zero Trust in front of the domain. `DASHBOARD_PASSWORD` can stay empty then — the app's
    own password is optional defense-in-depth and tested both ways.
 5. Schedule the nightly job (above). No Vercel anywhere.
@@ -223,7 +226,7 @@ tabbed section (`app/(website)/layout.tsx`): Summary `/website`, Visitors `/visi
 - **Data:** pages read `/api/marketing/*` (also `summary` and `trend?metric=`), all via `lib/marketing/sources.ts`
   with a 5-minute cache. Same-origin calls use the dashboard's normal access; calls with a Tools token are
   checked against PocketBase.
-- **Design review:** `MARKETING_DEMO=1 npm run dev` serves example numbers (never in production). There is
+- **Design review:** `MARKETING_DEMO=1 pnpm dev` serves example numbers (never in production). There is
   no on-page banner, so only use it locally.
   Review screenshots: `outputs/design-qa/overview-2026-11-25/`.
 

@@ -1,15 +1,23 @@
 # Standalone Next.js image for Coolify (or any Docker host).
-FROM node:24-alpine AS deps
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# pnpm comes from corepack at the version pinned in package.json ("packageManager").
+FROM node:24-alpine AS base
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable
 
-FROM node:24-alpine AS build
+FROM base AS deps
+WORKDIR /app
+# pnpm-workspace.yaml holds the approved install scripts (allowBuilds).
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+
+FROM base AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
+# Type-checking needs more than Node's default ~2 GB heap inside the container.
+ENV NODE_OPTIONS=--max-old-space-size=4096
+RUN pnpm build
 
 FROM node:24-alpine AS run
 WORKDIR /app
