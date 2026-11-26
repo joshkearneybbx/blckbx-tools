@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@earendil-works/pi-coding-agent": "1.4.0",
+    "@react-pdf/renderer": "4.9.2",
     "drizzle-orm": "^0.45.4",
     "googleapis": "^188.0.0",
     "lucide-react": "^0.555.0",

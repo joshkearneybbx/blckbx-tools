@@ -10,7 +10,6 @@ import {
   ArrowUp,
   CalendarDays,
   ChevronDown,
-  Download,
   Info,
   Minus,
   PlugZap,
@@ -469,26 +468,5 @@ export function PeriodSubtitle({ p }: { p: MarketingPeriod }) {
   );
 }
 
-/** The report action has its place in the header; the PDF itself is the next build step. */
-export function DownloadReportButton() {
-  const [told, setTold] = useState(false);
-  const hint = useId();
-  return (
-    <div className="flex flex-col items-end">
-      <button
-        type="button"
-        aria-disabled="true"
-        aria-describedby={hint}
-        onClick={() => setTold(true)}
-        className="inline-flex h-11 items-center gap-2.5 rounded-lg bg-ink px-4 text-[14px] font-medium text-sand-50"
-      >
-        <Download aria-hidden size={18} strokeWidth={1.75} />
-        Download report
-        <span className="rounded bg-white/15 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-sand-200">Soon</span>
-      </button>
-      <p id={hint} aria-live="polite" className={told ? 'mt-2 max-w-[260px] text-right text-[13px] leading-[18px] text-sand-800' : 'sr-only'}>
-        The monthly PDF report is being built next.
-      </p>
-    </div>
-  );
-}
+/** Opens the report dialog; lives in its own file. */
+export { DownloadReportButton } from './ReportDialog';

@@ -227,6 +227,14 @@ tabbed section (`app/(website)/layout.tsx`): Summary `/website`, Visitors `/visi
   view with stop and follow-up instructions). Runs start through `/api/skills/runs` as before. "Send to the
   website for review" is shown as coming later: the Wagtail endpoints in
   `blckbx-website/docs/blog-creator-wagtail-handover-spec-2026-11-05.md` aren't built or approved yet.
+- **PDF report** (Download report, on Overview, BlckBook and Search & social): a dialog picks sections, the
+  chart's sign-up measure and optional staff notes for the selected period, then `POST /api/marketing/report`
+  returns an A4 PDF (`lib/report/`: `data.ts` loads everything once through the same cached loaders as the
+  pages; `document.tsx` lays it out with @react-pdf/renderer; Inter and Cormorant Garamond are embedded from
+  `lib/report/fonts`, OFL). Page 1 is the summary, sign-ups and monthly chart; channels follow, each kept whole,
+  then notes, limitations and generation time, with page numbers. Member rows and unsubscriber names are never
+  included. File name `blckbx-marketing-2026-10.pdf` for a calendar month, exact dates otherwise. Note: a
+  `lineHeight` on the page (or on the page-number text) makes react-pdf drop the page number.
 - **No fake zeros:** BlckBook figures start on its first recorded day (7 November 2026). Earlier periods and
   chart months show "no data", and a partly covered earlier window is not used for comparison.
 - **Data:** pages read `/api/marketing/*` (also `summary` and `trend?metric=`), all via `lib/marketing/sources.ts`

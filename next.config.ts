@@ -7,7 +7,11 @@ const nextConfig: NextConfig = {
   // Standalone output for the Docker image (Coolify).
   output: "standalone",
   // The Pi SDK is required at runtime, not bundled (native/vendored deps).
-  serverExternalPackages: ["@earendil-works/pi-coding-agent"],
+  serverExternalPackages: ["@earendil-works/pi-coding-agent", "@react-pdf/renderer"],
+  // The PDF report reads its fonts and logo from disk; include them in the standalone build.
+  outputFileTracingIncludes: {
+    "/api/marketing/report": ["./lib/report/fonts/**", "./lib/report/blckbx-logo-dark.svg"],
+  },
   // Next.js's security-upgrade agent tracks this app on the security channel.
   experimental: {
     agentUpgrade: "security",
