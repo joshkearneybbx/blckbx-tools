@@ -45,3 +45,96 @@ describe('AI writer run wording', () => {
     expect(timeAgo('2026-11-24T12:00:00Z', now)).toBe('2 days ago');
   });
 });
+
+describe('blog writing rules', () => {
+  it('match the website repository when it is checked out next to the dashboard', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const source = path.resolve('../blckbx-website/.pi/skills/blckbx-blog-research/references/writing-rules.md');
+    const copy = fs.readFileSync('skills/_shared/blog-writing-rules.md', 'utf8');
+    expect(copy).toMatch(/How BlckBx can\s+help/);
+    if (!fs.existsSync(source)) return; // Not checked out here (CI, Docker): nothing to compare.
+    expect(copy.replace(/^<!--[\s\S]*?-->\n\n/, '')).toBe(fs.readFileSync(source, 'utf8'));
+  });
+
+  it('are included in the drafting helpers', async () => {
+    const fs = await import('node:fs');
+    for (const id of ['blog-draft', 'blog-ideas']) {
+      expect(fs.readFileSync(`skills/${id}/SKILL.md`, 'utf8')).toMatch(/^@include blog-writing-rules\s*$/m);
+    }
+  });
+});
+
+describe('send to the website (Wagtail handover)', () => {
+  const draft = [
+    '```yaml',
+    'title: How to find a reliable tradesperson',
+    'slug: find-a-reliable-tradesperson',
+    'seo_title: How to find a reliable tradesperson',
+    'search_description: What to check and agree before anyone starts work.',
+    'standfirst: A short plan for hiring someone you can trust.',
+    'category: Home and life admin',
+    'need: A safe, working home; it frees an evening of phone calls.',
+    'cover_alt: A plumber fixing a kitchen tap',
+    '```',
+    '',
+    '# How to find a reliable tradesperson',
+    '',
+    '## Start with recommendations',
+    '',
+    'Ask neighbours. [VERIFY: trade body name]',
+    '',
+    '## How BlckBx can help',
+    '',
+    'Your assistant can shortlist people. [Book a call](/book-a-call/)',
+    '',
+    '## Sources',
+    '',
+    '- Example source',
+    '',
+    '---',
+    '',
+    '## Notes for the editor',
+    '',
+    '- Before publishing: check the trade body.',
+  ].join('\n');
+
+  it('builds the request from a finished draft', async () => {
+    const { buildHandover } = await import('@/lib/blog/handover');
+    const r = buildHandover('run-1', draft, { url: 'https://v3b.fal.media/files/x.jpg', alt: 'A plumber', prompt: 'scene' }, 'google/nano-banana-2.1');
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.payload).toMatchObject({
+      draft_id: 'run-1',
+      title: 'How to find a reliable tradesperson',
+      slug: 'find-a-reliable-tradesperson',
+      category_slug: 'home-life-admin',
+      author_id: null,
+      cover_image: { url: 'https://v3b.fal.media/files/x.jpg', alt: 'A plumber', generator: 'fal google/nano-banana-2.1' },
+    });
+    expect(r.payload.body_markdown.startsWith('## Start with recommendations')).toBe(true);
+    expect(r.payload.body_markdown).not.toMatch(/^# /m);
+    expect(r.payload.body_markdown).not.toContain('Notes for the editor');
+    expect(r.payload.editor_notes).toContain('check the trade body');
+    expect(r.payload.editor_notes).toContain('Need it serves');
+  });
+
+  it('refuses drafts without the closing section and explains why', async () => {
+    const { buildHandover } = await import('@/lib/blog/handover');
+    const r = buildHandover('run-2', draft.replace('## How BlckBx can help', '## Next steps'), null, 'x');
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.problems.join(' ')).toContain('How BlckBx can help');
+  });
+
+  it('only takes cover photos from fal', async () => {
+    const { coverFrom } = await import('@/lib/blog/handover');
+    expect(coverFrom([{ toolName: 'generate_blog_image', output: '![a](https://evil.example/x.jpg)' }])).toBeNull();
+    expect(coverFrom([{ toolName: 'generate_blog_image', output: '![a](https://v3b.fal.media/x.jpg)', args: { prompt: 'p' } }])?.prompt).toBe('p');
+  });
+
+  it('maps unknown categories to an existing one', async () => {
+    const { categorySlug } = await import('@/lib/blog/handover');
+    expect(categorySlug('Family life (editor to confirm)')).toBe('family-life');
+    expect(categorySlug('Something new')).toBe('blckbx-guides');
+  });
+});

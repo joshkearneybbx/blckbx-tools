@@ -10,7 +10,8 @@
     "test": "vitest run",
     "db:push": "drizzle-kit push",
     "build:gsc-fixture": "node scripts/build-gsc-fixture.mjs",
-    "seed:cro-audit": "node scripts/load-seed.mjs seed/cro-audit-2026-10-24.json"
+    "seed:cro-audit": "node scripts/load-seed.mjs seed/cro-audit-2026-10-24.json",
+    "sync:writing-rules": "node scripts/sync-writing-rules.mjs"
   },
   "dependencies": {
     "@earendil-works/pi-coding-agent": "1.4.0",

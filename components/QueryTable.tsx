@@ -21,9 +21,13 @@ interface QueryTableProps {
   rows: QueryRowData[];
   brandTerms: string[];
   lastChanges: Record<string, { summary: string; result: string | null }>;
+  /** False when there is no earlier period to compare with. */
+  showChange?: boolean;
 }
 
-export function QueryTable({ rows, brandTerms, lastChanges }: QueryTableProps) {
+const FILTER_LABEL = { all: 'All searches', branded: 'Searches for our name', 'non-branded': 'Other searches' } as const;
+
+export function QueryTable({ rows, brandTerms, lastChanges, showChange = true }: QueryTableProps) {
   const [filter, setFilter] = useState<'all' | 'branded' | 'non-branded'>('all');
   const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({ key: 'clicks', dir: 'desc' });
 
@@ -66,35 +70,39 @@ export function QueryTable({ rows, brandTerms, lastChanges }: QueryTableProps) {
 
   return (
     <div>
-      <div className="mb-3 flex gap-1.5" role="group" aria-label="Query filter">
+      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Show which searches">
         {(['all', 'branded', 'non-branded'] as const).map((f) => (
           <button
             key={f}
             type="button"
             onClick={() => setFilter(f)}
             aria-pressed={filter === f}
-            className={filter === f ? 'chip chip-active' : 'chip'}
+            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[14px] ${filter === f ? 'border-ink bg-ink text-sand-50' : 'border-sand-300 bg-white text-ink hover:border-sand-700'}`}
           >
-            {f}
+            {FILTER_LABEL[f]}
           </button>
         ))}
       </div>
-      <div className="-mx-5 overflow-x-auto px-5">
+      <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
             <tr>
               {(
                 [
-                  ['query', 'Query'],
-                  ['clicks', 'Clicks'],
-                  ['impressions', 'Impressions'],
-                  ['ctr', 'CTR'],
+                  ['query', 'Search'],
+                  ['clicks', 'Visits'],
+                  ['impressions', 'Times shown'],
+                  ['ctr', 'Click rate'],
                   ['position', 'Position'],
-                  ['clicksChange', 'Change'],
+                  ['clicksChange', 'Change in visits'],
                 ] as [SortKey, string][]
-              ).map(([key, label]) => (
-                <th key={key} className={`pre-heading-sm whitespace-nowrap px-2.5 pb-1 ${key === 'query' ? '' : 'text-right'}`}>
-                  <button type="button" onClick={() => toggleSort(key)} className="hover:opacity-70">
+              ).filter(([key]) => showChange || key !== 'clicksChange').map(([key, label]) => (
+                <th
+                  key={key}
+                  aria-sort={sort.key === key ? (sort.dir === 'desc' ? 'descending' : 'ascending') : undefined}
+                  className={`whitespace-nowrap px-2.5 pb-1 text-[12px] font-semibold text-sand-800 ${key === 'query' ? '' : 'text-right'}`}
+                >
+                  <button type="button" onClick={() => toggleSort(key)} className="min-h-11 hover:text-ink">
                     {label}
                     {arrow(key)}
                   </button>
@@ -112,17 +120,10 @@ export function QueryTable({ rows, brandTerms, lastChanges }: QueryTableProps) {
                 <td className="max-w-[240px] truncate px-2.5 py-1.5 text-[#171717]">
                   {r.query}
                   {r.branded && (
-                    <span className="pre-heading-sm ml-1.5 border border-[#e7e5e4] px-1 py-0.5" style={{ letterSpacing: '1px' }}>
-                      brand
-                    </span>
+                    <span className="ml-1.5 rounded-full bg-sand-100 px-2 py-0.5 text-[11px] text-grey-800">our name</span>
                   )}
                   {r.strikingDistance && (
-                    <span
-                      className="pre-heading-sm ml-1.5 px-1 py-0.5"
-                      style={{ background: '#171717', color: '#fff', letterSpacing: '1px' }}
-                    >
-                      Striking distance
-                    </span>
+                    <span className="ml-1.5 rounded-full bg-ink px-2 py-0.5 text-[11px] text-sand-50">nearly on page one</span>
                   )}
                   {lastChanges[r.query] && (
                     <span className="ml-1 text-[10px] text-[#696969]">· {lastChanges[r.query].summary}</span>
@@ -132,7 +133,7 @@ export function QueryTable({ rows, brandTerms, lastChanges }: QueryTableProps) {
                 <td className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums">{formatNumber(r.impressions)}</td>
                 <td className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums">{formatPct(r.ctr, 1)}</td>
                 <td className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums">{r.position.toFixed(1)}</td>
-                <td
+                {showChange && <td
                   className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums"
                   style={{
                     color:
@@ -148,7 +149,7 @@ export function QueryTable({ rows, brandTerms, lastChanges }: QueryTableProps) {
                   {r.clicksChange == null
                     ? '—'
                     : `${r.clicksChange > 0 ? '+' : ''}${formatNumber(r.clicksChange)}`}
-                </td>
+                </td>}
               </tr>
             ))}
           </tbody>

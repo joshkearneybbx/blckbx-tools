@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, Download, Info, Loader2, Square } from 'lucide-react';
 import { MarkdownView } from '@/components/MarkdownView';
+import { SendToWebsite } from '@/components/marketing/blog/SendToWebsite';
 import { PageTitle } from '@/components/marketing/SectionTabs';
 import { Card } from '@/components/marketing/ui';
 import { DraftStatus, inputClass, type RunStatus } from '@/components/marketing/blog/shared';
@@ -110,7 +111,7 @@ export default function SkillsPage() {
       <div>
         <PageTitle>All AI helpers</PageTitle>
         <p className="mt-2 max-w-2xl text-[15px] leading-6 text-grey-800">
-          Every writing and research helper, including the question deep-dive. They read the dashboard&apos;s data and can draft unpublished articles.
+          Every writing and research helper, including question research. They read the dashboard&apos;s data and can draft unpublished articles.
           They can&apos;t publish or change anything on the website.
         </p>
         <p className="mt-2 text-[13px] text-sand-800">
@@ -469,6 +470,11 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
           )}
           {running && text && <span className="inline-block h-4 w-2 animate-pulse bg-ink align-middle" aria-hidden />}
           <div ref={bottomRef} />
+          {!running && text && (meta?.skillId === 'blog-draft' || /```ya?ml[\s\S]*?^title:/m.test(text)) && (
+            <div className="mt-6">
+              <SendToWebsite key={`${runId}-${text.length}`} runId={runId} />
+            </div>
+          )}
 
           <form
             className="mt-6 border-t border-sand-300 pt-5"

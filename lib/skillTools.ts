@@ -1,4 +1,5 @@
 import 'server-only';
+import { BLOG_IMAGE_COST, BLOG_IMAGE_MODEL } from './blog/images';
 import { Type, type Static, type TSchema } from 'typebox';
 import type { ToolDefinition } from '@earendil-works/pi-coding-agent';
 import { getGscPages, getGscQueries } from './gsc';
@@ -45,6 +46,22 @@ const RangeParam = Type.Union([Type.Literal(7), Type.Literal(28), Type.Literal(9
 });
 const num = (n: number | null | undefined, digits = 0) =>
   n == null ? 'n/a' : Number(n).toLocaleString('en-GB', { maximumFractionDigits: digits });
+
+/**
+ * Wraps the writer's scene in the photo brief from the 3 November 2026 cover review, so covers look like real
+ * photographs: no made-up lettering on paperwork, believable hands, ordinary settings, nothing staged.
+ */
+export function blogPhotoPrompt(scene: string): string {
+  return [
+    `Candid, documentary-style lifestyle photograph: ${scene.trim().replace(/\.$/, '')}.`,
+    'Warm natural window light, realistic proportions, an ordinary lived-in setting, understated neutral colours, an unposed moment, not an advert.',
+    'People look like real people, not models, and are not looking at the camera. Anyone shown has two arms and two believable hands with normal fingers; keep hands relaxed and not the focus.',
+    'Any notebook or paper is completely blank. No paperwork, mail, receipts, calendars, documents, labels, writing, numbers, logos, signs, screens or text anywhere in the image.',
+    'Landscape composition with comfortable space around the subject.',
+  ].join(' ');
+}
+
+export { BLOG_IMAGE_COST, BLOG_IMAGE_MODEL };
 
 export function buildSkillTools(allowFalImageGeneration = false): ToolDefinition<TSchema>[] {
   const env = getEnv();
@@ -210,29 +227,36 @@ export function buildSkillTools(allowFalImageGeneration = false): ToolDefinition
 
     tool({
       name: 'generate_blog_image',
-      label: 'Generate featured image',
+      label: 'Generate cover photo',
       description:
-        'Generates one paid landscape featured image using Fal FLUX.1 schnell. Use only after the user explicitly requested a blog draft and image, and only if their run input says generate_image: yes. Estimated rate starts around $0.003 per megapixel; actual billing depends on output dimensions. Never retry automatically.',
+        'Generates one paid, photo-realistic landscape cover photo with fal.ai Nano Banana 2.1 (about $0.06). Use only when the run input says generate_image: yes, once per run. Describe one simple, real, everyday scene. Never retry automatically.',
       parameters: Type.Object({
-        prompt: Type.String({ minLength: 10, maxLength: 1400, description: 'Editorial image prompt; no text, lettering, or logos.' }),
-        alt_text: Type.String({ minLength: 5, maxLength: 240, description: 'Concise, descriptive alt text for the generated image.' }),
+        prompt: Type.String({
+          minLength: 10,
+          maxLength: 1000,
+          description:
+            'The scene only, as a photographer would brief it: one or two people at most, where they are (an ordinary home, street, office or café), what they are quietly doing. Keep it simple. No text, paperwork, screens, signs, logos or brand names.',
+        }),
+        alt_text: Type.String({ minLength: 5, maxLength: 240, description: 'Plain description of the photo for screen readers.' }),
       }),
       execute: async (_id, p) => {
         if (!allowFalImageGeneration) return text('Image generation is disabled for this run. Start a run with the paid image option enabled first.');
         const key = process.env.FAL_KEY;
         if (!key) return text('Fal image generation is not configured. Set the server-side FAL_KEY environment variable.');
-        const response = await fetch('https://fal.run/fal-ai/flux/schnell', {
+        const response = await fetch(`https://fal.run/${BLOG_IMAGE_MODEL}`, {
           method: 'POST',
           headers: { Authorization: `Key ${key}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            prompt: `${p.prompt}. Editorial lifestyle photography, natural light, authentic and calm, landscape composition, no text, no lettering, no logos.`,
-            image_size: 'landscape_16_9',
-            num_inference_steps: 4,
+            prompt: blogPhotoPrompt(p.prompt),
             num_images: 1,
+            aspect_ratio: '16:9',
+            resolution: '2K',
             output_format: 'jpeg',
-            enable_safety_checker: true,
+            limit_generations: true,
+            enable_web_search: false,
+            thinking_level: 'medium',
           }),
-          signal: AbortSignal.timeout(120_000),
+          signal: AbortSignal.timeout(180_000),
         });
         const result = (await response.json().catch(() => ({}))) as {
           images?: { url?: string }[];
@@ -242,7 +266,7 @@ export function buildSkillTools(allowFalImageGeneration = false): ToolDefinition
         if (!response.ok) return text(`Fal image generation failed (HTTP ${response.status}): ${(result.detail ?? result.message ?? 'request rejected').slice(0, 300)}`);
         const url = result.images?.[0]?.url;
         if (!url || !url.startsWith('https://')) return text('Fal returned no usable image URL. No automatic retry was made.');
-        return text(`![${p.alt_text}](${url})\n\nFeatured image generated with Fal FLUX.1 schnell. Estimated rate: $0.003 per megapixel; actual charge depends on output dimensions.`);
+        return text(`![${p.alt_text}](${url})\n\nCover photo made with fal.ai Nano Banana 2.1 (about $0.06). Check faces, hands and any lettering before using it.`);
       },
     }),
 

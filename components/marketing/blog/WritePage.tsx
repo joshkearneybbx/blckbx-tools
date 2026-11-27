@@ -1,9 +1,10 @@
 'use client';
 
 import { useId, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useHealth } from '@/components/ui';
 import { useJson } from '../hooks';
-import { Card, DataState, ErrorState, LoadingState } from '../ui';
+import { Card, ErrorState, LoadingState } from '../ui';
 import {
   CheckboxRow,
   Field,
@@ -15,8 +16,8 @@ import {
   type RunSummary,
 } from './shared';
 
-/** Fal's published price for the current image model; the spec asks for a configured price, never a guess. */
-export const IMAGE_COST_NOTE = 'Costs a little extra: about $0.003 per image megapixel (fal.ai FLUX schnell), usually under 1p.';
+/** fal's estimate for one 2K cover photo with Nano Banana 2.1 ($0.059, 3 November 2026). */
+export const IMAGE_COST_NOTE = 'Costs extra: about 6 US cents (5p) per photo, from fal.ai.';
 
 const STEPS = [
   {
@@ -29,7 +30,7 @@ const STEPS = [
   },
   {
     title: 'It goes to the website for review',
-    text: 'For now, copy the finished draft into the website editor by hand. The AI never publishes anything.',
+    text: 'Press "Send to the website" under the draft. It arrives in the website editor unpublished, and an editor checks and publishes it there. Until that is switched on, copy the text in by hand. The AI never publishes anything.',
   },
 ];
 
@@ -37,8 +38,10 @@ export function WritePage() {
   const id = useId();
   const health = useHealth();
   const falReady = Boolean(health?.falConfigured);
-  const [topic, setTopic] = useState('');
-  const [audience, setAudience] = useState('');
+  // "Write a post about this" links from Google searches and the ideas list fill these in.
+  const params = useSearchParams();
+  const [topic, setTopic] = useState(() => (params.get('topic') ?? '').slice(0, 300));
+  const [audience, setAudience] = useState(() => (params.get('angle') ?? '').slice(0, 300));
   const [name, setName] = useRememberedName();
   const [image, setImage] = useState(false);
   const { start, busy, error } = useStartRun();
@@ -125,12 +128,6 @@ export function WritePage() {
               </li>
             ))}
           </ol>
-          <div className="mt-5">
-            <DataState kind="not_connected" title="Send to the website for review: coming later">
-              A button that puts the draft into the website editor as an unpublished page, for an editor to check and publish. The website side
-              hasn&apos;t been built yet.
-            </DataState>
-          </div>
         </Card>
 
         <Card title="Recent drafts">

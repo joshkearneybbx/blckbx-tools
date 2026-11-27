@@ -103,9 +103,16 @@ async function resolveModel(): Promise<{ runtime: ModelRuntime; model: SkillMode
   return { runtime, model };
 }
 
+/** Shared reference files a skill can include with a line like `@include blog-writing-rules`. */
+const INCLUDE = /^@include ([a-z0-9-]+)\s*$/gm;
+
 async function loadSkillBody(skillId: string): Promise<string> {
-  const file = path.join(process.cwd(), 'skills', skillId, 'SKILL.md');
-  return fs.readFile(file, 'utf8');
+  const dir = path.join(process.cwd(), 'skills');
+  const body = await fs.readFile(path.join(dir, skillId, 'SKILL.md'), 'utf8');
+  const names = [...new Set([...body.matchAll(INCLUDE)].map((m) => m[1]))];
+  const files = await Promise.all(names.map((n) => fs.readFile(path.join(dir, '_shared', `${n}.md`), 'utf8')));
+  const byName = new Map(names.map((n, i) => [n, files[i]]));
+  return body.replace(INCLUDE, (_, n: string) => `\n<reference name="${n}">\n${byName.get(n)}\n</reference>\n`);
 }
 
 function buildPrompt(skill: SkillConfig, body: string, inputs: Record<string, unknown>): string {

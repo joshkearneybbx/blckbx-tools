@@ -165,7 +165,7 @@ export async function getGscQueries(
   });
   return {
     rows,
-    range: { ...rangeInfo(range, 'gsc'), note: 'Search Console data lags about two days.' },
+    range: { ...rangeInfo(range, 'gsc'), note: 'Google figures run about two days behind.' },
   };
 }
 
@@ -208,7 +208,7 @@ export async function getGscPages(
   });
   return {
     rows,
-    range: { ...rangeInfo(range, 'gsc'), note: 'Search Console data lags about two days.' },
+    range: { ...rangeInfo(range, 'gsc'), note: 'Google figures run about two days behind.' },
   };
 }
 
@@ -226,15 +226,19 @@ export interface GscCountryMetrics {
  * Where people search from. Search Console reports this per country only —
  * there is no city or postcode dimension, and no per-person data.
  */
-export async function getGscCountries(range: RangeInput): Promise<{
+export async function getGscCountries(
+  range: RangeInput,
+  opts: { pageContains?: string } = {}
+): Promise<{
   rows: GscCountryMetrics[];
   totals: { clicks: number; prevClicks: number };
   range: { days: number; compare: boolean; note: string };
 }> {
   const windows = getRanges(range).gsc;
+  const filters = opts.pageContains ? [{ dimension: 'page', operator: 'contains', expression: opts.pageContains }] : undefined;
   const [cur, prev] = await Promise.all([
-    gscQuery({ dimensions: ['country'], period: windows.current, rowLimit: 200 }),
-    gscQuery({ dimensions: ['country'], period: windows.previous, rowLimit: 200 }),
+    gscQuery({ dimensions: ['country'], filters, period: windows.current, rowLimit: 200 }),
+    gscQuery({ dimensions: ['country'], filters, period: windows.previous, rowLimit: 200 }),
   ]);
   const prevMap = new Map(prev.map((r) => [r.keys[0], r]));
   const rows = cur.map((r) => {

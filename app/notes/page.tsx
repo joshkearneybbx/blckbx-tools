@@ -6,7 +6,7 @@ const SECTIONS: { title: string; points: string[] }[] = [
   {
     title: 'Dates and comparisons',
     points: [
-      'Since launch is a running total from the launch date to today. There is nothing before launch to compare with, so it shows no comparison.',
+      'Since launch is a running total with nothing before it to compare with. On the Overview and BlckBook it starts on 7 November 2026, when BlckBook launched. Website figures always start when the new website went live, at 4pm on 27 November 2026.',
       'Last week is Monday to Sunday of the previous full week, compared with the week before.',
       'Chosen dates are compared with the same number of days immediately before.',
       'Last month is a full calendar month, compared with the month before.',
@@ -29,7 +29,9 @@ const SECTIONS: { title: string; points: string[] }[] = [
   {
     title: 'Website',
     points: [
-      'Visitors are different people who viewed at least one page, with known bots removed. People who block analytics are not counted.',
+      'Website figures cover the new website only, from 4pm on 27 November 2026. The old website’s figures are kept separate and only shown side by side, never as an up or down change.',
+      'Visitors are different people who viewed at least one page, with known bots and speed-testing tools removed. People who block analytics are not counted. Team members checking the site are counted, as there’s no reliable way to tell them apart.',
+      'Employer joining pages are on join.blckbx.co.uk, a separate site that staff at partner firms reach from their intranet. Sign-ups there count as new paying members, and the Summary tab shows them by firm.',
       'Where people found us is based on how each person first arrived.',
       'Period totals for the join page, clicks to pay and new members are not necessarily the same people, so we don’t present them as a conversion rate.',
     ],
@@ -55,7 +57,8 @@ const SECTIONS: { title: string; points: string[] }[] = [
   {
     title: 'Search and LinkedIn',
     points: [
-      'Search Console figures run about two days behind. “Times shown” is how often a page appeared in Google results, not the number of searches.',
+      'Google figures run about two days behind. “Times shown” is how often a page appeared in Google results, not the number of searches.',
+      'Google figures cover the main website (blckbx.co.uk) unless you choose All BlckBx sites, which adds Activities in London and our other sites.',
       'Average position: 1 is the top result, so a lower number is better.',
       'Searches for BlckBx are the times we were shown for searches containing our name or a common misspelling. Google hides rare searches for privacy, so this is a minimum.',
       'LinkedIn figures come from the Content, Followers and Visitors exports staff upload. They only cover uploaded days, and are compared only when both periods are fully uploaded.',

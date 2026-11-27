@@ -46,7 +46,7 @@ export function rangeInfo(range: RangeInput, source: 'posthog' | 'gsc' = 'postho
 }
 
 export function gscLagNote(): string {
-  return 'Search Console data lags about two days, so this panel ends two days ago.';
+  return 'Google figures run about two days behind.';
 }
 
 /** Display helper: an ISO date (UTC) rendered in Europe/London. */

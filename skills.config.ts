@@ -24,13 +24,13 @@ export const skills: SkillConfig[] = [
   {
     id: 'blog-draft',
     name: 'Write a blog draft',
-    description: 'Writes one complete, unpublished blog post on your topic, with an optional fal.ai image',
+    description: 'Writes one complete blog post on your topic, in the website’s style. Nothing is published.',
     inputs: [
       { name: 'topic', label: 'What should the post be about?', type: 'text', required: true },
       { name: 'audience', label: 'Who is it for, or any angle? (optional)', type: 'text' },
       {
         name: 'generate_image',
-        label: 'Create one fal.ai featured image? (paid; about $0.003 per megapixel)',
+        label: 'Also create a cover photo? (costs about 6 US cents)',
         type: 'select',
         default: 'no',
         options: ['no', 'yes'],
@@ -40,21 +40,21 @@ export const skills: SkillConfig[] = [
   },
   {
     id: 'blog-ideas',
-    name: 'Blog idea research',
-    description: 'Finds evidence-backed blog topics and can draft a selected article',
+    name: 'Find blog ideas',
+    description: 'Suggests blog topics people already search for, with the evidence, and can draft one',
     inputs: [
-      { name: 'topic', label: 'Topic or product area (optional focus)', type: 'text' },
-      { name: 'count', label: 'Number of ideas', type: 'number', default: 10 },
+      { name: 'topic', label: 'Any area to focus on? (optional)', type: 'text' },
+      { name: 'count', label: 'How many ideas?', type: 'number', default: 10 },
       {
         name: 'generate_image',
-        label: 'Allow one Fal.ai featured image? (paid; estimated from $0.003 per megapixel)',
+        label: 'Allow a cover photo if it drafts a post? (costs about 6 US cents)',
         type: 'select',
         default: 'no',
         options: ['no', 'yes'],
       },
       {
         name: 'create_opportunities',
-        label: 'Add recommendations to the backlog?',
+        label: 'Add the best ideas to the ideas list?',
         type: 'select',
         default: 'no',
         options: ['no', 'yes'],
@@ -64,13 +64,13 @@ export const skills: SkillConfig[] = [
   },
   {
     id: 'question-research',
-    name: 'Question deep-dive',
-    description: 'Researches one question into an evidence-labelled dossier',
+    name: 'Research a question',
+    description: 'Looks into one customer question in depth, and says how strong the evidence is for each point',
     inputs: [
-      { name: 'question', label: 'Question to research', type: 'text', required: true },
+      { name: 'question', label: 'What question should it look into?', type: 'text', required: true },
       {
         name: 'create_opportunities',
-        label: 'Add to the backlog if it passes?',
+        label: 'Add it to the ideas list if it’s worth doing?',
         type: 'select',
         default: 'no',
         options: ['no', 'yes'],

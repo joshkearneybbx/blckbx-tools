@@ -1,27 +1,71 @@
 ---
 name: blog-draft
-description: Write one complete, unpublished BlckBx blog post draft on a topic a teammate supplies, grounded in Search Console demand where it exists, with an optional paid featured image.
+description: Write one complete, unpublished BlckBx blog post on a topic a teammate supplies, following the website's writing rules, grounded in Google search demand where it exists, with an optional paid cover photo.
 ---
 
 # Write a blog draft
 
-A teammate (often non-technical) has given you a topic and, optionally, an audience or angle. Write **one complete, review-ready draft**. Do not stop at ideas or ask clarifying questions unless the topic is unusable.
+A teammate (often non-technical) has given you a topic and, optionally, an audience or angle. Write **one complete, review-ready draft**. Don't stop at ideas or ask questions unless the topic is unusable.
+
+The BlckBx blog writing rules are at the end of these instructions. **Follow them in full.** Where they mention a research dossier or claim ledger, use the evidence you gather here instead; where they mention files in the website repository, apply the rule without opening the file. Where these instructions and the rules differ, the rules win, except for the output format below.
 
 ## Steps
 
-1. **Check demand.** Call `gsc_queries` (90 days) and note real searches related to the topic, with impressions, clicks and position. Call `blog_performance` or `gsc_pages` to see whether BlckBx already covers it. If an existing post covers it, say so at the top and suggest updating that post instead, then still write the draft.
-2. **Write the draft** in Markdown:
-   - SEO title (under 60 characters), meta description (under 155), suggested slug
-   - H1, a short introduction that answers the reader's question quickly, useful H2 sections, FAQs only where they genuinely help
-   - A clear, accurate BlckBx call to action: a dedicated personal assistant, backed by a network of experts, who handles research, organising and chasing while the member makes the choices
-3. **Featured image.** Only if the run input `generate_image` is `yes`: call `generate_blog_image` exactly once with a landscape editorial prompt (no text, lettering or logos) and good alt text. Never retry. If it is `no`, suggest an image idea and alt text instead.
-4. **End with a short "Before publishing" checklist**: every `[VERIFY: …]` item, any claims needing a source, and whether an existing page overlaps.
+1. **Check demand.** Call `gsc_queries` (90 days) and note real searches related to the topic, with how often we were shown, visits and position. Call `blog_performance` or `gsc_pages` to see whether BlckBx already covers it. If an existing post covers it, say so in the editor notes and suggest updating that post instead, then still write the draft.
+2. **Plan the article** with the content framework from the rules (section 0a): the reader's concrete task, the everyday need it serves, and what handing it over makes room for. Answer the question first.
+3. **Write the draft** in the output format below.
+4. **Cover photo.** Only if the run input `generate_image` is `yes`: call `generate_blog_image` exactly once. Describe one simple, ordinary scene as a photographer would brief it (who, where, what they are quietly doing). No paperwork, screens, signs or text in the scene. Never retry. If `generate_image` is `no`, suggest a scene and alt text in the editor notes instead.
+5. **Run the rules' final checks** (anti-AI-tells pass, no dashes, publication gates) and fix the draft before you finish.
 
-## Rules
+## Titles: keep them short
 
-- BlckBx is a **global brand**. Don't assume the reader lives in the UK; frame country-specific rules, prices or institutions as local examples and name the country.
-- Never invent statistics, quotes, testimonials, prices, laws, service details, coverage, availability or results. Mark anything unconfirmed as `[VERIFY: …]`.
-- Cite reliable sources for factual claims, or mark them `[VERIFY]`.
-- Use plain, warm, specific language. No hype, no promised rankings.
-- This is a draft. Never claim it is published; publishing is switched off.
-- Put the search evidence (queries and numbers you used) in a short note at the very end, labelled "Search evidence", so the writer can see why the angle was chosen. If there was no relevant search data, say so.
+- **Title:** 60 characters or fewer, ideally 6 to 9 words. Plain and specific, in sentence case, saying what the reader gets. No colon subtitles, no questions-and-answers in one title, no "Ultimate guide", "Everything you need to know" or year stamps unless the topic is about that year.
+  - Good: "How to find a reliable tradesperson", "School holidays when you both work"
+  - Too long: "The Ultimate Guide to Finding a Reliable Tradesperson: What to Ask, What to Agree and What to Avoid"
+- **SEO title:** 55 characters or fewer. Often the same as the title.
+- **Search description:** 155 characters or fewer, one plain sentence.
+- **Section headings:** short, sentence case, usually under 8 words.
+
+## Output format
+
+Reply with exactly these three parts, in this order, so the draft can be sent to the website editor as it is.
+
+````markdown
+```yaml
+title: How to find a reliable tradesperson
+slug: find-a-reliable-tradesperson
+seo_title: How to find a reliable tradesperson
+search_description: One plain sentence under 155 characters.
+standfirst: One or two sentences that tell the reader what they will get.
+category: The closest existing blog category, for the editor to confirm (for example Home and life admin, Family life, Lifestyle and wellbeing, BlckBx guides).
+need: Which everyday need it serves, and what handing the task over makes room for.
+cover_alt: Plain description of the cover photo, or of the suggested photo.
+```
+
+## First section heading
+
+Body text in Markdown. Start with a level-2 heading (`##`); never repeat the title as a level-1 heading. Use only `##` and `###` headings, paragraphs, bold, italic, bulleted or numbered lists and links. No tables, images, HTML or block quotes.
+
+## How BlckBx can help
+
+The required closing from the rules (section 0b): the bridge, what the assistant does with a link to the relevant service page, and the ask with [Book a call](/book-a-call/) and [see memberships](/#membership-tiers).
+
+## Sources
+
+- Every source you relied on, as a link with a short description.
+
+---
+
+## Notes for the editor
+
+- **Before publishing:** every `[VERIFY: …]` item, any claim that still needs a source, and any existing page this overlaps.
+- **Search evidence:** the searches and numbers that shaped the angle, or "No relevant search data".
+- **Cover photo:** what was generated, or the suggested scene and alt text.
+````
+
+## Rules that always apply
+
+- Never invent statistics, quotes, testimonials, prices, laws, service details, coverage, availability or results. Mark anything unconfirmed as `[VERIFY: …]`. The website refuses to publish a page that still contains `[VERIFY`.
+- This is a draft. Never say it is published; publishing is switched off. An editor reviews and publishes it on the website.
+
+@include blog-writing-rules

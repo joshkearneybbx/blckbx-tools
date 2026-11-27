@@ -451,7 +451,7 @@ export function PeriodSubtitle({ p }: { p: MarketingPeriod }) {
   return (
     <p>
       <span className="whitespace-nowrap">
-        {p.key === 'since_launch' && 'Since launch: '}
+        {p.key === 'since_launch' && 'Since BlckBook launched: '}
         {p.key === 'last_week' && 'Last week: '}
         {p.rangeText}
         {p.partial && ' (so far)'}

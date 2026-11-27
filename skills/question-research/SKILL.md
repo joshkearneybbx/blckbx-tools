@@ -51,3 +51,5 @@ Article length and search traffic alone do not establish success.
 - Research first. No drafts, no publishing, no buying tools.
 - An unresolved evidence gap is **BLOCKED**, not permission to write plausible prose.
 - Respect the tone: direct, human, practical. No hype, no fabricated urgency.
+
+Write for a non-technical marketing team: plain words such as "times shown on Google", "visits", "click rate" and "position", not impressions, CTR or SERP. When you add something to the ideas list with `create_opportunity`, give it a short plain title and a one or two sentence reason with the numbers.

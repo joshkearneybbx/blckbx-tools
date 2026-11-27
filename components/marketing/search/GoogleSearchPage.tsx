@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useState, type ReactNode } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { OLD_SITE_BASELINE } from '@/lib/marketing/baseline';
@@ -54,12 +55,12 @@ function PlacesChange({ row, compareLabel }: { row: SearchRow; compareLabel: str
 }
 
 const SCOPES: { key: SearchScope; label: string; hint: string }[] = [
-  { key: 'main', label: 'Main website', hint: 'blckbx.co.uk pages, the site the new website replaced' },
-  { key: 'all', label: 'All BlckBx sites', hint: 'Also Activities in London, the blog address and other subdomains' },
+  { key: 'main', label: 'Main website', hint: 'Pages on blckbx.co.uk only, the same as the launch-day baseline' },
+  { key: 'all', label: 'All BlckBx sites', hint: 'Adds Activities in London and our other sites' },
 ];
 
 /** Main website by default; ?scope=all for every blckbx.co.uk site. */
-function useScope(): [SearchScope, (s: SearchScope) => void] {
+export function useScope(): [SearchScope, (s: SearchScope) => void] {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -76,7 +77,7 @@ function useScope(): [SearchScope, (s: SearchScope) => void] {
   return [scope, set];
 }
 
-function ScopeSwitch({ scope, onChange }: { scope: SearchScope; onChange: (s: SearchScope) => void }) {
+export function ScopeSwitch({ scope, onChange }: { scope: SearchScope; onChange: (s: SearchScope) => void }) {
   return (
     <div role="group" aria-label="Which sites to include" className="flex flex-wrap items-center gap-2">
       {SCOPES.map((o) => (
@@ -217,8 +218,15 @@ function QueriesCard({ d }: { d: Data }) {
                 <tr key={q.key} className="border-b border-sand-200 align-top">
                   <th scope="row" className="py-2.5 pr-3 text-left font-normal text-ink [overflow-wrap:anywhere]">
                     {q.label}
-                    {q.branded && (
+                    {q.branded ? (
                       <span className="ml-2 rounded bg-sand-100 px-1.5 py-0.5 text-[11px] font-semibold text-sand-800">BlckBx</span>
+                    ) : (
+                      <Link
+                        href={`/blog?topic=${encodeURIComponent(q.label)}`}
+                        className="mt-0.5 block w-fit text-[13px] text-sand-800 underline underline-offset-4 hover:text-ink"
+                      >
+                        Write a post about this<span className="sr-only">: {q.label}</span>
+                      </Link>
                     )}
                   </th>
                   <td className="py-2.5 pr-3 text-right text-ink">{formatCount(q.clicks)}</td>

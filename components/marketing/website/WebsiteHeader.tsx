@@ -9,7 +9,7 @@ import { DownloadReportButton, PageHeader, PeriodPicker, PeriodSubtitle } from '
  * The dates line for website figures. The new site went live part-way through some periods,
  * so this says what the figures really cover rather than the picker's full range.
  */
-function WebsitePeriodLine() {
+function WebsitePeriodLine({ summary }: { summary: boolean }) {
   const { period } = usePeriod();
   const w = launchWindow(period.current, period.previous, WEBSITE_LAUNCH_AT);
   const live = launchText(WEBSITE_LAUNCH_AT);
@@ -18,19 +18,28 @@ function WebsitePeriodLine() {
     return (
       <p>
         New website, live since {live}
-        {period.partial ? ' (so far)' : ` to ${period.rangeText.split(/[–-]\s?/).pop()}`} <span aria-hidden>·</span> Compared below with the old
-        website&apos;s last 28 days
+        {period.partial ? ' (so far)' : ` to ${period.rangeText.split(/[–-]\s?/).pop()}`}
+        {summary && (
+          <>
+            {' '}
+            <span aria-hidden>·</span> Compared below with the old website&apos;s last 28 days
+          </>
+        )}
       </p>
     );
   }
   return <PeriodSubtitle p={period} />;
 }
 
-/** Website section header. The period picker belongs to the Summary tab; the older tabs keep their own ranges. */
+/** The change log and ideas aren't tied to dates, so they have no date picker. */
+const UNDATED = ['/ideas', '/changes', '/backlog'];
+const GOOGLE_TABS = ['/working', '/snapshot'];
+
+/** Website section header, with the shared date picker on every dated tab. */
 export function WebsiteHeader() {
   const pathname = usePathname();
   const { period, choice, setPeriod } = usePeriod();
-  if (pathname !== '/website') {
+  if (UNDATED.includes(pathname)) {
     return <PageHeader title="Website performance" subtitle={<p>blckbx.co.uk and the employer joining pages</p>} />;
   }
   return (
@@ -39,7 +48,8 @@ export function WebsiteHeader() {
       subtitle={
         <>
           <p>blckbx.co.uk and the employer joining pages</p>
-          <WebsitePeriodLine />
+          {/* Google-based tabs cover the whole period; website-analytics tabs start at the launch. */}
+          {GOOGLE_TABS.includes(pathname) ? <PeriodSubtitle p={period} /> : <WebsitePeriodLine summary={pathname === '/website'} />}
         </>
       }
       controls={

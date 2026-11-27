@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ChevronDown, Copy } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronDown, Copy, PenLine } from 'lucide-react';
 import { usePanel } from '@/components/usePanel';
 import { formatCount, formatPercent } from '@/lib/marketing/compare';
 import { Card, DataState, ErrorState, Skeleton } from '../ui';
@@ -45,6 +46,7 @@ const EVIDENCE: Record<string, string> = {
   evidence_quality: 'How strong the evidence is',
   supporting_cases: 'Examples elsewhere',
   provenance: 'Where this came from',
+  original_wording: 'Original wording',
   query: 'Search',
   ctr: 'Share of people who clicked',
   expectedCtr: 'Share we would expect',
@@ -180,6 +182,14 @@ export function IdeasListTab() {
                     >
                       <Copy aria-hidden size={14} /> {copiedId === o.id ? 'Copied' : 'Copy as a brief'}
                     </button>
+                    {(o.category === 'content' || o.category === 'seo') && (
+                      <Link
+                        href={`/blog?topic=${encodeURIComponent(o.title)}&angle=${encodeURIComponent(o.hypothesis.slice(0, 300))}`}
+                        className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-ink underline underline-offset-4"
+                      >
+                        <PenLine aria-hidden size={14} /> Write a post about this
+                      </Link>
+                    )}
                   </div>
                   {open && (
                     <div className="mt-2 grid gap-4 text-[14px] leading-[21px] md:grid-cols-[2fr_1fr]">
