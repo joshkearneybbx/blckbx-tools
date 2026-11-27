@@ -59,16 +59,25 @@ export function channelMultiIfHogQL(config: {
   aiReferrerDomains: string[];
   searchEngineDomains: string[];
   socialDomains: string[];
+  /** Link-tracking domains of our email tools (Brevo: sendibt…), counted as Email. */
+  emailReferrerDomains?: string[];
+  /** Our own hosts: a visit referred by them is not a referral. */
+  ownHosts?: string[];
+  /** Property expressions to read, e.g. the session's entry referrer instead of the page's. */
+  props?: { referringDomain?: string; utmSource?: string; utmMedium?: string };
 }): string {
   const q = (s: string) => `'${s.toLowerCase().replace(/'/g, "''")}'`;
-  const domain = `lower(coalesce(properties.$referring_domain, ''))`;
-  const source = `lower(coalesce(properties.utm_source, ''))`;
-  const medium = `lower(coalesce(properties.utm_medium, ''))`;
+  const rd = config.props?.referringDomain ?? 'properties.$referring_domain';
+  const own = config.ownHosts?.length ? `, ${config.ownHosts.map(q).join(', ')}` : '';
+  // PostHog writes "$direct" when there is no referrer.
+  const domain = `if(lower(coalesce(${rd}, '')) IN ('$direct'${own}), '', lower(coalesce(${rd}, '')))`;
+  const source = `lower(coalesce(${config.props?.utmSource ?? 'properties.utm_source'}, ''))`;
+  const medium = `lower(coalesce(${config.props?.utmMedium ?? 'properties.utm_medium'}, ''))`;
   const anyOf = (hay: string, list: string[]) =>
     list.length === 0 ? 'false' : `(${list.map((e) => `position(${hay}, ${q(e)}) > 0`).join(' OR ')})`;
   return `multiIf(
     ${medium} = 'cpc' OR startsWith(${medium}, 'paid'), 'Paid',
-    ${medium} = 'email', 'Email',
+    ${medium} = 'email' OR ${anyOf(domain, config.emailReferrerDomains ?? ['sendibt', 'brevo'])}, 'Email',
     ${anyOf(domain, config.aiReferrerDomains)} OR ${anyOf(source, config.aiReferrerDomains)}, 'AI assistants',
     ${anyOf(domain, config.searchEngineDomains)}, 'Organic search',
     ${anyOf(domain, config.socialDomains)}, 'Social',

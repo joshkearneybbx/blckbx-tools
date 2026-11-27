@@ -36,7 +36,13 @@ export function demoWebsite(): WebsiteReport {
       { path: '/blog/example-post-two/', title: 'Example blog post two', readers: 860, views: 1020 },
       { path: '/blog/example-post-three/', title: 'Example blog post three', readers: 512, views: 640 },
     ],
-    topFaqs: [],
+    topFaqs: [
+      { question: 'Is this an AI service?', opens: 51 },
+      { question: 'What are the working hours?', opens: 40 },
+    ],
+    daily: [],
+    dataSince: '2026-07-01',
+    launchDate: '2026-11-27',
     notes: ['Example numbers for design review.'],
   };
 }

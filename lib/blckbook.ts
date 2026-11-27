@@ -231,7 +231,7 @@ let dataStartCache: { at: number; value: string | null } | null = null;
 /** First day (UTC) with any BlckBook event. Cached for an hour. */
 export async function getBlckbookDataStart(): Promise<string | null> {
   if (dataStartCache && Date.now() - dataStartCache.at < 3_600_000) return dataStartCache.value;
-  const rows = await hogql(`SELECT toString(toDate(min(timestamp))) FROM events WHERE ${SITE}`, {
+  const rows = await hogql(`SELECT toString(toDate(min(timestamp))) FROM events WHERE ${SITE} AND timestamp >= '2020-01-01'`, {
     hosts: getEnv().blckbook.siteHosts,
   });
   const raw = rows[0]?.[0];

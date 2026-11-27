@@ -212,3 +212,37 @@ describe('BlckBook load failures', () => {
     expect(buildSummaryQuery()).toContain(LOAD_FAILURE);
   });
 });
+
+describe('website channels and labels', () => {
+  it('treats PostHog direct and our own site as Direct, and Brevo links as Email', async () => {
+    const { channelMultiIfHogQL } = await import('@/lib/classify');
+    const sql = channelMultiIfHogQL({
+      aiReferrerDomains: ['chatgpt.com'],
+      searchEngineDomains: ['google.'],
+      socialDomains: ['linkedin.com'],
+      ownHosts: ['blckbx.co.uk'],
+      props: { referringDomain: 'properties.$session_entry_referring_domain' },
+    });
+    expect(sql).toContain("IN ('$direct', 'blckbx.co.uk')");
+    expect(sql).toContain('properties.$session_entry_referring_domain');
+    expect(sql).toContain("'sendibt'");
+    expect(sql).not.toContain('properties.$referring_domain,');
+  });
+
+  it('turns a blog path into a readable title when a page sent none', async () => {
+    const { prettySlug } = await import('@/lib/marketing/website');
+    expect(prettySlug('/blog/27-life-admin-tasks/')).toBe('27 life admin tasks');
+    expect(prettySlug('/')).toBeNull();
+  });
+
+  it('matches the live sign-up pages', async () => {
+    const { websiteConfig } = await import('@/lib/marketing/website');
+    const c = websiteConfig();
+    const paid = new RegExp(c.paidPathPattern);
+    expect(['/payment-successful/', '/pwc/payment-successful', '/default/payment-successful'].every((p) => paid.test(p))).toBe(true);
+    expect(paid.test('/blog/payment-successful-tips/')).toBe(false);
+    const enquiry = new RegExp(c.enquiryPathPattern);
+    expect(enquiry.test('/thank-you/') && enquiry.test('/home/thank-you/')).toBe(true);
+    expect(new RegExp(c.joinPathPattern).test('/join/')).toBe(true);
+  });
+});

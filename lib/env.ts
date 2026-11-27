@@ -130,7 +130,7 @@ export function getEnv(): AppEnv {
     funnelTrackingConfirmed: flag(e.FUNNEL_TRACKING_CONFIRMED),
     blogPathPrefix: e.BLOG_PATH_PREFIX ?? '/blog/',
     blogHosts: list(e.BLOG_HOSTS, ['blog.blckbx.co.uk']),
-    websiteHosts: list(e.WEBSITE_HOSTS, ['blckbx.co.uk', 'www.blckbx.co.uk', 'blog.blckbx.co.uk']),
+    websiteHosts: list(e.WEBSITE_HOSTS, ['blckbx.co.uk', 'www.blckbx.co.uk', 'blog.blckbx.co.uk', 'join.blckbx.co.uk']),
     brandTerms: list(e.BRAND_TERMS, ['blckbx', 'blck bx', 'blkbx', 'blackbx', 'black bx', 'blk bx', 'blcbx']),
     aiReferrerDomains: list(e.AI_REFERRER_DOMAINS, [
       'chatgpt.com',

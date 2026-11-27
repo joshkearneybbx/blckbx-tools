@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
-import { PageHeader } from '@/components/marketing/ui';
+import { Suspense, type ReactNode } from 'react';
 import { InSection, SectionTabs, type SectionTab } from '@/components/marketing/SectionTabs';
+import { WebsiteHeader } from '@/components/marketing/website/WebsiteHeader';
 
 /** The Website section: one header, with its pages as tabs. Addresses are unchanged. */
 const TABS: SectionTab[] = [
@@ -14,7 +14,9 @@ const TABS: SectionTab[] = [
 export default function WebsiteSectionLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <PageHeader title="Website performance" subtitle={<p>blckbx.co.uk</p>} />
+      <Suspense fallback={<div aria-hidden className="h-[120px] w-2/3 animate-pulse rounded-lg bg-sand-100" />}>
+        <WebsiteHeader />
+      </Suspense>
       <SectionTabs tabs={TABS} label="Website pages" />
       <div className="mt-8">
         <InSection>{children}</InSection>

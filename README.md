@@ -235,6 +235,12 @@ tabbed section (`app/(website)/layout.tsx`): Summary `/website`, Visitors `/visi
   then notes, limitations and generation time, with page numbers. Member rows and unsubscriber names are never
   included. File name `blckbx-marketing-2026-10.pdf` for a calendar month, exact dates otherwise. Note: a
   `lineHeight` on the page (or on the page-number text) makes react-pdf drop the page number.
+- **Website** (`lib/marketing/website.ts`, Summary tab `/website`): PostHog project "Phoenix" (170327), hosts
+  blckbx.co.uk + join.blckbx.co.uk (employer pages). Definitions checked against live data on 27 Nov 2026:
+  members = any `…/payment-successful` page, enquiries = `…/thank-you`, joining page = `/join/` or any employer
+  page, pay click = "Continue to checkout" / "Start my application" / "Pay now", FAQ opens = `.faq-toggle`
+  clicked while closed, sources = the session's entry referrer (no person-level first touch in this project),
+  time per visit = sessions that started on these hosts. New site live 27 Nov 2026 (`WEBSITE_LAUNCH_DATE`).
 - **No fake zeros:** BlckBook figures start on its first recorded day (7 November 2026). Earlier periods and
   chart months show "no data", and a partly covered earlier window is not used for comparison.
 - **Data:** pages read `/api/marketing/*` (also `summary` and `trend?metric=`), all via `lib/marketing/sources.ts`

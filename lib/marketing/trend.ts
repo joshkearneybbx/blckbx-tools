@@ -1,26 +1,11 @@
 import 'server-only';
 import { getEnv } from '../env';
-import { runHogQL } from '../posthog';
 import { getBlckbookDataStart, getBlckbookSignupsByMonth } from '../blckbook';
 import { getBrevoContactsByMonth } from '../brevo';
 import { trendMonths } from './period';
 import { buildTrendPoints, TREND_METRICS, type TrendMetric, type TrendResponse } from './trendPoints';
-import { getWebsiteMonthly, websiteUnavailableReason } from './website';
+import { getWebsiteDataStart, getWebsiteMonthly, websiteUnavailableReason } from './website';
 
-let websiteStart: { at: number; value: string | null } | null = null;
-
-/** First day with a website page view, so months before tracking are not shown as 0. */
-async function getWebsiteDataStart(): Promise<string | null> {
-  if (websiteStart && Date.now() - websiteStart.at < 3_600_000) return websiteStart.value;
-  const { results } = await runHogQL(
-    `SELECT toString(toDate(min(timestamp))) FROM events WHERE event = '$pageview' AND properties.$host IN {hosts}`,
-    { hosts: getEnv().websiteHosts }
-  );
-  const raw = results[0]?.[0];
-  const value = typeof raw === 'string' && raw > '2000-01-01' ? raw : null;
-  websiteStart = { at: Date.now(), value };
-  return value;
-}
 
 /** Six completed months plus the current month so far, for one sign-up measure. */
 export async function getTrend(metric: TrendMetric, now: number = Date.now()): Promise<TrendResponse> {
