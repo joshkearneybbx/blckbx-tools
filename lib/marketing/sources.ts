@@ -115,7 +115,12 @@ export async function loadSignupLines(p: MarketingPeriod): Promise<SignupLine[]>
 
   const website = loadWebsite(p)
     .then((r): SignupLine[] =>
-      r.connected
+      r.connected && r.beforeLaunch
+        ? [
+            { key: 'members', label: 'New paying members', source: 'paid on the website', status: 'no_data', message: r.message },
+            { key: 'enquiries', label: 'Enquiries and call requests', source: 'website', status: 'no_data', message: r.message },
+          ]
+        : r.connected
         ? [
             { key: 'members', label: 'New paying members', source: 'paid on the website', status: 'ok', count: r.newMembers },
             { key: 'enquiries', label: 'Enquiries and call requests', source: 'website', status: 'ok', count: r.enquiries },
@@ -215,7 +220,7 @@ export async function loadSummary(p: MarketingPeriod): Promise<MonthlySummary & 
     });
   };
 
-  if (website?.connected) {
+  if (website?.connected && !website.beforeLaunch) {
     count('members', 1, 'New paying members', 'new paying members', 'New members', website.newMembers, (n) => `${n} people became paying members`, 'The website', (n) => `${n} new paying members`);
     count('enquiries', 2, 'Enquiries and call requests', 'enquiries and call requests', 'Enquiries', website.enquiries, (n) => `${n} enquiries and call requests came in`, 'The website', (n) => `${n} enquiries and call requests`);
     count('visitors', 5, 'Website visitors', 'website visitors', 'Website visitors', website.visitors, (n) => `The website had ${n} visitors`, 'The website', (n) => `${n} visitors`);

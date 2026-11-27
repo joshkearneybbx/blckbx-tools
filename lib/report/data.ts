@@ -18,7 +18,8 @@ import {
 } from '../marketing/sources';
 import type { MonthlySummary } from '../marketing/summary';
 import type { TrendMetric, TrendResponse } from '../marketing/trendPoints';
-import type { WebsiteReport } from '../marketing/website';
+import { getWebsiteEras, websiteUnavailableReason, type WebsiteEras, type WebsiteReport } from '../marketing/website';
+import { isDemoMode } from '../marketing/demo';
 
 /** Channels a report can include, in the order they appear. */
 export const REPORT_SECTIONS = ['website', 'email', 'blckbook', 'search', 'linkedin'] as const;
@@ -49,6 +50,8 @@ export interface ReportData extends ReportOptions {
   signups: Loaded<SignupLine[]>;
   trend: Loaded<TrendResponse>;
   website?: Loaded<WebsiteReport>;
+  /** The old site's last 28 days and the new site so far. */
+  websiteEras?: Loaded<WebsiteEras>;
   email?: Loaded<EmailResult>;
   /** Person-level detail is removed below: reports never carry member identifiers. */
   blckbook?: Loaded<BlckbookResult>;
@@ -80,7 +83,8 @@ export async function loadReportData(opts: ReportOptions): Promise<ReportData> {
   const has = (s: ReportSection) => opts.include.includes(s);
   const searchKey = `search:${p.current.start}:${p.current.end}:${p.comparable ? p.previous.start : '-'}`;
 
-  const [summary, signups, trend, website, email, blckbook, search, linkedin] = await Promise.all([
+  const wantEras = has('website') && !isDemoMode() && !websiteUnavailableReason();
+  const [summary, signups, trend, website, email, blckbook, search, linkedin, websiteEras] = await Promise.all([
     settle(loadSummary(p), 'summary'),
     settle(loadSignupLines(p), 'sign-ups'),
     settle(loadTrend(opts.trendMetric), 'trend'),
@@ -96,6 +100,7 @@ export async function loadReportData(opts: ReportOptions): Promise<ReportData> {
           'linkedin'
         )
       : undefined,
+    wantEras ? settle(cached('website:eras', () => getWebsiteEras()), 'website eras') : undefined,
   ]);
 
   return {
@@ -105,6 +110,7 @@ export async function loadReportData(opts: ReportOptions): Promise<ReportData> {
     signups,
     trend,
     website,
+    websiteEras,
     email,
     blckbook,
     search,

@@ -42,7 +42,8 @@ export function demoWebsite(): WebsiteReport {
     ],
     daily: [],
     dataSince: '2026-07-01',
-    launchDate: '2026-11-27',
+    beforeLaunch: false,
+    launch: { at: '2026-06-01T09:00:00.000Z', trimmed: false },
     notes: ['Example numbers for design review.'],
   };
 }

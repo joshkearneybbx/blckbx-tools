@@ -1,15 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Info } from 'lucide-react';
 import { countOf, describeCountChange, formatCount, formatDuration } from '@/lib/marketing/compare';
 import type { MarketingPeriod } from '@/lib/marketing/period';
-import type { WebsiteDailyKey, WebsiteReport } from '@/lib/marketing/website';
+import type { WebsiteDailyKey, WebsiteEras, WebsiteFigures, WebsiteReport } from '@/lib/marketing/website';
+import type { OLD_SITE_BASELINE } from '@/lib/marketing/baseline';
+import { launchText } from '@/lib/marketing/launch';
 import { DailyChart } from '../DailyChart';
 import { useMarketing, usePeriod } from '../hooks';
 import { AboutNumbers, Card, DataState, ErrorState, MetricSelect, RankedBarList, Skeleton, StatCard } from '../ui';
 
-type Data = Extract<WebsiteReport, { connected: true }> & { period: MarketingPeriod };
+type Data = WebsiteFigures & { period: MarketingPeriod };
 
 const DAILY: { key: WebsiteDailyKey; label: string; unit: string }[] = [
   { key: 'visitors', label: 'Visitors', unit: 'visitors' },
@@ -18,8 +20,9 @@ const DAILY: { key: WebsiteDailyKey; label: string; unit: string }[] = [
 ];
 
 function Headline({ d }: { d: Data }) {
+  // No previous figure means the earlier period was the old website: no comparison line.
   const ch = (c: { value: number | null; previous: number | null }) =>
-    d.period.comparable ? describeCountChange(c.value, c.previous, { compareLabel: d.period.compareLabel }) : undefined;
+    d.period.comparable && c.previous !== null ? describeCountChange(c.value, c.previous, { compareLabel: d.period.compareLabel }) : undefined;
   return (
     <section aria-label="Website at a glance" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <StatCard lead label="New paying members" value={formatCount(d.newMembers.value)} unit="people reached a payment-successful page" change={ch(d.newMembers)} />
@@ -31,11 +34,7 @@ function Headline({ d }: { d: Data }) {
         label="Average time per visit"
         value={formatDuration(d.avgVisitSeconds.value)}
         unit="for visits that viewed at least one page"
-        change={
-          d.period.comparable
-            ? describeCountChange(d.avgVisitSeconds.value, d.avgVisitSeconds.previous, { compareLabel: d.period.compareLabel })
-            : undefined
-        }
+        change={ch(d.avgVisitSeconds)}
       />
     </section>
   );
@@ -98,6 +97,131 @@ function SourcesCard({ d }: { d: Data }) {
   );
 }
 
+type ErasResponse =
+  | { connected: true; eras: WebsiteEras; baseline: typeof OLD_SITE_BASELINE }
+  | { connected: false; reason: string; baseline: typeof OLD_SITE_BASELINE };
+
+function Row({ label, old, now, note }: { label: string; old: ReactNode; now: ReactNode; note?: string }) {
+  return (
+    <tr className="border-b border-sand-200 align-top">
+      <th scope="row" className="py-2.5 pr-3 text-left font-normal text-ink">
+        {label}
+        {note && <div className="text-[13px] text-sand-800">{note}</div>}
+      </th>
+      <td className="py-2.5 pr-3 text-right text-ink">{old}</td>
+      <td className="py-2.5 text-right text-ink">{now}</td>
+    </tr>
+  );
+}
+
+/** The old site's last 28 days next to the new site so far, side by side, with no up/down verdicts. */
+function OldVsNewCard() {
+  const q = useMarketing<ErasResponse>('website/eras');
+  const b = q.data?.baseline;
+  const e = q.data?.connected ? q.data.eras : null;
+  const days = e ? e.current.days : 0;
+  const daysText = days < 1 ? 'less than a day' : countOf(Math.floor(days), 'day', 'days');
+  return (
+    <Card title="Old website and new website">
+      <p className="-mt-2 mb-4 text-[14px] leading-5 text-grey-800">
+        The old site&apos;s last 28 days, up to launch, next to the new site so far. Same definitions on both sides.
+      </p>
+      {q.error ? (
+        <ErrorState what="the old and new website figures" detail={q.error} onRetry={q.retry} />
+      ) : q.loading && !q.data ? (
+        <Skeleton className="h-[240px]" />
+      ) : (
+        <>
+          {e ? (
+            <>
+              <table className="w-full text-[14px] leading-5">
+                <thead>
+                  <tr className="border-b border-sand-300 text-left text-[12px] text-sand-800">
+                    <th scope="col" className="py-2 pr-3 font-semibold">Measure</th>
+                    <th scope="col" className="py-2 pr-3 text-right font-semibold">Old site, last 28 days</th>
+                    <th scope="col" className="py-2 text-right font-semibold">New site, {daysText} so far</th>
+                  </tr>
+                </thead>
+                <tbody className="figures">
+                  <Row label="Visitors a day" note="Average of each day's different people" old={formatCount(e.old.visitorsPerDay)} now={formatCount(e.current.visitorsPerDay)} />
+                  <Row label="Average time per visit" old={formatDuration(e.old.avgVisitSeconds)} now={formatDuration(e.current.avgVisitSeconds)} />
+                  <Row label="Clicked through to pay" note="Totals for each column's time span" old={formatCount(e.old.payClicks)} now={formatCount(e.current.payClicks)} />
+                  <Row label="New paying members" old={formatCount(e.old.members)} now={formatCount(e.current.members)} />
+                  <Row label="Enquiries" old={formatCount(e.old.enquiries)} now={formatCount(e.current.enquiries)} />
+                </tbody>
+              </table>
+              {days < 7 && (
+                <p className="mt-3 flex gap-2 text-[13px] leading-[18px] text-sand-800">
+                  <Info aria-hidden size={15} className="mt-px shrink-0" />
+                  Early days: under a week of the new site, and launch day was only half a day. Daily averages settle after a week or two.
+                </p>
+              )}
+            </>
+          ) : (
+            q.data && !q.data.connected && <DataState kind="not_connected" title="Website analytics unavailable">{q.data.reason}</DataState>
+          )}
+
+          {b && (
+            <div className="mt-6 grid grid-cols-1 gap-6 @min-[760px]:grid-cols-2">
+              <div>
+                <h3 className="text-[14px] font-semibold text-ink">Google before launch</h3>
+                <p className="text-[13px] text-sand-800">{b.google.period}</p>
+                <dl className="figures mt-2 space-y-1.5 text-[14px]">
+                  {[
+                    ['Visits from Google', formatCount(b.google.clicks)],
+                    ['Times shown on Google', formatCount(b.google.impressions)],
+                    ['Share that led to a visit', `${Math.round(b.google.clickRate * 1000) / 10}%`],
+                    ['Average position', b.google.position.toFixed(1)],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-4 border-b border-sand-200 pb-1.5">
+                      <dt className="text-grey-800">{k}</dt>
+                      <dd className="font-semibold text-ink">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <ul className="mt-3 list-disc space-y-1 pl-5 text-[13px] leading-[18px] text-grey-800 marker:text-sand-600">
+                  {b.facts.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                  <li>{b.compareAfter}</li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="text-[14px] font-semibold text-ink">Page speed score (out of 100)</h3>
+                <p className="text-[13px] text-sand-800">Lighthouse, same server and conditions</p>
+                <table className="figures mt-2 w-full text-[14px] leading-5">
+                  <thead>
+                    <tr className="border-b border-sand-300 text-left text-[12px] text-sand-800">
+                      <th scope="col" className="py-1.5 pr-3 font-semibold">Page</th>
+                      <th scope="col" className="py-1.5 pr-3 text-right font-semibold">Old</th>
+                      <th scope="col" className="py-1.5 text-right font-semibold">New</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {b.speed.map((r) => (
+                      <tr key={r.page} className="border-b border-sand-200">
+                        <th scope="row" className="py-2 pr-3 text-left font-normal text-ink">
+                          {r.page}
+                          <div className="text-[13px] text-sand-800">
+                            Main content shown in {r.oldPaint} before, {r.newPaint} now
+                          </div>
+                        </th>
+                        <td className="py-2 pr-3 text-right text-ink">{r.old}</td>
+                        <td className="py-2 text-right font-semibold text-ink">{r.new}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-[12px] text-sand-800 @min-[760px]:col-span-2">{b.source}.</p>
+            </div>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
 function Loading() {
   return (
     <div role="status" className="space-y-6">
@@ -113,7 +237,7 @@ function Loading() {
 }
 
 export function WebsiteSummary() {
-  const { ready, query } = usePeriod();
+  const { ready, query, setPeriod } = usePeriod();
   const q = useMarketing<WebsiteReport & { period: MarketingPeriod }>(ready ? `website?${query}` : null);
   const [metric, setMetric] = useState<WebsiteDailyKey>('visitors');
 
@@ -126,9 +250,26 @@ export function WebsiteSummary() {
       </DataState>
     );
   }
+  if (q.data.beforeLaunch) {
+    return (
+      <div className="space-y-6">
+        <DataState kind="no_data" title="These dates are the old website">
+          <p>{q.data.message}</p>
+          <button
+            type="button"
+            onClick={() => setPeriod('since_launch')}
+            className="mt-2 inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-[14px] font-medium text-sand-50"
+          >
+            Show the new website
+          </button>
+        </DataState>
+        <OldVsNewCard />
+      </div>
+    );
+  }
   const d = q.data as Data;
   const opt = DAILY.find((o) => o.key === metric)!;
-  const launchNote = d.notes.find((n) => n.startsWith('The new website went live'));
+  const launchNote = d.launch.trimmed ? `New website only: figures start when it went live, at ${launchText(d.launch.at)}.` : null;
 
   return (
     <div className="space-y-6">
@@ -147,7 +288,7 @@ export function WebsiteSummary() {
           className="xl:col-span-2"
         >
           <p className="-mt-2 mb-4 text-[14px] leading-5 text-grey-800">
-            {opt.label} each day, {d.period.rangeText}.
+            {opt.label} each day{d.launch.trimmed ? ', since the new website went live' : `, ${d.period.rangeText}`}.
           </p>
           <DailyChart points={d.daily} metric={metric} label={opt.label} unit={opt.unit} />
         </Card>
@@ -175,14 +316,16 @@ export function WebsiteSummary() {
         </Card>
       </div>
 
+      <OldVsNewCard />
+
       <AboutNumbers
         points={[
-          ...d.notes.filter((n) => n !== launchNote),
+          ...d.notes.filter((n) => !n.startsWith('Figures start when the new website')),
           'Visitors are different people who viewed at least one page, with known bots and test sites removed. People who block analytics are not counted.',
           'Clicked through to pay counts presses of the last button before payment: “Continue to checkout” on the new site, “Start my application” or “Pay now” before.',
           'Average time per visit is from PostHog’s sessions, for visits that started on the website.',
-          `${countOf(d.daily.filter((p) => p.values.visitors === null).length, 'day', 'days')} in this period are before website tracking began.`,
-        ].filter((n) => !n.startsWith('0 days'))}
+          'The old website is everything before the launch moment. Its figures are kept separate and never used for the up and down comparisons.',
+        ]}
       />
     </div>
   );

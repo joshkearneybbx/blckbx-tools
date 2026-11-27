@@ -16,6 +16,8 @@ import {
 } from '../marketing/compare';
 import type { Compared } from '../marketing/period';
 import { REPORT_SECTIONS, SECTION_TITLES, type ReportData, type ReportSection } from './data';
+import { OLD_SITE_BASELINE } from '../marketing/baseline';
+import { launchText } from '../marketing/launch';
 
 /**
  * The monthly marketing report: A4 portrait, light background for printing,
@@ -345,6 +347,38 @@ function cmp(d: ReportData, c: Compared): ChangeDescription | null {
   return d.period.comparable ? describeCountChange(c.value, c.previous, { compareLabel: d.period.compareLabel }) : null;
 }
 
+/** Website comparisons only when the earlier period was the new website too. */
+function cmpNew(d: ReportData, c: Compared): ChangeDescription | null {
+  return c.previous === null ? null : cmp(d, c);
+}
+
+function OldVsNew({ d }: { d: ReportData }) {
+  const e = d.websiteEras;
+  if (!e || e.state !== 'ok') return null;
+  const x = e.data;
+  const days = x.current.days < 1 ? 'less than a day' : countOf(Math.floor(x.current.days), 'day', 'days');
+  return (
+    <View wrap={false}>
+      <Text style={s.h3}>Old website and new website</Text>
+      <Table
+        head={['Measure', 'Old site, last 28 days', `New site, ${days}`]}
+        widths={[46, 27, 27]}
+        rows={[
+          ['Visitors a day (average)', formatCount(x.old.visitorsPerDay), formatCount(x.current.visitorsPerDay)],
+          ['Average time per visit', formatDuration(x.old.avgVisitSeconds), formatDuration(x.current.avgVisitSeconds)],
+          ['Clicked through to pay', x.old.payClicks, x.current.payClicks],
+          ['New paying members', x.old.members, x.current.members],
+          ['Enquiries', x.old.enquiries, x.current.enquiries],
+        ]}
+      />
+      <Text style={[s.small, { marginTop: 4 }]}>
+        Totals cover each column&apos;s own time span.{x.current.days < 7 ? ' Under a week of the new site so far, so treat its column as early.' : ''} Before launch, Google brought{' '}
+        {formatCount(OLD_SITE_BASELINE.google.clicks)} visits to the main website in 28 days (average position {OLD_SITE_BASELINE.google.position.toFixed(1)}).
+      </Text>
+    </View>
+  );
+}
+
 function WebsiteSection({ d, first }: { d: ReportData; first: boolean }) {
   const w = d.website!;
   return (
@@ -353,15 +387,23 @@ function WebsiteSection({ d, first }: { d: ReportData; first: boolean }) {
         errorNote('the website figures')
       ) : !w.data.connected ? (
         <Missing>{w.data.reason}</Missing>
+      ) : w.data.beforeLaunch ? (
+        <View>
+          <Missing>{w.data.message}</Missing>
+          <OldVsNew d={d} />
+        </View>
       ) : (
         <View>
+          {w.data.launch.trimmed ? (
+            <Text style={[s.small, { marginBottom: 6 }]}>New website only: figures start when it went live, at {launchText(w.data.launch.at)}.</Text>
+          ) : null}
           <View style={s.tiles}>
-            <Tile label="New paying members" value={formatCount(w.data.newMembers.value)} change={cmp(d, w.data.newMembers)} />
-            <Tile label="Enquiries" value={formatCount(w.data.enquiries.value)} change={cmp(d, w.data.enquiries)} />
-            <Tile label="Visitors" value={formatCount(w.data.visitors.value)} change={cmp(d, w.data.visitors)} />
-            <Tile label="Visited the join page" value={formatCount(w.data.visitedJoinPage.value)} change={cmp(d, w.data.visitedJoinPage)} />
-            <Tile label="Clicked through to pay" value={formatCount(w.data.clickedToPay.value)} change={cmp(d, w.data.clickedToPay)} />
-            <Tile label="Average time per visit" value={formatDuration(w.data.avgVisitSeconds.value)} change={cmp(d, w.data.avgVisitSeconds)} />
+            <Tile label="New paying members" value={formatCount(w.data.newMembers.value)} change={cmpNew(d, w.data.newMembers)} />
+            <Tile label="Enquiries" value={formatCount(w.data.enquiries.value)} change={cmpNew(d, w.data.enquiries)} />
+            <Tile label="Visitors" value={formatCount(w.data.visitors.value)} change={cmpNew(d, w.data.visitors)} />
+            <Tile label="Visited a joining page" value={formatCount(w.data.visitedJoinPage.value)} change={cmpNew(d, w.data.visitedJoinPage)} />
+            <Tile label="Clicked through to pay" value={formatCount(w.data.clickedToPay.value)} change={cmpNew(d, w.data.clickedToPay)} />
+            <Tile label="Average time per visit" value={formatDuration(w.data.avgVisitSeconds.value)} change={cmpNew(d, w.data.avgVisitSeconds)} />
           </View>
           {w.data.sources.length ? (
             <>
@@ -373,6 +415,7 @@ function WebsiteSection({ d, first }: { d: ReportData; first: boolean }) {
               />
             </>
           ) : null}
+          <OldVsNew d={d} />
           {w.data.topBlogPosts.length ? (
             <>
               <Text style={s.h3}>Most-read blog posts</Text>

@@ -4,7 +4,7 @@ import { getBlckbookDataStart, getBlckbookSignupsByMonth } from '../blckbook';
 import { getBrevoContactsByMonth } from '../brevo';
 import { trendMonths } from './period';
 import { buildTrendPoints, TREND_METRICS, type TrendMetric, type TrendResponse } from './trendPoints';
-import { getWebsiteDataStart, getWebsiteMonthly, websiteUnavailableReason } from './website';
+import { getWebsiteDataStart, getWebsiteMonthly, websiteConfig, websiteUnavailableReason } from './website';
 
 
 /** Six completed months plus the current month so far, for one sign-up measure. */
@@ -40,11 +40,17 @@ export async function getTrend(metric: TrendMetric, now: number = Date.now()): P
 
   const reason = websiteUnavailableReason();
   if (reason) return { ...head, connected: false, reason };
-  const [since, counts] = await Promise.all([getWebsiteDataStart(), getWebsiteMonthly(metric, start, end)]);
+  const [dataStart, counts] = await Promise.all([getWebsiteDataStart(), getWebsiteMonthly(metric, start, end)]);
+  // Months before the new website went live are the old site's: shown as no data, not 0.
+  const launchDay = websiteConfig().launchDate;
+  const since = dataStart && dataStart > launchDay ? dataStart : launchDay;
   return {
     ...head,
     connected: true,
     points: buildTrendPoints(months, counts, since),
-    notes: [metric === 'members' ? 'People who reached the payment-successful page.' : 'People who reached the enquiry thank-you page.'],
+    notes: [
+      metric === 'members' ? 'People who reached a payment-successful page on the new website.' : 'People who reached an enquiry thank-you page on the new website.',
+      'Months before the new website went live on 27 November 2026 are the old site and are not shown.',
+    ],
   };
 }

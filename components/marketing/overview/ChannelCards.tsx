@@ -11,7 +11,8 @@ import {
 } from '@/lib/marketing/compare';
 import type { MarketingPeriod } from '@/lib/marketing/period';
 import type { BlckbookResult, EmailResult } from '@/lib/marketing/sources';
-import type { WebsiteReport } from '@/lib/marketing/website';
+import { launchText } from '@/lib/marketing/launch';
+import type { WebsiteFigures, WebsiteReport } from '@/lib/marketing/website';
 import type { Loaded } from '../hooks';
 import { Card, DataState, DetailsLink, ErrorState, LoadingState, MetricTile } from '../ui';
 
@@ -109,6 +110,10 @@ export function WebsiteCard({ q }: { q: Loaded<WithPeriod<WebsiteReport>> }) {
         <DataState kind="not_connected" title="The website isn't connected yet">
           {q.data.reason} Visitors, clicks through to pay and the most-read blog post will appear here.
         </DataState>
+      ) : q.data.beforeLaunch ? (
+        <DataState kind="no_data" title="Before the new website">
+          {q.data.message} The Website page compares the old site with the new one.
+        </DataState>
       ) : (
         <WebsiteTiles d={q.data} />
       )}
@@ -116,12 +121,14 @@ export function WebsiteCard({ q }: { q: Loaded<WithPeriod<WebsiteReport>> }) {
   );
 }
 
-function WebsiteTiles({ d }: { d: WithPeriod<Extract<WebsiteReport, { connected: true }>> }) {
+function WebsiteTiles({ d }: { d: WithPeriod<WebsiteFigures> }) {
   const opts = { compareLabel: d.period.compareLabel };
+  // No previous figure means the earlier period was the old website, so no comparison line.
   const ch = (c: { value: number | null; previous: number | null }) =>
-    d.period.comparable ? describeCountChange(c.value, c.previous, opts) : undefined;
+    d.period.comparable && c.previous !== null ? describeCountChange(c.value, c.previous, opts) : undefined;
   const top = d.topBlogPosts[0];
   return (
+    <>
     <div className="grid grid-cols-1 gap-3 @min-[300px]:grid-cols-2 @min-[760px]:grid-cols-3">
       <MetricTile
         value={formatCount(d.visitors.value)}
@@ -147,6 +154,13 @@ function WebsiteTiles({ d }: { d: WithPeriod<Extract<WebsiteReport, { connected:
         </div>
       )}
     </div>
+    {d.launch.trimmed && (
+      <p className="mt-3 flex gap-2 text-[13px] leading-[18px] text-sand-800">
+        <Info aria-hidden size={15} className="mt-px shrink-0" />
+        New website only: figures start when it went live, at {launchText(d.launch.at)}.
+      </p>
+    )}
+    </>
   );
 }
 

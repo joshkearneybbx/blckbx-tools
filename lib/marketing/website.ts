@@ -5,6 +5,9 @@ import { BOT_FILTER_SQL, runHogQL } from '../posthog';
 import type { Period } from '../types';
 import { compared, londonToday, type Compared } from './period';
 import { buildDailyPoints, type DailyPoint } from './daily';
+import { hogTime, launchText, launchWindow } from './launch';
+
+export { hogTime, launchText, launchWindow, type LaunchWindow } from './launch';
 
 /**
  * The BlckBx website from its PostHog project ("Phoenix"): blckbx.co.uk plus the
@@ -18,8 +21,12 @@ import { buildDailyPoints, type DailyPoint } from './daily';
  *   a .faq-toggle button opened            → FAQ opened
  * Paths are matched with patterns, passed as values (never built from user input).
  */
+const DEFAULT_LAUNCH_AT = '2026-11-27T16:00:00Z';
+
 export function websiteConfig() {
   const e = process.env;
+  const raw = e.WEBSITE_LAUNCH_AT ?? '';
+  const launchAt = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$/.test(raw) && !Number.isNaN(Date.parse(raw)) ? new Date(raw).toISOString() : new Date(DEFAULT_LAUNCH_AT).toISOString();
   const list = (raw: string | undefined, fallback: string[]) =>
     raw ? raw.split(',').map((x) => x.trim()).filter(Boolean) : fallback;
   return {
@@ -29,38 +36,48 @@ export function websiteConfig() {
     paidPathPattern: e.WEBSITE_PAID_PATTERN ?? '(^|/)payment-successful/?$',
     enquiryPathPattern: e.WEBSITE_ENQUIRY_PATTERN ?? '(^|/)thank-you/?$',
     faqElementClass: e.WEBSITE_FAQ_CLASS ?? 'faq-toggle',
-    /** The new website went live on this day; earlier figures come from the old site. */
-    launchDate: /^\d{4}-\d{2}-\d{2}$/.test(e.WEBSITE_LAUNCH_DATE ?? '') ? (e.WEBSITE_LAUNCH_DATE as string) : '2026-11-27',
+    /** The new website went live at this moment (UTC); everything before is the old site. */
+    launchAt,
+    launchDate: launchAt.slice(0, 10),
   };
 }
 
 export const WEBSITE_DAILY_KEYS = ['visitors', 'members', 'enquiries'] as const;
 export type WebsiteDailyKey = (typeof WEBSITE_DAILY_KEYS)[number];
 
+
+
+
+export interface WebsiteFigures {
+  connected: true;
+  beforeLaunch: false;
+  /** When the new site went live, and whether this period was cut to start then. */
+  launch: { at: string; trimmed: boolean };
+  visitors: Compared;
+  newMembers: Compared;
+  enquiries: Compared;
+  visitedJoinPage: Compared;
+  clickedToPay: Compared;
+  avgVisitSeconds: Compared;
+  /** Where people first came from, for visitors and for new members. */
+  sources: { source: string; visitors: number; newMembers: number; enquiries: number }[];
+  topBlogPosts: { path: string; title: string | null; readers: number; views: number }[];
+  /** Different people who opened each FAQ. */
+  topFaqs: { question: string; opens: number }[];
+  daily: DailyPoint<WebsiteDailyKey>[];
+  /** First day the new website has data for. */
+  dataSince: string | null;
+  notes: string[];
+}
+
 export type WebsiteReport =
   | { connected: false; reason: string }
-  | {
-      connected: true;
-      visitors: Compared;
-      newMembers: Compared;
-      enquiries: Compared;
-      visitedJoinPage: Compared;
-      clickedToPay: Compared;
-      avgVisitSeconds: Compared;
-      /** Where people first came from, for visitors and for new members. */
-      sources: { source: string; visitors: number; newMembers: number; enquiries: number }[];
-      topBlogPosts: { path: string; title: string | null; readers: number; views: number }[];
-      /** Different people who opened each FAQ. */
-      topFaqs: { question: string; opens: number }[];
-      daily: DailyPoint<WebsiteDailyKey>[];
-      /** First day the website project has data for. */
-      dataSince: string | null;
-      /** The day the new website went live. */
-      launchDate: string;
-      notes: string[];
-    };
+  | { connected: true; beforeLaunch: true; launchAt: string; message: string }
+  | WebsiteFigures;
 
 const num = (v: unknown) => (typeof v === 'number' ? v : Number(v) || 0);
+
+
 
 /** /blog/27-life-admin-tasks/ becomes "27 life admin tasks" when a page sent no title. */
 export function prettySlug(path: string): string | null {
@@ -120,7 +137,7 @@ export function websiteUnavailableReason(): string | null {
   return null;
 }
 
-/** People reaching the paid or enquiry page, per UK calendar month. */
+/** People reaching the paid or enquiry page on the new website, per UK calendar month. */
 export async function getWebsiteMonthly(metric: 'members' | 'enquiries', start: string, end: string): Promise<Map<string, number>> {
   const env = getEnv();
   const cfg = websiteConfig();
@@ -129,10 +146,11 @@ export async function getWebsiteMonthly(metric: 'members' | 'enquiries', start: 
        uniq(person_id) AS people
      FROM events
      WHERE event = '$pageview' AND match(${PATH}, {pattern}) AND ${ON_SITE} AND ${BOT_FILTER_SQL}
+       AND timestamp >= toDateTime({launch})
        AND toDate(toTimeZone(timestamp, 'Europe/London')) >= toDate({start})
        AND toDate(toTimeZone(timestamp, 'Europe/London')) <= toDate({end})
      GROUP BY month`,
-    { pattern: metric === 'members' ? cfg.paidPathPattern : cfg.enquiryPathPattern, start, end, hosts: env.websiteHosts }
+    { pattern: metric === 'members' ? cfg.paidPathPattern : cfg.enquiryPathPattern, start, end, hosts: env.websiteHosts, launch: hogTime(cfg.launchAt) }
   );
   return new Map(results.map((r) => [String(r[0]), num(r[1])]));
 }
@@ -150,8 +168,17 @@ export async function getWebsiteReport(current: Period, previous: Period): Promi
   }
 
   const cfg = websiteConfig();
+  const win = launchWindow(current, previous, cfg.launchAt);
+  if (win.state === 'before') {
+    return {
+      connected: true,
+      beforeLaunch: true,
+      launchAt: cfg.launchAt,
+      message: `These dates are before the new website went live at ${launchText(cfg.launchAt)}. They belong to the old website.`,
+    };
+  }
   const values = {
-    cs: `${current.start} 00:00:00`,
+    cs: win.start,
     ce: `${current.end} 23:59:59`,
     ps: `${previous.start} 00:00:00`,
     pe: `${previous.end} 23:59:59`,
@@ -260,26 +287,30 @@ export async function getWebsiteReport(current: Period, previous: Period): Promi
     ])
   );
   const today = new Date(londonToday()).toISOString().slice(0, 10);
-  const daily = buildDailyPoints(current, WEBSITE_DAILY_KEYS, dailyMap, dataSince, today);
+  const since = dataSince && dataSince > cfg.launchDate ? dataSince : cfg.launchDate;
+  // A period cut short at launch charts from launch day, not empty days of the old site.
+  const chartPeriod = win.state === 'trimmed' ? { start: cfg.launchDate, end: current.end } : current;
+  const daily = buildDailyPoints(chartPeriod, WEBSITE_DAILY_KEYS, dailyMap, since, today);
   const r = s.results[0] ?? [];
-  const pair = (i: number) => compared(num(r[i]), num(r[i + 1]));
+  // The earlier period is the old site's unless it also starts after launch.
+  const pair = (i: number) => compared(num(r[i]), win.compare ? num(r[i + 1]) : null);
   const dRow = d?.results[0] ?? [];
 
   const notes: string[] = [];
   const topFaqs = (f?.results ?? [])
     .filter((row) => row[0])
     .map((row) => ({ question: String(row[0]), opens: num(row[1]) }));
-  if (previous.start < cfg.launchDate) {
-    notes.push(
-      `The new website went live on ${new Date(`${cfg.launchDate}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. ` +
-        'Earlier figures come from the old site, where joining happened in a pop-up on the home page, so the joining-page figure is not like for like.'
-    );
+  if (win.state === 'trimmed') {
+    notes.push(`Figures start when the new website went live, at ${launchText(cfg.launchAt)}. Earlier days in this period were the old website.`);
   }
+  if (!win.compare) notes.push('Figures are not compared with an earlier period until there is a full earlier period of the new website.');
   notes.push('Includes the employer joining pages on join.blckbx.co.uk. New members are people who reached a payment-successful page.');
   notes.push('Sources are where each person first found us. Visitors who block cookies are not counted.');
 
   return {
     connected: true,
+    beforeLaunch: false,
+    launch: { at: cfg.launchAt, trimmed: win.state === 'trimmed' },
     visitors: pair(0),
     newMembers: pair(2),
     enquiries: pair(4),
@@ -287,7 +318,7 @@ export async function getWebsiteReport(current: Period, previous: Period): Promi
     clickedToPay: pair(8),
     avgVisitSeconds: compared(
       dRow[0] == null ? null : Math.round(num(dRow[0])),
-      dRow[1] == null ? null : Math.round(num(dRow[1]))
+      dRow[1] == null || !win.compare ? null : Math.round(num(dRow[1]))
     ),
     sources: src.results.map((row) => ({
       source: String(row[0]),
@@ -303,8 +334,91 @@ export async function getWebsiteReport(current: Period, previous: Period): Promi
     })),
     topFaqs,
     daily,
-    dataSince,
-    launchDate: cfg.launchDate,
+    dataSince: since,
     notes,
+  };
+}
+
+// ---------------------------------------------------------------- old site vs new site
+
+export interface EraFigures {
+  /** Calendar days covered (can be part of a day). */
+  days: number;
+  visitorsPerDay: number | null;
+  members: number;
+  enquiries: number;
+  payClicks: number;
+  avgVisitSeconds: number | null;
+}
+
+export interface WebsiteEras {
+  launchAt: string;
+  /** The old site's last 28 days, up to the launch moment. */
+  old: EraFigures & { from: string; to: string };
+  /** The new site from launch to now. */
+  current: EraFigures;
+}
+
+/** The old site's last 28 days next to the new site so far, with the same definitions. */
+export async function getWebsiteEras(now: number = Date.now()): Promise<WebsiteEras> {
+  const env = getEnv();
+  const cfg = websiteConfig();
+  const launchMs = Date.parse(cfg.launchAt);
+  const oldFrom = new Date(launchMs - 28 * 86_400_000).toISOString();
+  const values = {
+    of: hogTime(oldFrom),
+    launch: hogTime(cfg.launchAt),
+    hosts: env.websiteHosts,
+    paid: cfg.paidPathPattern,
+    enquiry: cfg.enquiryPathPattern,
+    checkout: cfg.checkoutButtonTexts,
+  };
+  const era = () => `multiIf(timestamp < toDateTime({launch}), 'old', 'new')`;
+  const [events, daily, sessions] = await Promise.all([
+    runHogQL(
+      `SELECT ${era()} AS era,
+         uniqIf(person_id, event = '$pageview' AND match(${PATH}, {paid})),
+         uniqIf(person_id, event = '$pageview' AND match(${PATH}, {enquiry})),
+         uniqIf(person_id, event = '$autocapture' AND properties.$el_text IN {checkout})
+       FROM events
+       WHERE ${ON_SITE} AND ${BOT_FILTER_SQL} AND timestamp >= toDateTime({of})
+       GROUP BY era`,
+      values
+    ),
+    runHogQL(
+      `SELECT era, avg(people) FROM (
+         SELECT ${era()} AS era, toDate(timestamp) AS day, uniq(person_id) AS people
+         FROM events
+         WHERE event = '$pageview' AND ${ON_SITE} AND ${BOT_FILTER_SQL} AND timestamp >= toDateTime({of})
+         GROUP BY era, day
+       ) GROUP BY era`,
+      values
+    ),
+    runHogQL(
+      `SELECT multiIf($start_timestamp < toDateTime({launch}), 'old', 'new') AS era, avg($session_duration)
+       FROM sessions
+       WHERE $pageview_count > 0 AND domain($entry_current_url) IN {hosts} AND $start_timestamp >= toDateTime({of})
+       GROUP BY era`,
+      values
+    ).catch(() => ({ columns: [], results: [] as unknown[][] })),
+  ]);
+  const pick = (rows: unknown[][], e: string) => rows.find((r) => r[0] === e) ?? [];
+  const figures = (e: 'old' | 'new', days: number): EraFigures => {
+    const ev = pick(events.results, e);
+    const dv = pick(daily.results, e);
+    const sv = pick(sessions.results, e);
+    return {
+      days,
+      visitorsPerDay: dv[1] == null ? null : Math.round(num(dv[1])),
+      members: num(ev[1]),
+      enquiries: num(ev[2]),
+      payClicks: num(ev[3]),
+      avgVisitSeconds: sv[1] == null ? null : Math.round(num(sv[1])),
+    };
+  };
+  return {
+    launchAt: cfg.launchAt,
+    old: { ...figures('old', 28), from: oldFrom, to: cfg.launchAt },
+    current: figures('new', Math.max(0, (now - launchMs) / 86_400_000)),
   };
 }

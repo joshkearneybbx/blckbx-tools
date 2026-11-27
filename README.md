@@ -240,7 +240,7 @@ tabbed section (`app/(website)/layout.tsx`): Summary `/website`, Visitors `/visi
   members = any `…/payment-successful` page, enquiries = `…/thank-you`, joining page = `/join/` or any employer
   page, pay click = "Continue to checkout" / "Start my application" / "Pay now", FAQ opens = `.faq-toggle`
   clicked while closed, sources = the session's entry referrer (no person-level first touch in this project),
-  time per visit = sessions that started on these hosts. New site live 27 Nov 2026 (`WEBSITE_LAUNCH_DATE`).
+  time per visit = sessions that started on these hosts. New site live 16:00 on 27 Nov 2026 (`WEBSITE_LAUNCH_AT`): website figures start there, earlier periods are labelled as the old site, comparisons only between new-site periods, and `/api/marketing/website/eras` puts the old site's last 28 days next to the new site (with the launch-day baseline in `lib/marketing/baseline.ts`).
 - **No fake zeros:** BlckBook figures start on its first recorded day (7 November 2026). Earlier periods and
   chart months show "no data", and a partly covered earlier window is not used for comparison.
 - **Data:** pages read `/api/marketing/*` (also `summary` and `trend?metric=`), all via `lib/marketing/sources.ts`

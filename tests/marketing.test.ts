@@ -246,3 +246,28 @@ describe('website channels and labels', () => {
     expect(new RegExp(c.joinPathPattern).test('/join/')).toBe(true);
   });
 });
+
+describe('new website launch', () => {
+  const at = '2026-11-27T16:00:00.000Z';
+  it('labels periods before launch as the old site', async () => {
+    const { launchWindow } = await import('@/lib/marketing/launch');
+    expect(launchWindow({ start: '2026-10-01', end: '2026-10-31' }, { start: '2026-09-01', end: '2026-09-30' }, at)).toEqual({ state: 'before' });
+  });
+  it('starts a period that spans launch at the launch moment, without comparison', async () => {
+    const { launchWindow } = await import('@/lib/marketing/launch');
+    expect(launchWindow({ start: '2026-11-01', end: '2026-11-27' }, { start: '2026-10-01', end: '2026-10-27' }, at)).toEqual({
+      state: 'trimmed',
+      start: '2026-11-27 16:00:00',
+      compare: false,
+    });
+  });
+  it('compares only when the earlier period is also the new site', async () => {
+    const { launchWindow } = await import('@/lib/marketing/launch');
+    expect(launchWindow({ start: '2026-12-08', end: '2026-12-14' }, { start: '2026-12-01', end: '2026-12-07' }, at)).toMatchObject({ state: 'after', compare: true });
+    expect(launchWindow({ start: '2026-11-30', end: '2026-12-06' }, { start: '2026-11-23', end: '2026-11-29' }, at)).toMatchObject({ state: 'after', compare: false });
+  });
+  it('says the launch time in UK words', async () => {
+    const { launchText } = await import('@/lib/marketing/launch');
+    expect(launchText(at)).toBe('4pm on 27 November 2026');
+  });
+});
