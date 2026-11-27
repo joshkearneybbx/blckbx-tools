@@ -2,6 +2,14 @@ import type { Period } from '../types';
 
 /** Pure helpers about the new website's launch moment, usable on the server and in the browser. */
 
+const DEFAULT_WEBSITE_LAUNCH_AT = '2026-11-27T16:00:00Z';
+const rawLaunch = process.env.NEXT_PUBLIC_WEBSITE_LAUNCH_AT ?? '';
+
+/** When the new website went live (UTC). Built into the pages, so rebuild after changing it. */
+export const WEBSITE_LAUNCH_AT = new Date(
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$/.test(rawLaunch) && !Number.isNaN(Date.parse(rawLaunch)) ? rawLaunch : DEFAULT_WEBSITE_LAUNCH_AT
+).toISOString();
+
 /** 2026-11-27T16:00:00.000Z becomes 2026-11-27 16:00:00 for HogQL toDateTime (the project is in UTC). */
 export function hogTime(iso: string): string {
   return iso.slice(0, 19).replace('T', ' ');

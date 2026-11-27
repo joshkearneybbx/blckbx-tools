@@ -59,6 +59,15 @@ export function DailyChart<K extends string>({
   const rows: Row[] = points.map((p) => ({ date: p.date, short: p.short, value: p.values[metric], complete: p.complete }));
   const known = rows.filter((r) => r.value !== null);
   if (!known.length) return <p className="text-[14px] text-sand-800">No data for these days.</p>;
+  if (known.length === 1) {
+    const only = known[0];
+    return (
+      <p className="rounded-lg bg-sand-100 p-4 text-[14px] leading-[21px] text-grey-800">
+        Only one day so far: <span className="font-semibold text-ink">{formatCount(only.value)} {unit}</span> on {only.short}
+        {!only.complete && ' (still running)'}. The chart fills in from the next day.
+      </p>
+    );
+  }
 
   const complete = known.filter((r) => r.complete);
   const busiest = complete.reduce<Row | null>((best, r) => (best === null || (r.value ?? 0) > (best.value ?? 0) ? r : best), null);

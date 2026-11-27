@@ -6,7 +6,7 @@ import { countOf, describeCountChange, formatCount, formatDuration } from '@/lib
 import type { MarketingPeriod } from '@/lib/marketing/period';
 import type { WebsiteDailyKey, WebsiteEras, WebsiteFigures, WebsiteReport } from '@/lib/marketing/website';
 import type { OLD_SITE_BASELINE } from '@/lib/marketing/baseline';
-import { launchText } from '@/lib/marketing/launch';
+import { launchText, WEBSITE_LAUNCH_AT } from '@/lib/marketing/launch';
 import { DailyChart } from '../DailyChart';
 import { useMarketing, usePeriod } from '../hooks';
 import { AboutNumbers, Card, DataState, ErrorState, MetricSelect, RankedBarList, Skeleton, StatCard } from '../ui';
@@ -114,6 +114,19 @@ function Row({ label, old, now, note }: { label: string; old: ReactNode; now: Re
   );
 }
 
+/** A 28-day total with a daily or weekly average, so a short new-site span can be read against it. */
+function Total({ n }: { n: number }) {
+  const perDay = n / 28;
+  return (
+    <>
+      {formatCount(n)}
+      <span className="block text-[13px] text-sand-800">
+        {n === 0 ? 'none' : perDay >= 1 ? `about ${Math.round(perDay)} a day` : `about ${Math.max(1, Math.round(perDay * 7))} a week`}
+      </span>
+    </>
+  );
+}
+
 /** The old site's last 28 days next to the new site so far, side by side, with no up/down verdicts. */
 function OldVsNewCard() {
   const q = useMarketing<ErasResponse>('website/eras');
@@ -122,9 +135,10 @@ function OldVsNewCard() {
   const days = e ? e.current.days : 0;
   const daysText = days < 1 ? 'less than a day' : countOf(Math.floor(days), 'day', 'days');
   return (
-    <Card title="Old website and new website">
+    <Card title="New website compared with the old one">
       <p className="-mt-2 mb-4 text-[14px] leading-5 text-grey-800">
-        The old site&apos;s last 28 days, up to launch, next to the new site so far. Same definitions on both sides.
+        The new site since it went live at {launchText(WEBSITE_LAUNCH_AT)}, next to the old site&apos;s last 28 days. Same definitions on
+        both sides.
       </p>
       {q.error ? (
         <ErrorState what="the old and new website figures" detail={q.error} onRetry={q.retry} />
@@ -138,16 +152,22 @@ function OldVsNewCard() {
                 <thead>
                   <tr className="border-b border-sand-300 text-left text-[12px] text-sand-800">
                     <th scope="col" className="py-2 pr-3 font-semibold">Measure</th>
-                    <th scope="col" className="py-2 pr-3 text-right font-semibold">Old site, last 28 days</th>
-                    <th scope="col" className="py-2 text-right font-semibold">New site, {daysText} so far</th>
+                    <th scope="col" className="py-2 pr-3 text-right font-semibold">
+                      Old website
+                      <span className="block font-normal">last 28 days</span>
+                    </th>
+                    <th scope="col" className="py-2 text-right font-semibold">
+                      New website
+                      <span className="block font-normal">{daysText} so far</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="figures">
                   <Row label="Visitors a day" note="Average of each day's different people" old={formatCount(e.old.visitorsPerDay)} now={formatCount(e.current.visitorsPerDay)} />
                   <Row label="Average time per visit" old={formatDuration(e.old.avgVisitSeconds)} now={formatDuration(e.current.avgVisitSeconds)} />
-                  <Row label="Clicked through to pay" note="Totals for each column's time span" old={formatCount(e.old.payClicks)} now={formatCount(e.current.payClicks)} />
-                  <Row label="New paying members" old={formatCount(e.old.members)} now={formatCount(e.current.members)} />
-                  <Row label="Enquiries" old={formatCount(e.old.enquiries)} now={formatCount(e.current.enquiries)} />
+                  <Row label="Clicked through to pay" note="Total, with the old site's average" old={<Total n={e.old.payClicks} />} now={formatCount(e.current.payClicks)} />
+                  <Row label="New paying members" old={<Total n={e.old.members} />} now={formatCount(e.current.members)} />
+                  <Row label="Enquiries" old={<Total n={e.old.enquiries} />} now={formatCount(e.current.enquiries)} />
                 </tbody>
               </table>
               {days < 7 && (
@@ -240,6 +260,8 @@ export function WebsiteSummary() {
   const { ready, query, setPeriod } = usePeriod();
   const q = useMarketing<WebsiteReport & { period: MarketingPeriod }>(ready ? `website?${query}` : null);
   const [metric, setMetric] = useState<WebsiteDailyKey>('visitors');
+  // Now, fixed when the page opens.
+  const [now] = useState(() => Date.now());
 
   if (q.error && !q.data) return <ErrorState what="website figures" detail={q.error} onRetry={q.retry} />;
   if (!q.data) return <Loading />;
@@ -269,7 +291,9 @@ export function WebsiteSummary() {
   }
   const d = q.data as Data;
   const opt = DAILY.find((o) => o.key === metric)!;
-  const launchNote = d.launch.trimmed ? `New website only: figures start when it went live, at ${launchText(d.launch.at)}.` : null;
+  const launchNote: string | null = null; // The header says when the figures start.
+  // For its first four weeks the main question is how the new site compares, so that leads.
+  const young = now - Date.parse(WEBSITE_LAUNCH_AT) < 28 * 86_400_000;
 
   return (
     <div className="space-y-6">
@@ -279,6 +303,7 @@ export function WebsiteSummary() {
           {launchNote}
         </p>
       )}
+      {young && <OldVsNewCard />}
       <Headline d={d} />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -316,7 +341,7 @@ export function WebsiteSummary() {
         </Card>
       </div>
 
-      <OldVsNewCard />
+      {!young && <OldVsNewCard />}
 
       <AboutNumbers
         points={[

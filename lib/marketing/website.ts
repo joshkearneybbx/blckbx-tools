@@ -5,7 +5,7 @@ import { BOT_FILTER_SQL, runHogQL } from '../posthog';
 import type { Period } from '../types';
 import { compared, londonToday, type Compared } from './period';
 import { buildDailyPoints, type DailyPoint } from './daily';
-import { hogTime, launchText, launchWindow } from './launch';
+import { hogTime, launchText, launchWindow, WEBSITE_LAUNCH_AT } from './launch';
 
 export { hogTime, launchText, launchWindow, type LaunchWindow } from './launch';
 
@@ -21,12 +21,9 @@ export { hogTime, launchText, launchWindow, type LaunchWindow } from './launch';
  *   a .faq-toggle button opened            → FAQ opened
  * Paths are matched with patterns, passed as values (never built from user input).
  */
-const DEFAULT_LAUNCH_AT = '2026-11-27T16:00:00Z';
-
 export function websiteConfig() {
   const e = process.env;
-  const raw = e.WEBSITE_LAUNCH_AT ?? '';
-  const launchAt = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$/.test(raw) && !Number.isNaN(Date.parse(raw)) ? new Date(raw).toISOString() : new Date(DEFAULT_LAUNCH_AT).toISOString();
+  const launchAt = WEBSITE_LAUNCH_AT;
   const list = (raw: string | undefined, fallback: string[]) =>
     raw ? raw.split(',').map((x) => x.trim()).filter(Boolean) : fallback;
   return {
