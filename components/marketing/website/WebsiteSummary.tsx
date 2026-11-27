@@ -8,6 +8,7 @@ import type { WebsiteDailyKey, WebsiteEras, WebsiteFigures, WebsiteReport } from
 import type { OLD_SITE_BASELINE } from '@/lib/marketing/baseline';
 import { launchText, WEBSITE_LAUNCH_AT } from '@/lib/marketing/launch';
 import { DailyChart } from '../DailyChart';
+import { EmployersCard } from './EmployersCard';
 import { useMarketing, usePeriod } from '../hooks';
 import { AboutNumbers, Card, DataState, ErrorState, MetricSelect, RankedBarList, Skeleton, StatCard } from '../ui';
 
@@ -286,6 +287,7 @@ export function WebsiteSummary() {
           </button>
         </DataState>
         <OldVsNewCard />
+        <EmployersCard />
       </div>
     );
   }
@@ -321,6 +323,7 @@ export function WebsiteSummary() {
       </div>
 
       <SourcesCard d={d} />
+      <EmployersCard />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card title="Most-read blog posts">

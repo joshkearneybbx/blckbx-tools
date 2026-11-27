@@ -310,3 +310,29 @@ describe('since launch, last week and chosen dates', () => {
     expect(out.label).toBe('x');
   });
 });
+
+describe('sign-ups by employer', () => {
+  it('merges a firm\'s addresses, counts each person once, and credits unnamed payments to the firm visited', async () => {
+    const { summariseEmployers } = await import('@/lib/marketing/employers');
+    const r = summariseEmployers([
+      { person: 'a', slug: 'cliffordchance', paid: false },
+      { person: 'a', slug: 'cliffordchance', paid: true },
+      { person: 'b', slug: 'cliffordchance', paid: false },
+      { person: 'b', slug: 'mckinseyandcompany', paid: false },
+      { person: 'c', slug: 'pwc', paid: false },
+      { person: 'c', slug: 'paymentsuccessful', paid: true },
+      { person: 'd', slug: 'paymentsuccessful', paid: true },
+      { person: 'e', slug: 'asfasd', paid: false },
+      { person: 'f', slug: 'termsconditions', paid: false },
+      { person: 'g', slug: 'default', paid: true },
+    ]);
+    expect(r.rows.map((x) => [x.name, x.visited, x.members])).toEqual([
+      ['Clifford Chance', 2, 1],
+      ['PwC', 1, 1],
+      ['McKinsey', 1, 0],
+      ['General joining link (no firm)', 1, 1],
+      ['Other addresses (tests or typos)', 1, 0],
+    ]);
+    expect(r.firmNotRecorded).toBe(1);
+  });
+});
