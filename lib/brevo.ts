@@ -312,6 +312,8 @@ export interface Unsubscriber {
   name: string | null;
   /** Lists they have left. */
   lists: string[];
+  /** Lists they are on in Brevo (where they came from). */
+  onLists?: string[];
 }
 
 /** Minimal CSV parser (Brevo exports: quoted fields, comma or semicolon separated). */
@@ -395,13 +397,15 @@ export async function getCampaignUnsubscribers(id: number, timeoutMs = 25_000): 
   const out: Unsubscriber[] = [];
   for (const p of people.slice(0, 50)) {
     let lists: string[] = [];
+    let onLists: string[] = [];
     try {
-      const c = await brevo<{ listUnsubscribed?: number[]; emailBlacklisted?: boolean; attributes?: Record<string, unknown> }>(
+      const c = await brevo<{ listIds?: number[]; listUnsubscribed?: number[]; emailBlacklisted?: boolean; attributes?: Record<string, unknown> }>(
         `/contacts/${encodeURIComponent(p.email)}`
       );
       lists = (c.listUnsubscribed ?? []).map((l) => listNames.get(l) ?? `List ${l}`);
       // Unsubscribing from a campaign sent to segments blocks all marketing email rather than one list.
       if (!lists.length && c.emailBlacklisted) lists = ['All BlckBx emails'];
+      onLists = (c.listIds ?? []).map((l) => listNames.get(l) ?? `List ${l}`);
       // Names are no longer in the export; take them from the contact's own record.
       if (!p.name) {
         const a = c.attributes ?? {};
@@ -411,7 +415,7 @@ export async function getCampaignUnsubscribers(id: number, timeoutMs = 25_000): 
     } catch {
       /* contact deleted since; keep the row without lists */
     }
-    out.push({ ...p, lists });
+    out.push({ ...p, lists, onLists });
   }
   return out;
 }

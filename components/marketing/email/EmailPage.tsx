@@ -84,6 +84,7 @@ function Unsubscribers({ id, count }: { id: number; count: number }) {
             <li key={p.email} className="py-2.5">
               <span className="font-medium text-ink">{p.name ?? p.email}</span>
               {p.name && <span className="block break-all text-[13px] text-sand-800">{p.email}</span>}
+              {p.onLists && p.onLists.length > 0 && <span className="block text-[13px] text-grey-800">On: {p.onLists.join(', ')}</span>}
               <span className="block text-[13px] text-grey-800">{p.lists.length ? `Left: ${p.lists.join(', ')}` : 'Which list they left is not known'}</span>
             </li>
           ))}
