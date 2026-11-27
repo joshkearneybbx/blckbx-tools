@@ -502,12 +502,28 @@ export function londonMonth(iso: string): string {
   return `${parts.find((p) => p.type === 'year')?.value}-${parts.find((p) => p.type === 'month')?.value}`;
 }
 
-/** New Brevo contacts per UK calendar month. Contacts deleted since are not counted. */
-export async function getBrevoContactsByMonth(start: string): Promise<Map<string, number>> {
-  const counts = new Map<string, number>();
+/** A day with at least this many new contacts is treated as a list being imported, not people signing up. */
+export const BULK_IMPORT_DAY = 100;
+
+/** New Brevo contacts per UK calendar month, plus the days when a large batch was added at once. Deleted contacts are not counted. */
+export async function getBrevoContactsByMonth(start: string): Promise<{ months: Map<string, number>; bulkDays: { day: string; contacts: number }[] }> {
+  const months = new Map<string, number>();
+  const days = new Map<string, number>();
   for (const c of await contactsCreatedSince(start)) {
     const month = londonMonth(c.createdAt);
-    counts.set(month, (counts.get(month) ?? 0) + 1);
+    months.set(month, (months.get(month) ?? 0) + 1);
+    const day = c.createdAt.slice(0, 10);
+    days.set(day, (days.get(day) ?? 0) + 1);
   }
-  return counts;
+  const bulkDays = [...days.entries()]
+    .filter(([, n]) => n >= BULK_IMPORT_DAY)
+    .map(([day, contacts]) => ({ day, contacts }))
+    .sort((a, b) => a.day.localeCompare(b.day));
+  return { months, bulkDays };
+}
+
+/** The day Brevo's oldest remaining contact was added: when BlckBx started recording contacts in Brevo. */
+export async function getBrevoDataStart(): Promise<string | null> {
+  const page = await brevo<{ contacts?: RawContact[] }>(`/contacts?limit=1&offset=0&sort=asc`);
+  return page.contacts?.[0]?.createdAt.slice(0, 10) ?? null;
 }

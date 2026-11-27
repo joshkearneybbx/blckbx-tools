@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis, type XAxisTickContentProps } from 'recharts';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Info } from 'lucide-react';
 import { formatCount } from '@/lib/marketing/compare';
 import { TREND_METRICS, type TrendMetric, type TrendPoint, type TrendResponse } from '@/lib/marketing/trendPoints';
 import { useMarketing } from '../hooks';
@@ -99,7 +99,14 @@ function Chart({ data }: { data: Extract<TrendResponse, { connected: true }> }) 
               height={40}
               tick={(props: XAxisTickContentProps) => <MonthTick {...props} points={points} />}
             />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={44} tick={{ fill: SAND_700, fontSize: 12 }} />
+            <YAxis
+              allowDecimals={false}
+              tickLine={false}
+              axisLine={false}
+              width={Math.max(...points.map((p) => p.value ?? 0)) >= 1000 ? 56 : 44}
+              tickFormatter={(v: number) => formatCount(v)}
+              tick={{ fill: SAND_700, fontSize: 12 }}
+            />
             <Tooltip cursor={{ fill: '#efece6' }} content={<ChartTooltip unit={data.unit} />} />
             <Bar dataKey="value" name={data.label} radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={false}>
               {points.map((p) => (
@@ -131,6 +138,17 @@ function Chart({ data }: { data: Extract<TrendResponse, { connected: true }> }) 
         </span>
         {points.find((p) => p.note)?.note && <span>{points.find((p) => p.note)!.note}</span>}
       </div>
+
+      {data.notes.length > 1 && (
+        <ul className="mt-3 space-y-1 text-[13px] leading-[18px] text-grey-800">
+          {data.notes.slice(1).map((n) => (
+            <li key={n} className="flex gap-2">
+              <Info aria-hidden size={15} className="mt-px shrink-0 text-sand-800" />
+              {n}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <details className="group mt-3 text-[14px]">
         <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-ink underline decoration-sand-400 underline-offset-4">
@@ -193,7 +211,10 @@ export function TrendCard({ connected }: { connected: Connected | undefined }) {
   return (
     <Card title="Sign-ups over time" action={<MetricSelect value={metric ?? 'members'} onChange={setChosen} />}>
       <p className="-mt-2 mb-4 text-[14px] leading-5 text-grey-800">
-        {meta.label} each month ({meta.source}). The last six full months, plus this month so far.
+        {meta.label} each month ({meta.source}).{' '}
+        {q.data?.connected && q.data.points.length > 7
+          ? `Since ${q.data.points[0].label}, plus this month so far.`
+          : 'The last six full months, plus this month so far.'}
         {fellBack && ' New paying members will show here first once the website is connected.'}
       </p>
       {q.error ? (

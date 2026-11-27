@@ -1,7 +1,8 @@
 import 'server-only';
+import { formatDateLong } from './compare';
 import { getEnv } from '../env';
 import { getBlckbookReport, type BlckbookReport } from '../blckbook';
-import { getBrevoSignups, getCampaignReport, listSentCampaigns, type CampaignReport, type CampaignSummary } from '../brevo';
+import { getBrevoDataStart, getBrevoSignups, getCampaignReport, listSentCampaigns, type BrevoSignups, type CampaignReport, type CampaignSummary } from '../brevo';
 import { compared, withoutComparison, type Compared, type MarketingPeriod } from './period';
 import { cached } from './respond';
 import { buildMonthlySummary, type MonthlySummary, type SummaryFact } from './summary';
@@ -55,9 +56,20 @@ export function loadBlckbook(p: MarketingPeriod): Promise<BlckbookResult> {
   return cached(`blckbook:${span(p)}`, () => getBlckbookReport(p.current, p.previous)).then((r) => forPeriod(p, r));
 }
 
-export function loadBrevoSignups(p: MarketingPeriod) {
-  if (isDemoMode()) return Promise.resolve(demoBrevoSignups());
-  return cached(`brevo:signups:${span(p)}`, () => getBrevoSignups(p.current, p.previous));
+/**
+ * New Brevo contacts. "Since launch" means since BlckBx started using Brevo (January 2026) for email,
+ * not BlckBook's launch, so `since` says when the count starts.
+ */
+export async function loadBrevoSignups(p: MarketingPeriod): Promise<BrevoSignups & { since: string | null }> {
+  if (isDemoMode()) return { ...demoBrevoSignups(), since: null };
+  if (p.key === 'since_launch') {
+    const start = (await cached('brevo:start', () => getBrevoDataStart())) ?? p.current.start;
+    const r = await cached(`brevo:signups:since:${start}:${p.current.end}`, () =>
+      getBrevoSignups({ start, end: p.current.end }, { start, end: '1970-01-01' })
+    );
+    return { ...r, since: start };
+  }
+  return { ...(await cached(`brevo:signups:${span(p)}`, () => getBrevoSignups(p.current, p.previous))), since: null };
 }
 
 export function loadCampaigns(fresh = false): Promise<CampaignSummary[]> {
@@ -148,6 +160,7 @@ export async function loadSignupLines(p: MarketingPeriod): Promise<SignupLine[]>
     const r = await loadBrevoSignups(p);
     return {
       ...base,
+      ...(r.since ? { source: `Brevo, since ${formatDateLong(r.since)}` } : {}),
       status: 'ok',
       count: compared(r.current, p.comparable ? r.previous : null),
       detail: r.byList.slice(0, 6).map((l) => ({ label: l.listName, count: compared(l.current, p.comparable ? l.previous : null) })),

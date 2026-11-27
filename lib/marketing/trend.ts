@@ -1,11 +1,17 @@
 import 'server-only';
 import { getEnv } from '../env';
 import { getBlckbookDataStart, getBlckbookSignupsByMonth } from '../blckbook';
-import { getBrevoContactsByMonth } from '../brevo';
+import { getBrevoContactsByMonth, getBrevoDataStart } from '../brevo';
+import { formatCount, formatDateLong } from './compare';
 import { trendMonths } from './period';
 import { buildTrendPoints, TREND_METRICS, type TrendMetric, type TrendResponse } from './trendPoints';
 import { getWebsiteDataStart, getWebsiteMonthly, websiteConfig, websiteUnavailableReason } from './website';
 
+
+/** Whole months from one YYYY-MM-DD to another's month. */
+function monthsBetween(from: string, to: string): number {
+  return (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 + Number(to.slice(5, 7)) - Number(from.slice(5, 7));
+}
 
 /** Six completed months plus the current month so far, for one sign-up measure. */
 export async function getTrend(metric: TrendMetric, now: number = Date.now()): Promise<TrendResponse> {
@@ -29,12 +35,20 @@ export async function getTrend(metric: TrendMetric, now: number = Date.now()): P
 
   if (metric === 'newsletter') {
     if (!env.brevo.available) return { ...head, connected: false, reason: "Brevo isn't connected yet." };
-    const counts = await getBrevoContactsByMonth(start);
+    // Email contacts go back to when BlckBx started using Brevo (January 2026), not just six months.
+    const since = (await getBrevoDataStart()) ?? start;
+    const longMonths = trendMonths(Math.max(6, monthsBetween(since, months[months.length - 1].start)), now);
+    const { months: counts, bulkDays } = await getBrevoContactsByMonth(longMonths[0].start);
     return {
       ...head,
       connected: true,
-      points: buildTrendPoints(months, counts, null),
-      notes: ['Counts every new Brevo contact. Contacts deleted since are not included.'],
+      points: buildTrendPoints(longMonths, counts, since),
+      notes: [
+        `Every new Brevo contact since Brevo was first used, on ${formatDateLong(since)}. Contacts deleted since are not included.`,
+        ...bulkDays.map(
+          (b) => `${formatDateLong(b.day)}: ${formatCount(b.contacts)} contacts were added on one day, which looks like a list being imported rather than people signing up.`
+        ),
+      ],
     };
   }
 

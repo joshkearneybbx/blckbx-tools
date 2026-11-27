@@ -294,7 +294,8 @@ function Trend({ d }: { d: ReportData }) {
       ) : (
         <View wrap={false}>
           <Text style={{ marginBottom: 8 }}>
-            {t.data.label} each month: the last six full months and this month so far.
+            {t.data.label} each month:{' '}
+            {t.data.points.length > 7 ? `since ${t.data.points[0].label}, plus this month so far.` : 'the last six full months and this month so far.'}
           </Text>
           {(() => {
             const pts = t.data.points;
@@ -335,6 +336,11 @@ function Trend({ d }: { d: ReportData }) {
             ))}
           </View>
           {t.data.points.find((x) => x.note)?.note ? <Text style={[s.small, { marginTop: 6 }]}>{t.data.points.find((x) => x.note)!.note}.</Text> : null}
+          {t.data.notes.slice(1).map((n) => (
+            <Text key={n} style={[s.small, { marginTop: 3 }]}>
+              {n}
+            </Text>
+          ))}
         </View>
       )}
     </Section>
