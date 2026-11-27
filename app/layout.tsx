@@ -1,17 +1,33 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { AppShell } from "@/components/marketing/AppShell";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+/*
+ * Self-hosted fonts (OFL, from Fontsource), the same files the PDF report embeds.
+ * No request to Google Fonts at build or run time.
+ */
+const cormorant = localFont({
+  src: [
+    { path: "../lib/report/fonts/cormorant-garamond-latin-400-normal.woff", weight: "400", style: "normal" },
+    { path: "../lib/report/fonts/cormorant-garamond-latin-500-normal.woff", weight: "500", style: "normal" },
+    { path: "../lib/report/fonts/cormorant-garamond-latin-600-normal.woff", weight: "600", style: "normal" },
+  ],
   variable: "--font-heading",
+  display: "swap",
+  fallback: ["Georgia", "serif"],
 });
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: [
+    { path: "../lib/report/fonts/inter-latin-400-normal.woff", weight: "400", style: "normal" },
+    { path: "../lib/report/fonts/inter-latin-500-normal.woff", weight: "500", style: "normal" },
+    { path: "../lib/report/fonts/inter-latin-600-normal.woff", weight: "600", style: "normal" },
+    { path: "../lib/report/fonts/inter-latin-700-normal.woff", weight: "700", style: "normal" },
+  ],
   variable: "--font-body",
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
 
 export const metadata: Metadata = {

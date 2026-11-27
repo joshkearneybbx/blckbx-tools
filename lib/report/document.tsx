@@ -518,16 +518,19 @@ function BlckbookSection({ d, first }: { d: ReportData; first: boolean }) {
 
 function SearchSection({ d, first }: { d: ReportData; first: boolean }) {
   const q = d.search!;
-  if (q.state !== 'ok') return <Section title="Google search" breakBefore={first}>{errorNote('Google figures')}</Section>;
-  if (!q.data.connected) return <Section title="Google search" breakBefore={first}><Missing>{q.data.reason}</Missing></Section>;
+  if (q.state !== 'ok') return <Section title="Google search" aside="(main website)" breakBefore={first}>{errorNote('Google figures')}</Section>;
+  if (!q.data.connected) return <Section title="Google search" aside="(main website)" breakBefore={first}><Missing>{q.data.reason}</Missing></Section>;
   const g = q.data;
-  if (!g.windows.current) return <Section title="Google search" breakBefore={first}><Missing>{g.windows.lagNote}</Missing></Section>;
+  if (!g.windows.current) return <Section title="Google search" aside="(main website)" breakBefore={first}><Missing>{g.windows.lagNote}</Missing></Section>;
   const opts = { compareLabel: d.period.compareLabel };
   const comparable = Boolean(g.windows.previous);
   const ch = (c: Compared) => (comparable ? describeCountChange(c.value, c.previous, opts) : null);
   return (
-    <Section title="Google search" breakBefore={first}>
-      {g.windows.lagNote ? <Text style={[s.small, { marginBottom: 6 }]}>{g.windows.lagNote}</Text> : null}
+    <Section title="Google search" aside="(main website)" breakBefore={first}>
+      <Text style={[s.small, { marginBottom: 6 }]}>
+        blckbx.co.uk pages only, as in the launch-day baseline (Activities in London and other subdomains are left out).
+        {g.windows.lagNote ? ` ${g.windows.lagNote}` : ''}
+      </Text>
       <View style={s.tiles}>
         <Tile label="Visits from Google" value={formatCount(g.clicks.value)} change={ch(g.clicks)} />
         <Tile label="Searches for BlckBx" value={formatCount(g.branded.impressions.value)} note="times shown for our name" change={ch(g.branded.impressions)} />
@@ -619,7 +622,7 @@ function limitations(d: ReportData): string[] {
       if (n) out.push(n);
     }
   }
-  if (has('search')) out.push('Google: “times shown” is how often our pages appeared in results, not the number of searches. Figures run about two days behind.');
+  if (has('search')) out.push('Google: main website only (blckbx.co.uk). “Times shown” is how often our pages appeared in results, not the number of searches. Figures run about two days behind.');
   if (has('linkedin')) out.push('LinkedIn: figures come from uploaded exports and only cover uploaded days. New followers do not subtract unfollows.');
   const excluded = REPORT_SECTIONS.filter((k) => !has(k)).map((k) => SECTION_TITLES[k]);
   if (excluded.length) out.push(`Not included in this report: ${excluded.join(', ')}.`);

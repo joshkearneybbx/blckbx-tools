@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { OLD_SITE_BASELINE } from '@/lib/marketing/baseline';
 import { ArrowDown, ArrowUp, Info } from 'lucide-react';
 import {
   countOf,
@@ -11,7 +13,7 @@ import {
   formatPercent,
 } from '@/lib/marketing/compare';
 import type { MarketingPeriod } from '@/lib/marketing/period';
-import type { SearchReport, SearchRow } from '@/lib/marketing/search';
+import type { SearchReport, SearchRow, SearchScope } from '@/lib/marketing/search';
 import type { OpenSeoOverview } from '@/lib/openseo';
 import { DailyChart } from '../DailyChart';
 import { RankingsCard } from './RankingsCard';
@@ -48,6 +50,81 @@ function PlacesChange({ row, compareLabel }: { row: SearchRow; compareLabel: str
       <span aria-hidden>{c.headline.replace(/^(Up|Down) /, '').replace(/ places?$/, '')}</span>
       <span className="sr-only">{c.text}</span>
     </span>
+  );
+}
+
+const SCOPES: { key: SearchScope; label: string; hint: string }[] = [
+  { key: 'main', label: 'Main website', hint: 'blckbx.co.uk pages, the site the new website replaced' },
+  { key: 'all', label: 'All BlckBx sites', hint: 'Also Activities in London, the blog address and other subdomains' },
+];
+
+/** Main website by default; ?scope=all for every blckbx.co.uk site. */
+function useScope(): [SearchScope, (s: SearchScope) => void] {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const scope: SearchScope = params.get('scope') === 'all' ? 'all' : 'main';
+  const set = useCallback(
+    (s: SearchScope) => {
+      const next = new URLSearchParams(params.toString());
+      if (s === 'main') next.delete('scope');
+      else next.set('scope', s);
+      router.replace(`${pathname}${next.size ? `?${next}` : ''}`, { scroll: false });
+    },
+    [params, pathname, router]
+  );
+  return [scope, set];
+}
+
+function ScopeSwitch({ scope, onChange }: { scope: SearchScope; onChange: (s: SearchScope) => void }) {
+  return (
+    <div role="group" aria-label="Which sites to include" className="flex flex-wrap items-center gap-2">
+      {SCOPES.map((o) => (
+        <button
+          key={o.key}
+          type="button"
+          aria-pressed={scope === o.key}
+          title={o.hint}
+          onClick={() => onChange(o.key)}
+          className={`min-h-10 rounded-full border px-4 text-[14px] font-medium ${
+            scope === o.key ? 'border-ink bg-ink text-sand-50' : 'border-sand-300 bg-white text-ink hover:border-sand-700'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+      <span className="text-[13px] text-sand-800">{SCOPES.find((o) => o.key === scope)!.hint}.</span>
+    </div>
+  );
+}
+
+/** The old site's Google figures from launch day, to compare with about four weeks after launch. */
+function BaselineCard() {
+  const g = OLD_SITE_BASELINE.google;
+  return (
+    <Card title="Before the new website">
+      <p className="-mt-2 mb-4 text-[14px] leading-5 text-grey-800">
+        The old site on Google, {g.period}. {OLD_SITE_BASELINE.compareAfter}
+      </p>
+      <dl className="figures grid grid-cols-2 gap-x-6 gap-y-3 @min-[640px]:grid-cols-4">
+        {[
+          ['Visits from Google', formatCount(g.clicks)],
+          ['Times shown', formatCount(g.impressions)],
+          ['Share that led to a visit', formatPercent(g.clickRate)],
+          ['Average position', g.position.toFixed(1)],
+        ].map(([k, v]) => (
+          <div key={k}>
+            <dt className="text-[13px] text-sand-800">{k}</dt>
+            <dd className="font-serif text-[28px] leading-8 text-ink">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <ul className="mt-4 list-disc space-y-1 pl-5 text-[13px] leading-[18px] text-grey-800 marker:text-sand-600">
+        {OLD_SITE_BASELINE.facts.map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 
@@ -240,15 +317,26 @@ function Loading() {
 
 export function GoogleSearchPage() {
   const { ready, query } = usePeriod();
-  const q = useMarketing<SearchReport & { period: MarketingPeriod }>(ready ? `search?${query}` : null);
+  const [scope, setScope] = useScope();
+  const q = useMarketing<SearchReport & { period: MarketingPeriod }>(ready ? `search?${query}&scope=${scope}` : null);
   const [metric, setMetric] = useState<DailyKey>('clicks');
   // OpenSEO doesn't depend on the period: it shows current tracked positions and the latest audit.
   const openseo = useMarketing<OpenSeoOverview>('openseo');
 
-  if (q.error) return <ErrorState what="Google search figures" detail={q.error} onRetry={q.retry} />;
-  if (q.loading || !q.data) return <Loading />;
+  const top = <ScopeSwitch scope={scope} onChange={setScope} />;
+  const wrap = (body: ReactNode) => (
+    <div className="space-y-6">
+      {top}
+      {body}
+      {scope === 'main' && <BaselineCard />}
+    </div>
+  );
+
+  if (q.error && !q.data) return wrap(<ErrorState what="Google search figures" detail={q.error} onRetry={q.retry} />);
+  // A different scope or period than the figures on screen: show loading, not the wrong figures.
+  if (q.loading || !q.data) return wrap(<Loading />);
   if (!q.data.connected) {
-    return (
+    return wrap(
       <DataState kind="not_connected" title="Google Search Console isn't connected yet">
         {q.data.reason}
       </DataState>
@@ -256,7 +344,7 @@ export function GoogleSearchPage() {
   }
   const d = q.data as Data;
   if (!d.windows.current) {
-    return (
+    return wrap(
       <DataState kind="no_data" title="No Google figures for these dates yet">
         {d.windows.lagNote}
       </DataState>
@@ -266,6 +354,7 @@ export function GoogleSearchPage() {
 
   return (
     <div className="space-y-6">
+      {top}
       {d.windows.lagNote && (
         <p className="flex gap-2 text-[14px] leading-[21px] text-grey-800">
           <Info aria-hidden size={16} className="mt-0.5 shrink-0 text-sand-800" />
@@ -293,7 +382,7 @@ export function GoogleSearchPage() {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card title="Where searchers are">
-          <p className="-mt-2 mb-4 text-[14px] leading-5 text-grey-800">Visits from Google by country. Google gives no city or postcode.</p>
+          <p className="-mt-2 mb-4 text-[14px] leading-5 text-grey-800">Visits from Google by country. Google gives no city or postcode, and doesn&apos;t assign every visit a country, so these can add up to less than the total.</p>
           <RankedBarList
             rows={d.countries.filter((c) => c.clicks > 0).map((c) => ({ label: c.name, value: c.clicks, key: c.name }))}
             unit={['visit', 'visits']}
@@ -302,6 +391,8 @@ export function GoogleSearchPage() {
         </Card>
         <RankingsCard q={openseo} />
       </div>
+
+      {scope === 'main' && <BaselineCard />}
 
       <AboutNumbers points={d.notes} />
     </div>

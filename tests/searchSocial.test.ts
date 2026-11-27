@@ -154,3 +154,16 @@ describe('Google search helpers', () => {
     expect(pageLabel('https://activitiesinlondon.blckbx.co.uk/activity/183')).toBe('Activities in London: activity 183');
   });
 });
+
+describe('Google search scope', () => {
+  it('defaults to the main website, matching the launch-day baseline', async () => {
+    const { parseSearchScope, MAIN_SITE_PREFIX } = await import('@/lib/marketing/search');
+    expect(parseSearchScope(null)).toBe('main');
+    expect(parseSearchScope('all')).toBe('all');
+    expect(parseSearchScope('nonsense')).toBe('main');
+    // "contains https://blckbx.co.uk/" matches the main site but no subdomain.
+    expect('https://blckbx.co.uk/services/'.includes(MAIN_SITE_PREFIX)).toBe(true);
+    expect('https://activitiesinlondon.blckbx.co.uk/activity/1'.includes(MAIN_SITE_PREFIX)).toBe(false);
+    expect('https://blog.blckbx.co.uk/x'.includes(MAIN_SITE_PREFIX)).toBe(false);
+  });
+});

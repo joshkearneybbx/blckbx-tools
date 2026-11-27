@@ -66,6 +66,7 @@ export type SearchReport =
   | { connected: false; reason: string }
   | {
       connected: true;
+      scope: SearchScope;
       windows: SearchWindows;
       clicks: Compared;
       impressions: Compared;
@@ -118,13 +119,27 @@ function joinPrevious(cur: GscApiRow[], prev: GscApiRow[] | null, label: (k: str
   });
 }
 
-export async function getSearchReport(period: MarketingPeriod, now: number = Date.now()): Promise<SearchReport> {
+/**
+ * Which pages count. "main" is blckbx.co.uk itself, the site the new website
+ * replaced, matching the launch-day baseline (page contains https://blckbx.co.uk/).
+ * "all" is the whole Search Console property, including every subdomain such as
+ * activitiesinlondon.blckbx.co.uk and blog.blckbx.co.uk.
+ */
+export type SearchScope = 'main' | 'all';
+export const MAIN_SITE_PREFIX = 'https://blckbx.co.uk/';
+
+export function parseSearchScope(raw: string | null | undefined): SearchScope {
+  return raw === 'all' ? 'all' : 'main';
+}
+
+export async function getSearchReport(period: MarketingPeriod, now: number = Date.now(), scope: SearchScope = 'main'): Promise<SearchReport> {
   const env = getEnv();
   if (!env.gsc.available) return { connected: false, reason: "Google Search Console isn't connected yet." };
   const windows = searchWindows(period, now);
   if (!windows.current) {
     return {
       connected: true,
+      scope,
       windows,
       clicks: compared(null, null),
       impressions: compared(null, null),
@@ -140,18 +155,23 @@ export async function getSearchReport(period: MarketingPeriod, now: number = Dat
   }
   const cur = windows.current;
   const prev = windows.previous;
+  const site = scope === 'main' ? [{ dimension: 'page', operator: 'contains', expression: MAIN_SITE_PREFIX }] : [];
+  // Searches for BlckBx are counted across the whole property in both views. Filtering by page
+  // switches Google to counting each page shown, so one brand search with sitelinks would count
+  // several times (2,066 against 812 searches in the 28 days to 26 November).
   const brand = [{ dimension: 'query', operator: 'includingRegex', expression: brandRegex(env.brandTerms) }];
+  const all = site.length ? site : undefined;
 
   const [byDay, prevByDay, brandByDay, prevBrandByDay, queries, prevQueries, pages, prevPages, countries] = await Promise.all([
-    gscQuery({ dimensions: ['date'], period: cur, rowLimit: 500 }),
-    prev ? gscQuery({ dimensions: ['date'], period: prev, rowLimit: 500 }) : null,
+    gscQuery({ dimensions: ['date'], filters: all, period: cur, rowLimit: 500 }),
+    prev ? gscQuery({ dimensions: ['date'], filters: all, period: prev, rowLimit: 500 }) : null,
     gscQuery({ dimensions: ['date'], filters: brand, period: cur, rowLimit: 500 }),
     prev ? gscQuery({ dimensions: ['date'], filters: brand, period: prev, rowLimit: 500 }) : null,
-    gscQuery({ dimensions: ['query'], period: cur, rowLimit: 250 }),
-    prev ? gscQuery({ dimensions: ['query'], period: prev, rowLimit: 1000 }) : null,
-    gscQuery({ dimensions: ['page'], period: cur, rowLimit: 250 }),
-    prev ? gscQuery({ dimensions: ['page'], period: prev, rowLimit: 1000 }) : null,
-    gscQuery({ dimensions: ['country'], period: cur, rowLimit: 50 }),
+    gscQuery({ dimensions: ['query'], filters: all, period: cur, rowLimit: 250 }),
+    prev ? gscQuery({ dimensions: ['query'], filters: all, period: prev, rowLimit: 1000 }) : null,
+    gscQuery({ dimensions: ['page'], filters: all, period: cur, rowLimit: 250 }),
+    prev ? gscQuery({ dimensions: ['page'], filters: all, period: prev, rowLimit: 1000 }) : null,
+    gscQuery({ dimensions: ['country'], filters: all, period: cur, rowLimit: 50 }),
   ]);
 
   const t = totals(byDay);
@@ -177,6 +197,7 @@ export async function getSearchReport(period: MarketingPeriod, now: number = Dat
 
   return {
     connected: true,
+    scope,
     windows,
     clicks: compared(t.clicks, pt?.clicks ?? null),
     impressions: compared(t.impressions, pt?.impressions ?? null),
@@ -194,9 +215,11 @@ export async function getSearchReport(period: MarketingPeriod, now: number = Dat
       .slice(0, 8),
     notes: [
       'Times shown is how often a page appeared in Google results. It is not the number of searches made.',
-      'Searches for BlckBx count the times we were shown for searches containing our name or a common misspelling. Google hides some rare searches for privacy, so this is a minimum.',
+      'Searches for BlckBx count the times we were shown for searches containing our name or a common misspelling, across every BlckBx site in both views. Google hides some rare searches for privacy, so this is a minimum.',
       'Average position: 1 is the top result, so a lower number is better. It is an average across all searches, not a fixed ranking.',
-      'Covers every blckbx.co.uk address, including the blog and other subdomains.',
+      scope === 'main'
+        ? 'Main website only: blckbx.co.uk pages, the same as the launch-day baseline. Activities in London and other subdomains are left out.'
+        : 'All blckbx.co.uk sites, including Activities in London, the blog address and other subdomains.',
     ],
   };
 }

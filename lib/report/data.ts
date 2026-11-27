@@ -81,7 +81,8 @@ export function withoutPeople(b: BlckbookResult): BlckbookResult {
 export async function loadReportData(opts: ReportOptions): Promise<ReportData> {
   const p = opts.period;
   const has = (s: ReportSection) => opts.include.includes(s);
-  const searchKey = `search:${p.current.start}:${p.current.end}:${p.comparable ? p.previous.start : '-'}`;
+  // Reports use the main website, matching the launch-day baseline.
+  const searchKey = `search:main:${p.current.start}:${p.current.end}:${p.comparable ? p.previous.start : '-'}`;
 
   const wantEras = has('website') && !isDemoMode() && !websiteUnavailableReason();
   const [summary, signups, trend, website, email, blckbook, search, linkedin, websiteEras] = await Promise.all([
@@ -91,7 +92,7 @@ export async function loadReportData(opts: ReportOptions): Promise<ReportData> {
     has('website') ? settle(loadWebsite(p), 'website') : undefined,
     has('email') ? settle(loadEmail(null), 'email') : undefined,
     has('blckbook') ? settle(loadBlckbook(p).then(withoutPeople), 'blckbook') : undefined,
-    has('search') ? settle(cached(searchKey, () => getSearchReport(p)), 'search') : undefined,
+    has('search') ? settle(cached(searchKey, () => getSearchReport(p, Date.now(), 'main')), 'search') : undefined,
     has('linkedin')
       ? settle<LinkedinReport | { connected: false; reason: string }>(
           isDbAvailable()
