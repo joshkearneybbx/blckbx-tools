@@ -80,12 +80,16 @@ export type EmailResult =
       previousReport: CampaignReport | null;
     };
 
+/** Emails delivered to fewer people than this are treated as tests and not used for comparisons. */
+export const MIN_COMPARABLE_SEND = 20;
+
 export async function loadEmail(requested: number | null, fresh = false): Promise<EmailResult> {
   if (!isDemoMode() && !getEnv().brevo.available) return { connected: false };
   const campaigns = await loadCampaigns(fresh);
   const idx = Math.max(0, requested === null ? 0 : campaigns.findIndex((c) => c.id === requested));
   const id = campaigns[idx]?.id;
-  const beforeId = campaigns[idx + 1]?.id;
+  // Compare with the previous real send, skipping test sends to a handful of people.
+  const beforeId = campaigns.slice(idx + 1).find((c) => !c.stats || c.stats.delivered >= MIN_COMPARABLE_SEND)?.id;
   const [report, previousReport] = await Promise.all([
     id ? loadCampaignReport(id, fresh) : null,
     // A failed comparison should not hide the selected email.

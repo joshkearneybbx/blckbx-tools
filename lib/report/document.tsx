@@ -208,7 +208,7 @@ function Cover({ d }: { d: ReportData }) {
       </View>
       <View style={{ marginTop: 16 }}>
         <Text style={s.eyebrow}>{monthly ? 'Monthly marketing report' : 'Marketing report'}</Text>
-        <Text style={s.title}>{p.key === 'last_month' ? p.label : p.key === 'custom' ? 'Chosen dates' : p.label}</Text>
+        <Text style={s.title}>{p.key === 'since_launch' ? 'Since BlckBook launched' : p.key === 'custom' ? 'Chosen dates' : p.label}</Text>
         <Text style={s.sub}>
           {p.rangeText}
           {p.partial ? ' (so far)' : ''} · {p.comparable ? `Compared with ${p.compareRangeText}` : 'Running totals, so there is no comparison'}

@@ -55,6 +55,8 @@ interface RawStats {
   hardBounces?: number;
   uniqueViews?: number;
   trackableViews?: number;
+  /** Opens by Apple Mail's privacy protection, which opens every email automatically. */
+  appleMppOpens?: number;
   unsubscriptions?: number;
   viewed?: number;
 }
@@ -66,7 +68,7 @@ export interface RawCampaign {
   sentDate?: string;
   scheduledAt?: string;
   htmlContent?: string;
-  recipients?: { lists?: number[] };
+  recipients?: { lists?: number[]; segments?: number[] };
   statistics?: {
     globalStats?: RawStats;
     campaignStats?: RawStats[];
@@ -120,6 +122,10 @@ export interface CampaignReport {
   complaints: number;
   links: CampaignLink[];
   byList: CampaignListBreakdown[];
+  /** Names of the lists and segments it was sent to. */
+  audience: string[];
+  /** Opens that were Apple Mail opening the email automatically, not a person. */
+  appleOpens: number;
 }
 
 export interface CampaignSummary {
@@ -127,6 +133,8 @@ export interface CampaignSummary {
   name: string;
   subject: string;
   sentAt: string | null;
+  /** Headline figures from the campaign list, when Brevo includes them. */
+  stats?: { delivered: number; openRate: number | null; clickRate: number | null; unsubscribes: number };
 }
 
 const n = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
@@ -185,7 +193,7 @@ function isHousekeepingLink(url: string): boolean {
   return /unsubscribe|\[(UNSUBSCRIBE|MIRROR)\]|\{\{\s*(unsubscribe|mirror)/i.test(url);
 }
 
-export function normaliseCampaign(raw: RawCampaign, listNames: Map<number, string>): CampaignReport {
+export function normaliseCampaign(raw: RawCampaign, listNames: Map<number, string>, segmentNames: Map<number, string> = new Map()): CampaignReport {
   const perList = raw.statistics?.campaignStats ?? [];
   const global = raw.statistics?.globalStats;
   // globalStats is sometimes all zeros; fall back to summing the per-list rows.
@@ -222,6 +230,11 @@ export function normaliseCampaign(raw: RawCampaign, listNames: Map<number, strin
     bounces: pick('softBounces') + pick('hardBounces'),
     complaints: pick('complaints'),
     links,
+    audience: [
+      ...(raw.recipients?.lists ?? []).map((id) => listNames.get(id) ?? `List ${id}`),
+      ...(raw.recipients?.segments ?? []).map((id) => segmentNames.get(id) ?? `Segment ${id}`),
+    ],
+    appleOpens: global && n(global.delivered) > 0 ? n(global.appleMppOpens) : 0,
     byList: perList
       .filter((s) => typeof s.listId === 'number')
       .map((s) => ({
@@ -254,14 +267,42 @@ export async function listSentCampaigns(limit = 12): Promise<CampaignSummary[]> 
     `/emailCampaigns?status=sent&limit=50&offset=0&sort=desc&excludeHtmlContent=true&statistics=globalStats`
   );
   return (page.campaigns ?? [])
-    .map((c) => ({ id: c.id, name: c.name, subject: c.subject ?? '', sentAt: c.sentDate ?? c.scheduledAt ?? null }))
+    .map((c) => {
+      const g = c.statistics?.globalStats;
+      const delivered = n(g?.delivered);
+      return {
+        id: c.id,
+        name: c.name,
+        subject: c.subject ?? '',
+        sentAt: c.sentDate ?? c.scheduledAt ?? null,
+        ...(g
+          ? { stats: { delivered, openRate: rate(n(g.uniqueViews), delivered), clickRate: rate(n(g.uniqueClicks), delivered), unsubscribes: n(g.unsubscriptions) } }
+          : {}),
+      };
+    })
     .sort((a, b) => (b.sentAt ?? '').localeCompare(a.sentAt ?? ''))
     .slice(0, limit);
 }
 
+/** Segment id → name (campaigns are often sent to segments rather than lists). */
+export async function getSegmentNames(): Promise<Map<number, string>> {
+  const page = await brevo<{ segments?: { id: number; segmentName?: string; name?: string }[] }>(`/contacts/segments?limit=50&offset=0`);
+  return new Map((page.segments ?? []).map((s) => [s.id, s.segmentName ?? s.name ?? `Segment ${s.id}`]));
+}
+
+/**
+ * Brevo returns a campaign's figures only when asked for them by name, and one kind per request:
+ * totals (globalStats) and clicks per link (linksStats) come from two calls, merged here.
+ */
 export async function getCampaignReport(id: number): Promise<CampaignReport> {
-  const [raw, listNames] = await Promise.all([brevo<RawCampaign>(`/emailCampaigns/${id}`), getListNames()]);
-  return normaliseCampaign(raw, listNames);
+  const [totals, links, listNames, segmentNames] = await Promise.all([
+    brevo<RawCampaign>(`/emailCampaigns/${id}?statistics=globalStats`),
+    brevo<RawCampaign>(`/emailCampaigns/${id}?statistics=linksStats&excludeHtmlContent=true`),
+    getListNames(),
+    getSegmentNames().catch(() => new Map<number, string>()),
+  ]);
+  const raw: RawCampaign = { ...totals, statistics: { ...totals.statistics, linksStats: links.statistics?.linksStats } };
+  return normaliseCampaign(raw, listNames, segmentNames);
 }
 
 // ---------------------------------------------------------------- unsubscribers
@@ -341,21 +382,32 @@ export async function getCampaignUnsubscribers(id: number, timeoutMs = 25_000): 
   const listNames = await getListNames();
   const people = rows
     .map((r) => {
-      const email = r.EMAIL ?? r['EMAIL ADDRESS'] ?? r.CONTACT ?? '';
+      // Brevo's export calls the address Email_ID (EMAIL in older exports).
+      const email = (r.EMAIL_ID ?? r.EMAIL ?? r['EMAIL ADDRESS'] ?? r.CONTACT ?? '').trim();
       const name = [r.FIRSTNAME ?? r.PRENOM ?? r['FIRST NAME'], r.LASTNAME ?? r.NOM ?? r['LAST NAME']]
         .filter(Boolean)
         .join(' ');
-      return { email, name: name || null };
+      return { email, name: (name || null) as string | null };
     })
-    .filter((p) => p.email);
+    .filter((p) => p.email.includes('@'));
 
   // Which lists each person left; kept small so this stays quick.
   const out: Unsubscriber[] = [];
   for (const p of people.slice(0, 50)) {
     let lists: string[] = [];
     try {
-      const c = await brevo<{ listUnsubscribed?: number[] }>(`/contacts/${encodeURIComponent(p.email)}`);
+      const c = await brevo<{ listUnsubscribed?: number[]; emailBlacklisted?: boolean; attributes?: Record<string, unknown> }>(
+        `/contacts/${encodeURIComponent(p.email)}`
+      );
       lists = (c.listUnsubscribed ?? []).map((l) => listNames.get(l) ?? `List ${l}`);
+      // Unsubscribing from a campaign sent to segments blocks all marketing email rather than one list.
+      if (!lists.length && c.emailBlacklisted) lists = ['All BlckBx emails'];
+      // Names are no longer in the export; take them from the contact's own record.
+      if (!p.name) {
+        const a = c.attributes ?? {};
+        const name = [a.FIRSTNAME ?? a.PRENOM, a.LASTNAME ?? a.NOM].filter((x) => typeof x === 'string' && x.trim()).join(' ');
+        if (name) p.name = name;
+      }
     } catch {
       /* contact deleted since; keep the row without lists */
     }

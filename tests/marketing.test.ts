@@ -271,3 +271,11 @@ describe('new website launch', () => {
     expect(launchText(at)).toBe('4pm on 27 November 2026');
   });
 });
+
+describe('Brevo unsubscribe export', () => {
+  it('reads the address from the current export format (Email_ID, semicolons)', async () => {
+    const { parseCsv } = await import('@/lib/brevo');
+    const rows = parseCsv('Campaign ID;Campaign Name;Email_ID;Unsubscribe_Date\n203;Eurostar;a@example.com;2026-11-27\n');
+    expect(rows[0].EMAIL_ID).toBe('a@example.com');
+  });
+});

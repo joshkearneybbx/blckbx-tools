@@ -153,6 +153,8 @@ export function demoCampaignReport(id: number): CampaignReport {
     unsubscribeRate: unsubs / delivered,
     bounces: 6,
     complaints: 0,
+    audience: ['Clients with children', 'Clients without children'],
+    appleOpens: latest ? 310 : 270,
     links: [
       { url: 'https://blckbx.co.uk/join/', label: 'Become a member', clicks: latest ? 28 : 19 },
       { url: 'https://blckbx.co.uk/blog/example/', label: 'Read the guide', clicks: latest ? 22 : 17 },
