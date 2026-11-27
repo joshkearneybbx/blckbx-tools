@@ -9,6 +9,7 @@ import { isStrikingDistance } from './classify';
 import { expectedCtr, iceScore } from './opportunity.config';
 import { isBlogPath, normalizePath } from './paths';
 import { getEnv } from './env';
+import { MAIN_SITE_PREFIX } from './marketing/search';
 
 export interface OpportunityCandidate {
   pagePath: string | null;
@@ -33,8 +34,8 @@ function candidatesToStrikingDistance(
     .map((r) => ({
       pagePath: null,
       category: 'seo' as const,
-      title: `Improve content and title for query "${r.query}"`,
-      hypothesis: `If we deepen content and internal links for "${r.query}", then organic clicks will improve because it already ranks ${r.position.toFixed(1)} with ${Math.round(r.impressions)} impressions.`,
+      title: `Get onto Google's first page for "${r.query}"`,
+      hypothesis: `We're close: on average we're in position ${r.position.toFixed(1)} for this search, and Google showed us ${Math.round(r.impressions)} times. Adding more useful detail to the page and linking to it from other pages could move it onto the first page and bring more visits.`,
       evidence: { rule: 'striking_distance', query: r.query, position: r.position, impressions: r.impressions, clicks: r.clicks },
       impact: 3,
       confidence: 3,
@@ -49,8 +50,8 @@ function candidatesLowCtr(rows: { query: string; position: number; impressions: 
     .map((r) => ({
       pagePath: null,
       category: 'cro' as const,
-      title: `Rewrite title and meta for query "${r.query}"`,
-      hypothesis: `If we rewrite the title and meta description for "${r.query}", then CTR will improve because CTR is ${(r.ctr * 100).toFixed(1)}% vs an expected ${(expectedCtr(r.position) * 100).toFixed(1)}% at position ${r.position.toFixed(1)}.`,
+      title: `Make our Google listing more tempting for "${r.query}"`,
+      hypothesis: `Only ${(r.ctr * 100).toFixed(1)}% of people who saw us for this search clicked, against about ${(expectedCtr(r.position) * 100).toFixed(1)}% we'd expect at position ${r.position.toFixed(1)}. A clearer page title and description could win more of those clicks.`,
       evidence: { rule: 'low_ctr', query: r.query, position: r.position, ctr: r.ctr, expectedCtr: expectedCtr(r.position), impressions: r.impressions },
       impact: 3,
       confidence: 4,
@@ -72,8 +73,8 @@ function candidatesTrafficNoConversion(rows: { path: string; readers: number | n
     .map((r) => ({
       pagePath: normalizePath(r.path),
       category: 'cro' as const,
-      title: `Add or improve the CTA on ${normalizePath(r.path)}`,
-      hypothesis: `If we add or improve the CTA on ${normalizePath(r.path)}, then signups will improve because it gets top-20% traffic but its reader-to-signup rate is ${((r.readerToSignupRate ?? 0) * 100).toFixed(1)}%.`,
+      title: `Add a clearer next step on ${normalizePath(r.path)}`,
+      hypothesis: `This is one of our most-read pages, but only ${((r.readerToSignupRate ?? 0) * 100).toFixed(1)}% of its readers go on to sign up. A clear button or link to the next step could turn more readers into members.`,
       evidence: { rule: 'traffic_no_conversion', readers: r.readers, readerToSignupRate: r.readerToSignupRate },
       impact: 4,
       confidence: 3,
@@ -92,8 +93,8 @@ function candidatesFunnelLeak(
     {
       pagePath: null,
       category: 'cro' as const,
-      title: `Investigate funnel leak: ${cur.largestDrop.from} → ${cur.largestDrop.to}`,
-      hypothesis: `If we investigate the ${cur.largestDrop.from} → ${cur.largestDrop.to} step, then conversion will improve because its drop grew ${grew.toFixed(1)} points vs the previous period.`,
+      title: `Find out why people stop between "${cur.largestDrop.from}" and "${cur.largestDrop.to}"`,
+      hypothesis: `More people are dropping out at this step of joining than before (${grew.toFixed(1)} percentage points more than the period before). Fixing what puts them off could bring more members.`,
       evidence: {
         rule: 'funnel_leak',
         from: cur.largestDrop.from,
@@ -118,8 +119,8 @@ function candidatesDecayingPosts(
     .map((r) => ({
       pagePath: normalizePath(r.page),
       category: 'content' as const,
-      title: `Refresh decaying post ${normalizePath(r.page)}`,
-      hypothesis: `If we refresh ${normalizePath(r.page)}, then organic clicks will recover because clicks fell from ${r.prevClicks} to ${r.clicks} vs the previous period.`,
+      title: `Update the blog post ${normalizePath(r.page)}`,
+      hypothesis: `Visits from Google fell from ${r.prevClicks} to ${r.clicks}. Bringing the post up to date could win them back.`,
       evidence: { rule: 'decaying_post', clicks: r.clicks, prevClicks: r.prevClicks },
       impact: 3,
       confidence: 3,
@@ -134,8 +135,8 @@ function candidatesContentGap(rows: { query: string; impressions: number; positi
     .map((r) => ({
       pagePath: null,
       category: 'content' as const,
-      title: `Cover the content gap for "${r.query}"`,
-      hypothesis: `If we publish or extend content for "${r.query}", then impressions will convert to clicks because it gets ${Math.round(r.impressions)} impressions with no page ranking above position 20.`,
+      title: `Write about "${r.query}"`,
+      hypothesis: `Google showed us ${Math.round(r.impressions)} times for this search, but none of our pages is in the top 20 results. A page that answers it properly could start bringing visits.`,
       evidence: { rule: 'content_gap', query: r.query, impressions: r.impressions, position: r.position },
       impact: 4,
       confidence: 3,
@@ -153,8 +154,9 @@ export async function generateCandidates(): Promise<OpportunityCandidate[]> {
   const isBlog = (p: string) => isBlogPath(p, env.blogPathPrefix, env.blogHosts);
 
   const [queries, pages, funnel, blog] = await Promise.all([
-    getGscQueries(28),
-    getGscPages(28),
+    // Main website only: the Search Console property also covers Activities in London and other BlckBx sites.
+    getGscQueries(28, { pageContains: MAIN_SITE_PREFIX }),
+    getGscPages(28, { pageContains: MAIN_SITE_PREFIX }),
     getFunnel(28),
     getBlogAnalytics(28),
   ]);

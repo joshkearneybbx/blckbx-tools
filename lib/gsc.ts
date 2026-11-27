@@ -2,8 +2,8 @@ import 'server-only';
 import { google } from 'googleapis';
 import { getEnv } from './env';
 import { countryName } from './countries';
-import { getRanges } from './dateRange';
-import type { Period, Periodized, RangeParam } from './types';
+import { getRanges, rangeInfo } from './dateRange';
+import type { Period, Periodized, RangeInput } from './types';
 import { mockGscQuery, mockGscTotals } from './mock/gscMock';
 
 export interface GscApiRow {
@@ -90,7 +90,7 @@ function totals(rows: GscApiRow[]) {
   };
 }
 
-export async function getGscKpis(range: RangeParam) {
+export async function getGscKpis(range: RangeInput) {
   const env = getEnv();
   const windows = getRanges(range).gsc;
   const spark = env.mockGsc
@@ -107,10 +107,10 @@ export async function getGscKpis(range: RangeParam) {
       ? Promise.resolve(mockGscTotals(windows.previous.start, windows.previous.end))
       : gscQuery({ dimensions: ['date'], period: windows.previous, rowLimit: 90 }).then(totals),
   ]);
-  return { current: { ...cur, spark }, previous: prev, range: { days: range as RangeParam } };
+  return { current: { ...cur, spark }, previous: prev, range: rangeInfo(range, 'gsc') };
 }
 
-export async function getGscTraffic(range: RangeParam): Promise<
+export async function getGscTraffic(range: RangeInput): Promise<
   Periodized<{ daily: { date: string; clicks: number; impressions: number }[] }>
 > {
   const windows = getRanges(range).gsc;
@@ -121,7 +121,7 @@ export async function getGscTraffic(range: RangeParam): Promise<
   return {
     current: { daily: cur.map((r) => ({ date: r.keys[0], clicks: r.clicks, impressions: r.impressions })) },
     previous: { daily: prev.map((r) => ({ date: r.keys[0], clicks: r.clicks, impressions: r.impressions })) },
-    range: { days: range as RangeParam },
+    range: rangeInfo(range, 'gsc'),
   };
 }
 
@@ -136,14 +136,18 @@ export interface GscQueryMetrics {
   prevPosition: number;
 }
 
-export async function getGscQueries(range: RangeParam): Promise<{
+export async function getGscQueries(
+  range: RangeInput,
+  opts: { pageContains?: string } = {}
+): Promise<{
   rows: GscQueryMetrics[];
-  range: { days: RangeParam; note: string };
+  range: { days: number; compare: boolean; note: string };
 }> {
   const windows = getRanges(range).gsc;
+  const filters = opts.pageContains ? [{ dimension: 'page', operator: 'contains', expression: opts.pageContains }] : undefined;
   const [cur, prev] = await Promise.all([
-    gscQuery({ dimensions: ['query'], period: windows.current, rowLimit: 250 }),
-    gscQuery({ dimensions: ['query'], period: windows.previous, rowLimit: 250 }),
+    gscQuery({ dimensions: ['query'], filters, period: windows.current, rowLimit: 250 }),
+    gscQuery({ dimensions: ['query'], filters, period: windows.previous, rowLimit: 250 }),
   ]);
   const prevMap = new Map(prev.map((r) => [r.keys[0], r]));
   const rows = cur.map((r) => {
@@ -161,7 +165,7 @@ export async function getGscQueries(range: RangeParam): Promise<{
   });
   return {
     rows,
-    range: { days: range as RangeParam, note: 'Search Console data lags about two days.' },
+    range: { ...rangeInfo(range, 'gsc'), note: 'Search Console data lags about two days.' },
   };
 }
 
@@ -177,9 +181,9 @@ export interface GscPageMetrics {
 }
 
 export async function getGscPages(
-  range: RangeParam,
+  range: RangeInput,
   opts: { pageContains?: string } = {}
-): Promise<{ rows: GscPageMetrics[]; range: { days: RangeParam; note: string } }> {
+): Promise<{ rows: GscPageMetrics[]; range: { days: number; compare: boolean; note: string } }> {
   const windows = getRanges(range).gsc;
   const filters = opts.pageContains
     ? [{ dimension: 'page', operator: 'contains', expression: opts.pageContains }]
@@ -204,7 +208,7 @@ export async function getGscPages(
   });
   return {
     rows,
-    range: { days: range as RangeParam, note: 'Search Console data lags about two days.' },
+    range: { ...rangeInfo(range, 'gsc'), note: 'Search Console data lags about two days.' },
   };
 }
 
@@ -222,10 +226,10 @@ export interface GscCountryMetrics {
  * Where people search from. Search Console reports this per country only —
  * there is no city or postcode dimension, and no per-person data.
  */
-export async function getGscCountries(range: RangeParam): Promise<{
+export async function getGscCountries(range: RangeInput): Promise<{
   rows: GscCountryMetrics[];
   totals: { clicks: number; prevClicks: number };
-  range: { days: RangeParam; note: string };
+  range: { days: number; compare: boolean; note: string };
 }> {
   const windows = getRanges(range).gsc;
   const [cur, prev] = await Promise.all([
@@ -252,13 +256,13 @@ export async function getGscCountries(range: RangeParam): Promise<{
       prevClicks: rows.reduce((n, r) => n + r.prevClicks, 0),
     },
     range: {
-      days: range as RangeParam,
+      ...rangeInfo(range, 'gsc'),
       note: 'Country is the searcher\'s country as Google reports it. Google has no city or postcode breakdown, and reports no individuals.',
     },
   };
 }
 
 /** Used by blog.ts for the join. */
-export async function getGscBlogPages(range: RangeParam, blogPathPrefix: string) {
+export async function getGscBlogPages(range: RangeInput, blogPathPrefix: string) {
   return getGscPages(range, { pageContains: blogPathPrefix });
 }

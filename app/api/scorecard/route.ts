@@ -25,11 +25,12 @@ export async function GET(request: Request) {
         ? new Map(posthog.rows.map((r) => [normalizePath(r.path), { visitors: r.visitors, ctaClicks: r.ctaClicks }]))
         : null;
     const hosts = getEnv().websiteHosts;
-    const rows = buildScorecard(gsc.rows, openseo?.audit?.byPath ?? null, posthogByPath, hosts);
+    const rows = buildScorecard(gsc.rows, openseo?.audit?.byPath ?? null, posthogByPath, hosts, gsc.range.compare);
     return Response.json({
       rows,
       sources: { openseo: Boolean(openseo?.audit), posthog: Boolean(posthogByPath) },
-      note: `${gsc.range.note} Website pages only (${hosts.join(', ')}); other blckbx.co.uk subdomains are excluded.`,
+      compare: gsc.range.compare,
+      note: 'Google figures run about two days behind. Main website pages only, not other BlckBx sites such as Activities in London.',
     });
   } catch (err) {
     return panelError('Scorecard', 'pages', err);

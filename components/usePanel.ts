@@ -10,9 +10,10 @@ export interface PanelState<T> {
 }
 
 /** Each panel loads independently; a failure is contained to that panel. */
-export function usePanel<T>(path: string, range: number, channel?: string | null): PanelState<T> {
+/** range is a day count (7/28/90) or the shared period's query string ("period=this_month"). */
+export function usePanel<T>(path: string, range: number | string, channel?: string | null): PanelState<T> {
   const [nonce, setNonce] = useState(0);
-  const params = new URLSearchParams({ range: String(range) });
+  const params = new URLSearchParams(typeof range === 'string' ? range : { range: String(range) });
   if (channel) params.set('channel', channel);
   const sep = path.includes('?') ? '&' : '?';
   const key = `${path}${sep}${params}${nonce ? `&n=${nonce}` : ''}`;

@@ -1,9 +1,9 @@
 import 'server-only';
 import { getEnv } from './env';
-import { getRanges } from './dateRange';
+import { getRanges, rangeInfo, startOf } from './dateRange';
 import { channelMultiIfHogQL } from './classify';
 import { groupPostcodes, type AreaRow, type PostcodeRow } from './postcodes';
-import type { Channel, FunnelResult, Period, RangeParam } from './types';
+import type { Channel, FunnelResult, Period, RangeInput } from './types';
 import {
   mockAiReferrals,
   mockChannels,
@@ -105,14 +105,14 @@ function zeroFill(rows: [string, number][], p: Period): { date: string; value: n
   return out;
 }
 
-export async function getPosthogTraffic(range: RangeParam, channel?: Channel | null) {
+export async function getPosthogTraffic(range: RangeInput, channel?: Channel | null) {
   const env = getEnv();
   const windows = getRanges(range).posthog;
   if (env.mockPosthog) {
     return {
       current: { daily: mockPosthogTraffic(windows.current, channel) },
       previous: { daily: mockPosthogTraffic(windows.previous, channel) },
-      range: { days: range },
+      range: rangeInfo(range),
     };
   }
   const dailyQuery = (p: Period) =>
@@ -125,7 +125,7 @@ export async function getPosthogTraffic(range: RangeParam, channel?: Channel | n
          AND ${BOT_FILTER_SQL}
          AND timestamp >= toDateTime({start}) AND timestamp <= toDateTime({end})
        GROUP BY day ORDER BY day`,
-      { start: `${p.start} 00:00:00`, end: `${p.end} 23:59:59` }
+      { start: startOf(p), end: `${p.end} 23:59:59` }
     );
   const [cur, prev] = await Promise.all([dailyQuery(windows.current), dailyQuery(windows.previous)]);
   const asDaily = (rows: unknown[][], p: Period) =>
@@ -136,15 +136,15 @@ export async function getPosthogTraffic(range: RangeParam, channel?: Channel | n
   return {
     current: { daily: asDaily(cur.results, windows.current) },
     previous: { daily: asDaily(prev.results, windows.previous) },
-    range: { days: range },
+    range: rangeInfo(range),
   };
 }
 
-export async function getChannels(range: RangeParam) {
+export async function getChannels(range: RangeInput) {
   const env = getEnv();
   const windows = getRanges(range).posthog;
   if (env.mockPosthog) {
-    return { rows: mockChannels(windows.current, windows.previous), range: { days: range } };
+    return { rows: mockChannels(windows.current, windows.previous), range: rangeInfo(range) };
   }
   const multiIf = channelMultiIfHogQL({
     aiReferrerDomains: env.aiReferrerDomains,
@@ -157,14 +157,15 @@ export async function getChannels(range: RangeParam) {
             countIf(timestamp >= toDateTime({cStart}) AND timestamp <= toDateTime({cEnd})) AS current_pageviews
      FROM events
      WHERE event = '$pageview'
-       AND ${BOT_FILTER_SQL}
+       AND properties.$host IN {hosts} AND ${BOT_FILTER_SQL}
        AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})
      GROUP BY channel ORDER BY current_pageviews DESC`,
     {
-      pStart: `${windows.previous.start} 00:00:00`,
+      pStart: startOf(windows.previous),
       pEnd: `${windows.previous.end} 23:59:59`,
-      cStart: `${windows.current.start} 00:00:00`,
+      cStart: startOf(windows.current),
       cEnd: `${windows.current.end} 23:59:59`,
+      hosts: getEnv().websiteHosts,
     }
   );
   return {
@@ -173,25 +174,25 @@ export async function getChannels(range: RangeParam) {
       pageviews: Number(r[2]),
       previousPageviews: Number(r[1]),
     })),
-    range: { days: range },
+    range: rangeInfo(range),
   };
 }
 
-export async function getFunnel(range: RangeParam) {
+export async function getFunnel(range: RangeInput) {
   const env = getEnv();
   const windows = getRanges(range).posthog;
   if (env.mockPosthog) {
     const m = mockFunnel(windows.current, windows.previous);
-    return { current: m.current, previous: m.previous, range: { days: range } };
+    return { current: m.current, previous: m.previous, range: rangeInfo(range) };
   }
   if (!env.marketingSitePosthogConfirmed || !env.funnelTrackingConfirmed || !env.conversionTrackingConfirmed) {
     const unavailable: FunnelResult = { steps: [], largestDrop: null, state: 'not_instrumented' };
-    return { current: unavailable, previous: unavailable, range: { days: range } };
+    return { current: unavailable, previous: unavailable, range: rangeInfo(range) };
   }
   return {
     current: await liveFunnel(windows.current, env.conversionEvent),
     previous: await liveFunnel(windows.previous, env.conversionEvent),
-    range: { days: range },
+    range: rangeInfo(range),
   };
 }
 
@@ -231,17 +232,17 @@ function pathFilter(path: string): unknown[] {
   ];
 }
 
-export async function getAiReferrals(range: RangeParam) {
+export async function getAiReferrals(range: RangeInput) {
   const env = getEnv();
   const windows = getRanges(range).posthog;
   if (env.mockPosthog) {
     const m = mockAiReferrals(windows.current, windows.previous);
-    return { current: m.current, previous: m.previous, range: { days: range } };
+    return { current: m.current, previous: m.previous, range: rangeInfo(range) };
   }
   return {
     current: await liveAiWindow(windows.current),
     previous: await liveAiWindow(windows.previous),
-    range: { days: range },
+    range: rangeInfo(range),
   };
 }
 
@@ -264,7 +265,7 @@ async function liveAiWindow(period: Period) {
        AND properties.$referring_domain IN (${domList})
        AND timestamp >= toDateTime({start}) AND timestamp <= toDateTime({end})
      GROUP BY assistant ORDER BY visitors DESC`,
-    { start: `${period.start} 00:00:00`, end: `${period.end} 23:59:59` }
+    { start: startOf(period), end: `${period.end} 23:59:59` }
   );
 
   const { results: totals } = await runHogQL(
@@ -279,7 +280,7 @@ async function liveAiWindow(period: Period) {
        AND timestamp >= toDateTime({start}) AND timestamp <= toDateTime({end})`,
     {
       conv: env.conversionEvent,
-      start: `${period.start} 00:00:00`,
+      start: startOf(period),
       end: `${period.end} 23:59:59`,
     }
   );
@@ -291,7 +292,7 @@ async function liveAiWindow(period: Period) {
        AND properties.$referring_domain IN (${domList})
        AND timestamp >= toDateTime({start}) AND timestamp <= toDateTime({end})
      GROUP BY path ORDER BY visitors DESC LIMIT 10`,
-    { start: `${period.start} 00:00:00`, end: `${period.end} 23:59:59` }
+    { start: startOf(period), end: `${period.end} 23:59:59` }
   );
 
   const { results: trend } = await runHogQL(
@@ -301,7 +302,7 @@ async function liveAiWindow(period: Period) {
        AND properties.$referring_domain IN (${domList})
        AND timestamp >= toDateTime({start}) AND timestamp <= toDateTime({end})
      GROUP BY day ORDER BY day`,
-    { start: `${period.start} 00:00:00`, end: `${period.end} 23:59:59` }
+    { start: startOf(period), end: `${period.end} 23:59:59` }
   );
 
   const visitors = Number(totals[0]?.[0] ?? 0);
@@ -316,11 +317,11 @@ async function liveAiWindow(period: Period) {
   };
 }
 
-export async function getPosthogKpis(range: RangeParam, channel?: Channel | null) {
+export async function getPosthogKpis(range: RangeInput, channel?: Channel | null) {
   const env = getEnv();
   const windows = getRanges(range).posthog;
   if (env.mockPosthog)
-    return { ...mockPosthogKpis(windows.current, windows.previous, channel), range: { days: range } };
+    return { ...mockPosthogKpis(windows.current, windows.previous, channel), range: rangeInfo(range) };
 
   const dailyQuery = (p: Period) =>
     runHogQL(
@@ -334,7 +335,7 @@ export async function getPosthogKpis(range: RangeParam, channel?: Channel | null
        GROUP BY day ORDER BY day`,
       {
         conv: env.conversionEvent,
-        start: `${p.start} 00:00:00`,
+        start: startOf(p),
         end: `${p.end} 23:59:59`,
       }
     );
@@ -352,14 +353,15 @@ export async function getPosthogKpis(range: RangeParam, channel?: Channel | null
          uniqIf(person_id, event = {conv} AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({pEnd})) AS s_prev
        FROM events
        WHERE event IN ('$pageview', {conv})
-         AND ${BOT_FILTER_SQL}
+         AND properties.$host IN {hosts} AND ${BOT_FILTER_SQL}
          AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})`,
       {
         conv: env.conversionEvent,
-        pStart: `${windows.previous.start} 00:00:00`,
+        pStart: startOf(windows.previous),
         pEnd: `${windows.previous.end} 23:59:59`,
-        cStart: `${windows.current.start} 00:00:00`,
+        cStart: startOf(windows.current),
         cEnd: `${windows.current.end} 23:59:59`,
+        hosts: getEnv().websiteHosts,
       }
     ),
   ]);
@@ -378,7 +380,7 @@ export async function getPosthogKpis(range: RangeParam, channel?: Channel | null
   return {
     current: shape(cur.results, windows.current, { v: Number(t[0] ?? 0), s: Number(t[1] ?? 0) }),
     previous: shape(prev.results, windows.previous, { v: Number(t[2] ?? 0), s: Number(t[3] ?? 0) }),
-    range: { days: range },
+    range: rangeInfo(range),
   };
 }
 
@@ -402,18 +404,21 @@ function websiteTracked(env = getEnv()): boolean {
   return env.marketingSitePosthogConfirmed && !env.mockPosthog;
 }
 
-function periodValues(range: RangeParam) {
+function periodValues(range: RangeInput) {
   const w = getRanges(range).posthog;
+  // No earlier window (the old website): only read the current one; the "before" counts come out 0 and aren't shown.
+  const none = w.previous.end < '2000-01-01';
   return {
-    pStart: `${w.previous.start} 00:00:00`,
-    pEnd: `${w.previous.end} 23:59:59`,
-    cStart: `${w.current.start} 00:00:00`,
+    pStart: none ? startOf(w.current) : startOf(w.previous),
+    pEnd: none ? '1970-01-01 23:59:59' : `${w.previous.end} 23:59:59`,
+    cStart: startOf(w.current),
     cEnd: `${w.current.end} 23:59:59`,
+    hosts: getEnv().websiteHosts,
   };
 }
 
 /** Most-visited website pages: unique people and button clicks per page. */
-export async function getTopPages(range: RangeParam): Promise<
+export async function getTopPages(range: RangeInput): Promise<
   NotTracked | { state: 'ok'; rows: { path: string; visitors: number; previousVisitors: number; ctaClicks: number }[] }
 > {
   if (!websiteTracked()) return { state: 'not_tracked' };
@@ -427,7 +432,7 @@ export async function getTopPages(range: RangeParam): Promise<
               if(event = '$pageview', properties.$pathname, properties.page_path) AS path
        FROM events
        WHERE event IN ('$pageview', 'cta_clicked')
-         AND ${BOT_FILTER_SQL}
+         AND properties.$host IN {hosts} AND ${BOT_FILTER_SQL}
          AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})
      )
      WHERE path IS NOT NULL
@@ -446,7 +451,7 @@ export async function getTopPages(range: RangeParam): Promise<
 }
 
 /** How often each tracked interaction happened, plus the most-clicked buttons. */
-export async function getInteractions(range: RangeParam): Promise<
+export async function getInteractions(range: RangeInput): Promise<
   | NotTracked
   | {
       state: 'ok';
@@ -464,7 +469,7 @@ export async function getInteractions(range: RangeParam): Promise<
               countIf(timestamp <= toDateTime({pEnd})) AS previous
        FROM events
        WHERE event IN {names}
-         AND ${BOT_FILTER_SQL}
+         AND properties.$host IN {hosts} AND ${BOT_FILTER_SQL}
          AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})
        GROUP BY event`,
       { ...values, names }
@@ -514,7 +519,7 @@ export const BOT_FILTER_SQL = `coalesce(properties.$virt_is_bot, false) = false
       AND NOT (coalesce(properties.$screen_width, 0) = 800 AND coalesce(properties.$viewport_width, 0) = 1350)`;
 
 /** Only the coarse location fields the dashboard uses: country and region. */
-export async function getVisitorLocations(range: RangeParam): Promise<
+export async function getVisitorLocations(range: RangeInput): Promise<
   | { state: 'not_tracked' }
   | {
       state: 'ok';
@@ -529,7 +534,7 @@ export async function getVisitorLocations(range: RangeParam): Promise<
             uniqIf(person_id, event = '$pageview' AND timestamp <= toDateTime({pEnd})) AS prev_visitors
      FROM events
      WHERE event = '$pageview'
-       AND ${BOT_FILTER_SQL}
+       AND properties.$host IN {hosts} AND ${BOT_FILTER_SQL}
        AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})
      GROUP BY country, region ORDER BY visitors DESC LIMIT 40`,
     periodValues(range)
@@ -551,7 +556,7 @@ export async function getVisitorLocations(range: RangeParam): Promise<
  * they are estimates: VPNs, mobile carriers and offices skew them. Latitude
  * and longitude are deliberately not read.
  */
-export async function getVisitorPostcodes(range: RangeParam): Promise<
+export async function getVisitorPostcodes(range: RangeInput): Promise<
   | { state: 'not_tracked' }
   | { state: 'ok'; rows: PostcodeRow[]; areas: AreaRow[]; districts: ReturnType<typeof groupPostcodes>['districts'] }
 > {
@@ -565,7 +570,7 @@ export async function getVisitorPostcodes(range: RangeParam): Promise<
             uniqIf(person_id, event = '$pageview' AND timestamp <= toDateTime({pEnd})) AS prev_visitors
      FROM events
      WHERE event = '$pageview'
-       AND ${BOT_FILTER_SQL}
+       AND properties.$host IN {hosts} AND ${BOT_FILTER_SQL}
        AND timestamp >= toDateTime({pStart}) AND timestamp <= toDateTime({cEnd})
      GROUP BY postcode, city, region, country
      ORDER BY visitors DESC LIMIT 300`,

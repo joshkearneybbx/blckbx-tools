@@ -25,7 +25,7 @@ describe('ratePage', () => {
   it('keeps small pages on watch rather than judging them', () => {
     const r = ratePage({ ...base, clicks: 2, prevClicks: 3, impressions: 40 });
     expect(r.rating).toBe('watch');
-    expect(r.reasons).toContain('Too few Google clicks to judge yet');
+    expect(r.reasons).toContain('Too few visits from Google to judge yet');
   });
   it('does not invent health issues when OpenSEO is not connected', () => {
     expect(ratePage({ ...base, issues: null }).reasons.join(' ')).not.toMatch(/health/);

@@ -1,9 +1,9 @@
 import 'server-only';
 import { getEnv } from './env';
-import { getRanges } from './dateRange';
+import { getRanges, startOf } from './dateRange';
 import { normalizePath, isBlogPath, titleFromSlug } from './paths';
 import { channelMultiIfHogQL } from './classify';
-import type { BlogAnalyticsResult, BlogRow, Channel, RangeParam } from './types';
+import type { BlogAnalyticsResult, BlogRow, Channel, RangeInput } from './types';
 import { getGscKpis, getGscPages } from './gsc';
 import { getPosthogKpis, runHogQL } from './posthog';
 import {
@@ -181,7 +181,7 @@ type GscSide = {
 };
 
 /** Post list + per-page GSC metrics: GSC export fixture or live API. */
-async function getGscSide(range: RangeParam, window: { start: string; end: string }): Promise<GscSide> {
+async function getGscSide(range: RangeInput, window: { start: string; end: string }): Promise<GscSide> {
   const env = getEnv();
   const gsc = new Map<string, { clicks: number; impressions: number; ctr: number; position: number }>();
 
@@ -263,7 +263,7 @@ async function getPosthogSide(
   });
   const channelClause = channel ? `channel = '${channel.replace(/'/g, "''")}' AND ` : '';
   const pathCondition = blogPathCondition(env);
-  const time = { start: `${window.start} 00:00:00`, end: `${window.end} 23:59:59` };
+  const time = { start: startOf(window), end: `${window.end} 23:59:59` };
 
   const { results: phRows } = await runHogQL(
     `SELECT path, count() AS pageviews, uniq(person_id) AS readers FROM (
@@ -330,7 +330,7 @@ async function getPosthogSide(
 }
 
 export async function getBlogAnalytics(
-  range: RangeParam,
+  range: RangeInput,
   channel?: Channel | null
 ): Promise<BlogAnalyticsResult> {
   const windows = getRanges(range).posthog;

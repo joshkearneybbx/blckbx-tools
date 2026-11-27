@@ -1,4 +1,4 @@
-import type { Period, RangeParam, RangeWindows } from './types';
+import type { Period, RangeInput, RangeParam, RangeWindows } from './types';
 
 const DAY_MS = 86_400_000;
 
@@ -25,12 +25,24 @@ function windowEndingAt(endMs: number, days: number): { current: Period; previou
  * All dates are UTC on the server; display converts to Europe/London.
  * GSC lags ~2 days, so its windows end two days ago.
  */
-export function getRanges(range: RangeParam, now: number = Date.now()): RangeWindows {
+export function getRanges(range: RangeInput, now: number = Date.now()): RangeWindows {
+  if (typeof range === 'object') return range;
   return {
     days: range,
     posthog: windowEndingAt(now, range),
     gsc: windowEndingAt(now - 2 * DAY_MS, range),
   };
+}
+
+/** SQL start time of a window: its exact start when set, otherwise midnight on its first day. */
+export function startOf(p: Period): string {
+  return p.from ?? `${p.start} 00:00:00`;
+}
+
+/** Days covered and whether to compare, for a panel's range label. */
+export function rangeInfo(range: RangeInput, source: 'posthog' | 'gsc' = 'posthog'): { days: number; compare: boolean } {
+  if (typeof range !== 'object') return { days: range, compare: true };
+  return { days: range.days, compare: (source === 'gsc' ? range.compareGsc : range.compare) !== false };
 }
 
 export function gscLagNote(): string {

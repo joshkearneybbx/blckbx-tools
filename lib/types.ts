@@ -7,10 +7,19 @@ export interface Period {
   start: string;
   /** ISO date (UTC), inclusive */
   end: string;
+  /** Exact start ("YYYY-MM-DD HH:MM:SS" UTC) when the window starts part-way through its first day. */
+  from?: string;
 }
 
+/** A fixed 7/28/90-day range, or windows built from the dashboard's shared period picker. */
+export type RangeInput = RangeParam | RangeWindows;
+
 export interface RangeWindows {
-  days: RangeParam;
+  days: number;
+  /** False when the earlier website window is the old site (or empty), so no comparison is shown. */
+  compare?: boolean;
+  /** False when there is no earlier Google window to compare with. */
+  compareGsc?: boolean;
   /** PostHog window: now() backwards */
   posthog: { current: Period; previous: Period };
   /** GSC window: ends 2 days ago (data lag) */
@@ -41,7 +50,7 @@ export interface Periodized<T> {
   current: T;
   previous: T;
   /** Range the data covers, for display */
-  range: { days: RangeParam; gscNote?: string };
+  range: { days: number; compare?: boolean; gscNote?: string };
 }
 
 export interface KpiPoint {
