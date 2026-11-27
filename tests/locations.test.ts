@@ -43,3 +43,11 @@ describe('visitor locations panel', () => {
     expect(await getVisitorPostcodes(28)).toEqual({ state: 'not_tracked' });
   });
 });
+
+describe('speed-test traffic', () => {
+  it('excludes PageSpeed Insights / Lighthouse emulated devices', async () => {
+    const { BOT_FILTER_SQL } = await import('@/lib/posthog');
+    expect(BOT_FILTER_SQL).toContain('moto g power (2022)');
+    expect(BOT_FILTER_SQL).toContain('$screen_width, 0) = 800');
+  });
+});

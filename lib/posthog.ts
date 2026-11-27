@@ -502,9 +502,16 @@ export async function getInteractions(range: RangeParam): Promise<
  * needs coalesce here because a missing property is NULL, which would make a
  * plain NOT IN filter drop real visitors.
  */
+/**
+ * Removes bots and test traffic. The last two lines catch Google PageSpeed Insights / Lighthouse
+ * speed tests, which no longer say Lighthouse in their browser details: they always emulate a
+ * Moto G Power at 412px wide (mobile) or a 1350px window on an 800px screen (desktop).
+ */
 export const BOT_FILTER_SQL = `coalesce(properties.$virt_is_bot, false) = false
       AND coalesce(properties.$lib, 'web') IN ('web', 'js', 'posthog-js')
-      AND NOT match(coalesce(properties.$raw_user_agent, ''), '(?i)bot|crawl|spider|headless|python-requests|curl/|wget|ahrefs|semrush|bingbot|googlebot|datadog|lighthouse|pingdom|uptime|monitor')`;
+      AND NOT match(coalesce(properties.$raw_user_agent, ''), '(?i)bot|crawl|spider|headless|python-requests|curl/|wget|ahrefs|semrush|bingbot|googlebot|datadog|lighthouse|pingdom|uptime|monitor')
+      AND NOT (position(coalesce(properties.$raw_user_agent, ''), 'moto g power (2022)') > 0 AND coalesce(properties.$viewport_width, 0) = 412)
+      AND NOT (coalesce(properties.$screen_width, 0) = 800 AND coalesce(properties.$viewport_width, 0) = 1350)`;
 
 /** Only the coarse location fields the dashboard uses: country and region. */
 export async function getVisitorLocations(range: RangeParam): Promise<
