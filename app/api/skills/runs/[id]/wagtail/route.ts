@@ -33,7 +33,8 @@ function toolCalls(events: RunEvent[]) {
 async function draftFor(id: string) {
   const run = await loadRun(id);
   if (!run) return { error: Response.json({ error: 'Draft not found.' }, { status: 404 }) };
-  if (run.live || !run.output) return { error: Response.json({ error: 'Wait until the writer has finished.' }, { status: 409 }) };
+  // Completed runs stay in memory for a while, so check the status, not whether it is still loaded.
+  if (run.status === 'running' || !run.output) return { error: Response.json({ error: 'Wait until the writer has finished.' }, { status: 409 }) };
   return { result: buildHandover(run.id, run.output, coverFrom(toolCalls(run.events)), BLOG_IMAGE_MODEL) };
 }
 

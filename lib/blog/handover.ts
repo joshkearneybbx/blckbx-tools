@@ -103,7 +103,10 @@ export function buildHandover(
   if (!/^##\s+How BlckBx can help\s*$/im.test(body)) problems.push('The article is missing its "How BlckBx can help" section.');
 
   if (problems.length) return { ok: false, problems };
-  const extra = [meta.need ? `Need it serves: ${meta.need}` : '', meta.category ? `Suggested category: ${meta.category}` : '', meta.cover_alt && !cover ? `Suggested cover photo: ${meta.cover_alt}` : '']
+  const dashes = (body.match(/[\u2013\u2014]/g) ?? []).length;
+  const extra = [
+    dashes ? `Dashes to remove (house style): ${dashes} em or en ${dashes === 1 ? 'dash' : 'dashes'} in the article, including the Sources list.` : '',
+    meta.need ? `Need it serves: ${meta.need}` : '', meta.category ? `Suggested category: ${meta.category}` : '', meta.cover_alt && !cover ? `Suggested cover photo: ${meta.cover_alt}` : '']
     .filter(Boolean)
     .join('\n');
   return {

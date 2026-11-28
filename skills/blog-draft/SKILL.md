@@ -15,7 +15,7 @@ The BlckBx blog writing rules are at the end of these instructions. **Follow the
 2. **Plan the article** with the content framework from the rules (section 0a): the reader's concrete task, the everyday need it serves, and what handing it over makes room for. Answer the question first.
 3. **Write the draft** in the output format below.
 4. **Cover photo.** Only if the run input `generate_image` is `yes`: call `generate_blog_image` exactly once. Describe one simple, ordinary scene as a photographer would brief it (who, where, what they are quietly doing). No paperwork, screens, signs or text in the scene. Never retry. If `generate_image` is `no`, suggest a scene and alt text in the editor notes instead.
-5. **Run the rules' final checks** (anti-AI-tells pass, no dashes, publication gates) and fix the draft before you finish.
+5. **Run the rules' final checks** (anti-AI-tells pass, no dashes, publication gates) and fix the draft before you finish. The no-dashes rule covers everything you output, including the YAML block, the Sources list and the editor notes: write "Source name: what it covers", never "Source name — what it covers".
 
 ## Titles: keep them short
 
@@ -52,7 +52,7 @@ The required closing from the rules (section 0b): the bridge, what the assistant
 
 ## Sources
 
-- Every source you relied on, as a link with a short description.
+- Every source you relied on, as a link, a colon, then a short description.
 
 ---
 
