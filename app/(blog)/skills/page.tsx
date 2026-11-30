@@ -6,6 +6,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, Download, Info, Loader
 import { MarkdownView } from '@/components/MarkdownView';
 import { SendToWebsite } from '@/components/marketing/blog/SendToWebsite';
 import { CopyForWebsite } from '@/components/marketing/blog/CopyForWebsite';
+import { CoverPhoto } from '@/components/marketing/blog/CoverPhoto';
 import { PageTitle } from '@/components/marketing/SectionTabs';
 import { Card } from '@/components/marketing/ui';
 import { DraftStatus, inputClass, type RunStatus } from '@/components/marketing/blog/shared';
@@ -520,6 +521,7 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <Card title={running && !text ? 'Getting started' : 'The draft'}>
+          <CoverPhoto calls={tools} running={running} />
           {text ? (
             <MarkdownView>{text}</MarkdownView>
           ) : (

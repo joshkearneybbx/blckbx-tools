@@ -37,7 +37,7 @@ export function MarkdownView({ children }: { children: string }) {
           // Same size as the paragraphs (the shared bullet style is sized for marketing pages).
           li: (p) => <li className="compact !text-[15px] !leading-7" {...clean(p)} />,
           ol: (p) => <ol className="my-3 list-decimal space-y-1 pl-6" {...clean(p)} />,
-          a: (p) => <a className="link" target="_blank" rel="noreferrer" {...clean(p)} />,
+          a: (p) => <a className="link [overflow-wrap:anywhere]" target="_blank" rel="noreferrer" {...clean(p)} />,
           img: (p) => (
             <Image
               src={String(p.src ?? '')}
