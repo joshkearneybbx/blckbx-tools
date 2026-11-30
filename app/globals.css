@@ -300,3 +300,55 @@ body {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+
+/*
+ * Stacked tables on phones (<StackedTable>): each row becomes a small card and every figure is
+ * labelled with its column heading, so nothing scrolls sideways. The headings stay available to
+ * screen readers, and the wrapper gives the cells explicit table roles so they still read as a table.
+ */
+@media (max-width: 639.98px) {
+  .stacked-table table {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+  }
+  .stacked-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .stacked-table tbody,
+  .stacked-table tbody tr {
+    display: block;
+  }
+  .stacked-table tbody tr {
+    padding: 10px 0;
+  }
+  .stacked-table tbody th,
+  .stacked-table tbody td {
+    display: flow-root;
+    max-width: none !important;
+    padding: 2px 0 !important;
+    text-align: right;
+  }
+  .stacked-table tbody th {
+    padding-bottom: 6px !important;
+    text-align: left;
+    font-weight: 600;
+  }
+  .stacked-table tbody td[data-label]::before {
+    content: attr(data-label);
+    float: left;
+    margin-right: 12px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--color-sand-800);
+    text-align: left;
+  }
+  .stacked-table tbody td[data-label=''] {
+    text-align: left;
+  }
+}

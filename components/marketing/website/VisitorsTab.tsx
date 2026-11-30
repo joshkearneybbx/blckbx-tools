@@ -1,5 +1,6 @@
 'use client';
 
+import { StackedTable } from '../StackedTable';
 import type { ReactNode } from 'react';
 import { Info } from 'lucide-react';
 import { formatCount } from '@/lib/marketing/compare';
@@ -74,7 +75,7 @@ export function VisitorsTab() {
         {!d.pages.length ? (
           <p className="text-[14px] text-sand-800">No one visited in these dates.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <StackedTable>
             <table className="w-full text-[14px] leading-5">
               <thead>
                 <tr className="border-b border-sand-300 text-left text-[12px] text-sand-800">
@@ -96,7 +97,7 @@ export function VisitorsTab() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </StackedTable>
         )}
       </Card>
 

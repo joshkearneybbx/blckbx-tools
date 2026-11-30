@@ -1,5 +1,6 @@
 'use client';
 
+import { StackedTable } from '../StackedTable';
 import { ExternalLink } from 'lucide-react';
 import { QueryTable, type QueryRowData } from '@/components/QueryTable';
 import { usePanel } from '@/components/usePanel';
@@ -71,7 +72,7 @@ export function AllGoogleData() {
         ) : !pages.data?.rows.length ? (
           <p className="text-[14px] text-grey-800">Google didn&apos;t show any pages in these dates.</p>
         ) : (
-          <div className="max-h-[640px] overflow-auto">
+          <StackedTable className="sm:max-h-[640px] sm:overflow-auto">
             <table className="w-full min-w-[680px] text-[14px] leading-5">
               <thead className="sticky top-0 bg-white">
                 <tr className="border-b border-sand-300 text-left">
@@ -101,7 +102,7 @@ export function AllGoogleData() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </StackedTable>
         )}
       </Card>
 
@@ -115,6 +116,7 @@ export function AllGoogleData() {
           <Loading label="countries" />
         ) : (
           <div className="overflow-x-auto">
+            <StackedTable>
             <table className="w-full min-w-[520px] text-[14px] leading-5">
               <thead>
                 <tr className="border-b border-sand-300 text-left">
@@ -137,6 +139,7 @@ export function AllGoogleData() {
                 ))}
               </tbody>
             </table>
+            </StackedTable>
             {(countries.data?.rows.length ?? 0) > 12 && (
               <p className="mt-3 text-[13px] text-sand-800">The top 12 of {countries.data!.rows.length} countries, by visits.</p>
             )}

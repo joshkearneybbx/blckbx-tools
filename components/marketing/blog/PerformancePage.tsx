@@ -1,5 +1,6 @@
 'use client';
 
+import { StackedTable } from '../StackedTable';
 import { useState } from 'react';
 import type { BlogRowData } from '@/components/BlogTable';
 import { usePanel } from '@/components/usePanel';
@@ -40,7 +41,7 @@ export function PerformancePage() {
       ) : !rows.length ? (
         <p className="text-[14px] text-grey-800">No blog posts had visits in these 90 days.</p>
       ) : (
-        <div className="overflow-x-auto" tabIndex={0} aria-label="Blog posts table, scrolls sideways on small screens">
+        <StackedTable>
           <table className="w-full min-w-[720px] text-[14px] leading-5">
             <thead>
               <tr className="border-b border-sand-300 text-left">
@@ -69,7 +70,7 @@ export function PerformancePage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </StackedTable>
       )}
       <p className="mt-3 text-[13px] leading-[18px] text-sand-800">
         Position 1 is the top of Google&apos;s results; 1 to 10 is the first page. A dash means Google didn&apos;t show the post.

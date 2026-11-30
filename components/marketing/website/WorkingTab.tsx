@@ -1,5 +1,6 @@
 'use client';
 
+import { StackedTable } from '../StackedTable';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePanel } from '@/components/usePanel';
@@ -100,7 +101,7 @@ export function WorkingTab() {
         ) : !rows.length ? (
           <p className="text-[14px] text-sand-800">No pages in this group.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <StackedTable>
             <table className="w-full min-w-[860px] text-[14px] leading-5">
               <thead>
                 <tr className="border-b border-sand-300 text-left text-[12px] text-sand-800">
@@ -136,7 +137,7 @@ export function WorkingTab() {
                 })}
               </tbody>
             </table>
-          </div>
+          </StackedTable>
         )}
       </Card>
 

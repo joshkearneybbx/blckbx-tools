@@ -1,5 +1,6 @@
 'use client';
 
+import { StackedTable } from './marketing/StackedTable';
 import { useMemo, useState } from 'react';
 import { formatNumber, formatPct } from '@/lib/dateRange';
 import { isBrandedQuery, isStrikingDistance } from '@/lib/classify';
@@ -83,7 +84,7 @@ export function QueryTable({ rows, brandTerms, lastChanges, showChange = true }:
           </button>
         ))}
       </div>
-      <div className="overflow-x-auto">
+      <StackedTable>
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
             <tr>
@@ -117,7 +118,7 @@ export function QueryTable({ rows, brandTerms, lastChanges, showChange = true }:
                 className="border-t border-[#e7e5e4]"
                 style={r.strikingDistance ? { background: 'var(--wash)' } : undefined}
               >
-                <td className="max-w-[240px] truncate px-2.5 py-1.5 text-[#171717]">
+                <th scope="row" className="max-w-[240px] truncate px-2.5 py-1.5 text-left font-normal text-[#171717]">
                   {r.query}
                   {r.branded && (
                     <span className="ml-1.5 rounded-full bg-sand-100 px-2 py-0.5 text-[11px] text-grey-800">our name</span>
@@ -128,7 +129,7 @@ export function QueryTable({ rows, brandTerms, lastChanges, showChange = true }:
                   {lastChanges[r.query] && (
                     <span className="ml-1 text-[10px] text-[#696969]">· {lastChanges[r.query].summary}</span>
                   )}
-                </td>
+                </th>
                 <td className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums">{formatNumber(r.clicks)}</td>
                 <td className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums">{formatNumber(r.impressions)}</td>
                 <td className="whitespace-nowrap px-2.5 py-1.5 text-right tabular-nums">{formatPct(r.ctr, 1)}</td>
@@ -154,7 +155,7 @@ export function QueryTable({ rows, brandTerms, lastChanges, showChange = true }:
             ))}
           </tbody>
         </table>
-      </div>
+      </StackedTable>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { StackedTable } from '../StackedTable';
 import { useState } from 'react';
 import { Info, Lock } from 'lucide-react';
 import type { CampaignReport, Unsubscriber } from '@/lib/brevo';
@@ -101,7 +102,7 @@ function RecentEmails({ d, selected, onPick }: { d: Extract<EmailResult, { conne
         The last {d.campaigns.length} emails sent from Brevo. Choose one to see it in full. Rates aren&apos;t shown for test sends to fewer than{' '}
         {MIN_COMPARABLE_SEND} people.
       </p>
-      <div className="overflow-x-auto">
+      <StackedTable>
         <table className="w-full min-w-[640px] text-[14px] leading-5">
           <thead>
             <tr className="border-b border-sand-300 text-left">
@@ -136,7 +137,7 @@ function RecentEmails({ d, selected, onPick }: { d: Extract<EmailResult, { conne
             })}
           </tbody>
         </table>
-      </div>
+      </StackedTable>
     </Card>
   );
 }

@@ -8,6 +8,7 @@ import type { WebsiteDailyKey, WebsiteEras, WebsiteFigures, WebsiteReport } from
 import type { OLD_SITE_BASELINE } from '@/lib/marketing/baseline';
 import { launchText, WEBSITE_LAUNCH_AT } from '@/lib/marketing/launch';
 import { DailyChart } from '../DailyChart';
+import { StackedTable } from '../StackedTable';
 import { EmployersCard } from './EmployersCard';
 import { useMarketing, useOldSiteComparison, usePeriod } from '../hooks';
 import { AboutNumbers, Card, DataState, ErrorState, MetricSelect, RankedBarList, Skeleton, StatCard } from '../ui';
@@ -70,6 +71,7 @@ function SourcesCard({ d }: { d: Data }) {
           No one visited the website in this period.
         </DataState>
       ) : (
+        <StackedTable>
         <table className="w-full text-[14px] leading-5">
           <thead>
             <tr className="border-b border-sand-300 text-left text-[12px] text-sand-800">
@@ -90,6 +92,7 @@ function SourcesCard({ d }: { d: Data }) {
             ))}
           </tbody>
         </table>
+        </StackedTable>
       )}
       <p className="mt-3 text-[13px] leading-[18px] text-sand-800">
         Direct means no referrer: typed in, bookmarked, or opened from an app that hides where links come from.
