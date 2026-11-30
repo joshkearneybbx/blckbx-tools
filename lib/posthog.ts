@@ -511,12 +511,19 @@ export async function getInteractions(range: RangeInput): Promise<
  * Removes bots and test traffic. The last two lines catch Google PageSpeed Insights / Lighthouse
  * speed tests, which no longer say Lighthouse in their browser details: they always emulate a
  * Moto G Power at 412px wide (mobile) or a 1350px window on an 800px screen (desktop).
+ * Then an automated scanner seen weekly since September 2026 (71 "visitors" on 30 Nov): a Chrome window
+ * exactly the size of a 1920×1080 screen (impossible with a taskbar and browser bar), set to Los Angeles
+ * time but coming from UK, Dutch and US data centres. Last, Wagtail editor previews (/admin/…), which
+ * are the team, not visitors.
  */
 export const BOT_FILTER_SQL = `coalesce(properties.$virt_is_bot, false) = false
       AND coalesce(properties.$lib, 'web') IN ('web', 'js', 'posthog-js')
       AND NOT match(coalesce(properties.$raw_user_agent, ''), '(?i)bot|crawl|spider|headless|python-requests|curl/|wget|ahrefs|semrush|bingbot|googlebot|datadog|lighthouse|pingdom|uptime|monitor')
       AND NOT (position(coalesce(properties.$raw_user_agent, ''), 'moto g power (2022)') > 0 AND coalesce(properties.$viewport_width, 0) = 412)
-      AND NOT (coalesce(properties.$screen_width, 0) = 800 AND coalesce(properties.$viewport_width, 0) = 1350)`;
+      AND NOT (coalesce(properties.$screen_width, 0) = 800 AND coalesce(properties.$viewport_width, 0) = 1350)
+      AND NOT (coalesce(properties.$screen_width, 0) = 1920 AND coalesce(properties.$viewport_width, 0) = 1920
+               AND coalesce(properties.$viewport_height, 0) = 1080 AND coalesce(toString(properties.$timezone), '') = 'America/Los_Angeles')
+      AND NOT startsWith(coalesce(properties.$pathname, ''), '/admin/')`;
 
 /** Only the coarse location fields the dashboard uses: country and region. */
 export async function getVisitorLocations(range: RangeInput): Promise<

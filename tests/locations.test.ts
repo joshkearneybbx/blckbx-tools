@@ -51,3 +51,11 @@ describe('speed-test traffic', () => {
     expect(BOT_FILTER_SQL).toContain('$screen_width, 0) = 800');
   });
 });
+
+describe('scanner and editor-preview traffic', () => {
+  it('excludes the 1920x1080 Los Angeles-time scanner and Wagtail admin previews', async () => {
+    const { BOT_FILTER_SQL } = await import('@/lib/posthog');
+    expect(BOT_FILTER_SQL).toContain("'America/Los_Angeles'");
+    expect(BOT_FILTER_SQL).toContain("'/admin/'");
+  });
+});
