@@ -102,7 +102,7 @@ function Headline({ d }: { d: Data }) {
       <StatCard
         label="Clicked through to BlckBx"
         value={formatCount(d.peopleWhoClickedToBlckbx.value)}
-        unit="people visited blckbx.co.uk"
+        unit="people pressed &ldquo;Need a hand?&rdquo; to reach BlckBx"
         support={`${countOf(d.blckbxClicks.value, 'click', 'clicks')} in total`}
         change={ch(d.peopleWhoClickedToBlckbx)}
       />

@@ -33,7 +33,11 @@ const PREV = 'toDate(timestamp) >= toDate({ps}) AND toDate(timestamp) <= toDate(
 const SITE = 'properties.$host IN {hosts}';
 /** New accounts: first-time verification, not a returning member re-verifying. */
 const SIGNUP = "event = 'verification_succeeded' AND properties.source != 'existing_verification'";
-const BLCKBX_LINK = `event = '$autocapture' AND match(elements_chain, 'href="https?://(www\\\\.)?blckbx\\\\.co\\\\.uk')`;
+/**
+ * Going from BlckBook to BlckBx: the "Need a hand?" button (BlckBook's own event), or any link to
+ * blckbx.co.uk. The button is the main route; direct links are counted too in case one is added.
+ */
+const BLCKBX_LINK = `(event = 'need_a_hand_clicked' OR (event = '$autocapture' AND match(elements_chain, 'href="https?://(www\\\\.)?blckbx\\\\.co\\\\.uk')))`;
 
 /**
  * Real gift-list failures: server errors and lost connections. Excludes
@@ -364,7 +368,7 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
     notes.push('BlckBook does not share member names with analytics, so members show as codes that stay the same over time.');
   }
   if (coverage.current !== 'none' && s.blckbxClicks === 0) {
-    notes.push('No clicks from BlckBook to the BlckBx website were recorded in this period.');
+    notes.push('Nobody pressed "Need a hand?" or a link to BlckBx in this period.');
   }
   const attention: string[] = [];
   if (s.pageviews > 0 && s.loadFailures / s.pageviews > 0.05) {
