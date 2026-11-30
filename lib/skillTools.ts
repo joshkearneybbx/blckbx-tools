@@ -53,10 +53,11 @@ const num = (n: number | null | undefined, digits = 0) =>
  */
 export function blogPhotoPrompt(scene: string): string {
   return [
-    `Candid, documentary-style lifestyle photograph: ${scene.trim().replace(/\.$/, '')}.`,
-    'Warm natural window light, realistic proportions, an ordinary lived-in setting, understated neutral colours, an unposed moment, not an advert.',
+    `Candid, documentary-style editorial photograph: ${scene.trim().replace(/\.$/, '')}.`,
+    'The person is a busy working professional in their thirties or forties, in smart work clothes, stretched between a demanding job and everything else; the mood is thoughtful and real, not distressed and not a stock-photo pose.',
+    'Natural light, realistic proportions, understated neutral colours, an unposed moment, not an advert. Not a domestic chores or homemaker scene: no aprons, cleaning, laundry or cosy kitchen tea moments.',
     'People look like real people, not models, and are not looking at the camera. Anyone shown has two arms and two believable hands with normal fingers; keep hands relaxed and not the focus.',
-    'Any notebook or paper is completely blank. No paperwork, mail, receipts, calendars, documents, labels, writing, numbers, logos, signs, screens or text anywhere in the image.',
+    'Any notebook or paper is completely blank. Laptops and phones may appear but their screens face away or are dark. No paperwork, mail, receipts, calendars, documents, labels, writing, numbers, logos, signs or text anywhere in the image.',
     'Landscape composition with comfortable space around the subject.',
   ].join(' ');
 }
@@ -229,13 +230,13 @@ export function buildSkillTools(allowFalImageGeneration = false): ToolDefinition
       name: 'generate_blog_image',
       label: 'Generate cover photo',
       description:
-        'Generates one paid, photo-realistic landscape cover photo with fal.ai Nano Banana 2.1 (about $0.06). Use only when the run input says generate_image: yes, once per run. Describe one simple, real, everyday scene. Never retry automatically.',
+        'Generates one paid, photo-realistic landscape cover photo with fal.ai Nano Banana 2.1 (about $0.06). Use only when the run input says generate_image: yes, once per run. Show a busy working professional, not a domestic scene. Never retry automatically.',
       parameters: Type.Object({
         prompt: Type.String({
           minLength: 10,
           maxLength: 1000,
           description:
-            'The scene only, as a photographer would brief it: one or two people at most, where they are (an ordinary home, street, office or café), what they are quietly doing. Keep it simple. No text, paperwork, screens, signs, logos or brand names.',
+            'The scene only, as a photographer would brief it. Readers are busy professionals (lawyers, consultants, people in finance), often parents, juggling demanding work with life admin. Show one such person, man or woman, in work clothes, in a working-life setting: between meetings, on a train or platform, walking through the city with a phone, at an office desk late in the day, in a hotel lobby, or at home in the evening still in work clothes with a laptop. Mood: busy and thoughtful, not despairing. Not domestic chores or a homemaker scene. No text, paperwork, visible screens, signs, logos or brand names.',
         }),
         alt_text: Type.String({ minLength: 5, maxLength: 240, description: 'Plain description of the photo for screen readers.' }),
       }),

@@ -23,7 +23,7 @@ description: Find blog topics from real Google search demand and gaps, grounded 
 
 Research is the default; don't draft automatically. If the user explicitly asks in the run inputs or a follow-up to draft a named or recommended idea, write one complete draft that follows the BlckBx blog writing rules at the end of these instructions in full, including the "How BlckBx can help" closing and no dashes. Use the same output format as the "Write a blog draft" helper: a YAML block (title, slug, seo_title, search_description, standfirst, category, need, cover_alt), the body starting at `##` headings, `## How BlckBx can help`, `## Sources`, then "Notes for the editor". Titles are 60 characters or fewer, ideally 6 to 9 words, in sentence case, with no colon subtitles.
 
-If the run input `generate_image` is `yes`, call `generate_blog_image` once, only for a requested draft. Describe one simple, ordinary scene with no paperwork, screens, signs or text. Never retry.
+If the run input `generate_image` is `yes`, call `generate_blog_image` once, only for a requested draft. Show one busy working professional in their working life (commuting, between meetings, at a desk late, at home still in work clothes), not a domestic or homemaker scene, with no paperwork, visible screens, signs or text. Never retry.
 
 ## Deliverable (markdown)
 
