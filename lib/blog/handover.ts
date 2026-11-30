@@ -75,6 +75,24 @@ export function coverFrom(toolOutputs: { toolName: string; output?: string; args
 }
 
 /**
+ * A draft's parts: the details block (title, slug…), the article from its first ## heading (no H1),
+ * and the notes for the editor after the final "---". Lenient: used for copying as well as sending.
+ */
+export function splitDraft(output: string): { meta: Record<string, string>; hasDetails: boolean; body: string; notes: string; title: string } {
+  const yamlMatch = output.match(/```ya?ml\s*\n([\s\S]*?)```/);
+  const meta = yamlMatch ? readYaml(yamlMatch[1]) : {};
+  const afterYaml = yamlMatch ? output.slice((yamlMatch.index ?? 0) + yamlMatch[0].length) : output;
+  const notesAt = afterYaml.search(/\n-{3,}\s*\n+#{1,3}\s*Notes for the editor/i);
+  let body = (notesAt >= 0 ? afterYaml.slice(0, notesAt) : afterYaml).trim();
+  const notes = notesAt >= 0 ? afterYaml.slice(notesAt).replace(/^\s*-{3,}\s*/, '').trim() : '';
+  const firstH2 = body.search(/^##\s/m);
+  if (firstH2 > 0) body = body.slice(firstH2);
+  body = body.replace(/^#\s.*\n+/m, '').trim();
+  const title = meta.title || (output.match(/^#\s+(.+)$/m)?.[1] ?? '').trim();
+  return { meta, hasDetails: Boolean(yamlMatch), body, notes, title };
+}
+
+/**
  * Reads the draft's three parts: the YAML block, the article (from the first ## heading), and the
  * notes for the editor after the final "---".
  */
@@ -85,19 +103,8 @@ export function buildHandover(
   generator: string
 ): HandoverResult {
   const problems: string[] = [];
-  const yamlMatch = output.match(/```ya?ml\s*\n([\s\S]*?)```/);
-  const meta = yamlMatch ? readYaml(yamlMatch[1]) : {};
-  if (!yamlMatch) problems.push('The draft has no details block (title, slug and so on) at the top. Ask the writer to add it.');
-
-  const afterYaml = yamlMatch ? output.slice((yamlMatch.index ?? 0) + yamlMatch[0].length) : output;
-  const notesAt = afterYaml.search(/\n-{3,}\s*\n+#{1,3}\s*Notes for the editor/i);
-  let body = (notesAt >= 0 ? afterYaml.slice(0, notesAt) : afterYaml).trim();
-  const notes = notesAt >= 0 ? afterYaml.slice(notesAt).replace(/^\s*-{3,}\s*/, '').trim() : '';
-  const firstH2 = body.search(/^##\s/m);
-  if (firstH2 > 0) body = body.slice(firstH2);
-  body = body.replace(/^#\s.*\n+/m, '').trim();
-
-  const title = meta.title || (output.match(/^#\s+(.+)$/m)?.[1] ?? '').trim();
+  const { meta, hasDetails, body, notes, title } = splitDraft(output);
+  if (!hasDetails) problems.push('The draft has no details block (title, slug and so on) at the top. Ask the writer to add it.');
   if (!title) problems.push('The draft has no title.');
   if (!/^##\s/m.test(body)) problems.push('The article has no sections.');
   if (!/^##\s+How BlckBx can help\s*$/im.test(body)) problems.push('The article is missing its "How BlckBx can help" section.');

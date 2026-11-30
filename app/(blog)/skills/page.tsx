@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, Download, Info, Loader2, Square } from 'lucide-react';
 import { MarkdownView } from '@/components/MarkdownView';
 import { SendToWebsite } from '@/components/marketing/blog/SendToWebsite';
+import { CopyForWebsite } from '@/components/marketing/blog/CopyForWebsite';
 import { PageTitle } from '@/components/marketing/SectionTabs';
 import { Card } from '@/components/marketing/ui';
 import { DraftStatus, inputClass, type RunStatus } from '@/components/marketing/blog/shared';
@@ -472,7 +473,10 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
           <div ref={bottomRef} />
           {!running && text && (meta?.skillId === 'blog-draft' || /```ya?ml[\s\S]*?^title:/m.test(text)) && (
             <div className="mt-6">
-              <SendToWebsite key={`${runId}-${text.length}`} runId={runId} />
+              <CopyForWebsite output={text} />
+              <div className="mt-4">
+                <SendToWebsite key={`${runId}-${text.length}`} runId={runId} />
+              </div>
             </div>
           )}
 

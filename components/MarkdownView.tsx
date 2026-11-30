@@ -64,6 +64,8 @@ export function MarkdownView({ children }: { children: string }) {
             ),
           pre: (p) => (
             <pre
+              // Scrolls sideways when lines are long, so it must be reachable by keyboard.
+              tabIndex={0}
               className="my-4 overflow-x-auto border border-[#e7e5e4] bg-[#f7f5f2] p-4 text-[13px] leading-6"
               {...clean(p)}
             />

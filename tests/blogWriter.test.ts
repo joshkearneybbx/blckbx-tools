@@ -138,3 +138,15 @@ describe('send to the website (Wagtail handover)', () => {
     expect(categorySlug('Something new')).toBe('blckbx-guides');
   });
 });
+
+describe('copy for the website', () => {
+  it('keeps only the article: no details block, no H1, no notes for the editor', async () => {
+    const { splitDraft } = await import('@/lib/blog/handover');
+    const d = splitDraft('Intro line.\n\n```yaml\ntitle: Short title\nslug: short-title\n```\n\n# Short title\n\n## First\n\nText.\n\n## How BlckBx can help\n\nHelp.\n\n---\n\n## Notes for the editor\n\n- Check X');
+    expect(d.title).toBe('Short title');
+    expect(d.meta.slug).toBe('short-title');
+    expect(d.body.startsWith('## First')).toBe(true);
+    expect(d.body).not.toContain('Notes for the editor');
+    expect(d.notes).toContain('Check X');
+  });
+});
