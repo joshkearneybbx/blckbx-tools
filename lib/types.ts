@@ -151,6 +151,8 @@ export interface BlogAnalyticsResult {
   summary: BlogSummary;
   /** paths seen in one source but not others — surfaced in the UI */
   unmatched: { path: string; sources: string[] }[];
+  /** Days the Google figures cover (they run about two days behind). */
+  googleWindow?: { start: string; end: string };
 }
 
 export interface PageMetrics {

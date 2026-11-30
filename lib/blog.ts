@@ -145,7 +145,7 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
     .filter(Boolean);
   for (const host of env.blogHosts) urls.push(`https://${host}/sitemap.xml`);
 
-  const posts: BlogPost[] = [];
+  const posts: (BlogPost & { url?: string })[] = [];
   for (const url of urls) {
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
@@ -157,14 +157,60 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
       for (const block of xml.split('<url>').slice(1)) {
         const loc = (block.match(/<loc>([^<]+)<\/loc>/) ?? [])[1];
         if (!loc || !isBlogPath(loc, env.blogPathPrefix, env.blogHosts)) continue;
-        const lastmod = (block.match(/<lastmod>([^<]+)<\/lastmod>/) ?? [])[1] ?? null;
-        posts.push({ path: normalizePath(loc), title: titleFromSlug(loc), publishedAt: lastmod });
+        // The sitemap's lastmod is when a page last changed (launch day for every post), not when it
+        // was published, so the publish date is read from the post itself below.
+        posts.push({ path: normalizePath(loc), title: titleFromSlug(loc), publishedAt: null, url: loc.trim() });
       }
     } catch (err) {
       console.warn(`[blog] sitemap fetch failed for ${url}:`, err);
     }
   }
-  return posts;
+  const seen = new Set<string>();
+  const unique = posts.filter((p) => !seen.has(p.path) && seen.add(p.path) && p.path !== normalizePath(env.blogPathPrefix));
+  return withPostDetails(unique);
+}
+
+/** Publish date and real title per post URL, read from each page; kept for 6 hours. */
+const detailsCache = new Map<string, { at: number; value: { publishedAt: string | null; title: string | null } }>();
+const DETAILS_TTL = 6 * 3_600_000;
+
+/** Reads `article:published_time` and the page title from a post's HTML. Pure, for tests. */
+export function postDetailsFromHtml(html: string): { publishedAt: string | null; title: string | null } {
+  const meta = (prop: string) =>
+    (html.match(new RegExp(`<meta[^>]+property=["']${prop}["'][^>]+content=["']([^"']+)["']`, 'i')) ??
+      html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+property=["']${prop}["']`, 'i')) ??
+      [])[1] ?? null;
+  const date = meta('article:published_time') ?? (html.match(/"datePublished"\s*:\s*"([^"]+)"/) ?? [])[1] ?? null;
+  const decode = (t: string) =>
+    t.replace(/&amp;/g, '&').replace(/&#x27;|&#39;|&rsquo;/g, '’').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').trim();
+  const rawTitle = meta('og:title') ?? (html.match(/<title>([^<]+)<\/title>/i) ?? [])[1] ?? null;
+  const title = rawTitle ? decode(rawTitle).replace(/\s*[|–—-]\s*BlckBx( blog)?\s*$/i, '') : null;
+  return { publishedAt: date && /^\d{4}-\d{2}-\d{2}/.test(date) ? date.slice(0, 10) : null, title: title || null };
+}
+
+async function withPostDetails(posts: (BlogPost & { url?: string })[]): Promise<BlogPost[]> {
+  const out: BlogPost[] = [];
+  const queue = [...posts];
+  const worker = async () => {
+    for (let p = queue.shift(); p; p = queue.shift()) {
+      const { url, ...post } = p;
+      let details = url ? detailsCache.get(url) : undefined;
+      if (url && (!details || Date.now() - details.at > DETAILS_TTL)) {
+        try {
+          const res = await fetch(url, { signal: AbortSignal.timeout(8_000) });
+          if (res.ok) {
+            details = { at: Date.now(), value: postDetailsFromHtml(await res.text()) };
+            detailsCache.set(url, details);
+          }
+        } catch {
+          /* keep the post without a date; shown as "Not known" */
+        }
+      }
+      out.push({ ...post, publishedAt: details?.value.publishedAt ?? null, title: details?.value.title ?? post.title });
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return out;
 }
 
 function blogPathCondition(env: ReturnType<typeof getEnv>): string {
@@ -278,24 +324,8 @@ async function getPosthogSide(
     time
   );
 
-  // Time on page: $pageleave when captured, otherwise n/a (never estimated).
-  let timeByPath = new Map<string, number | null>();
-  try {
-    const { results: leaveRows } = await runHogQL(
-      `SELECT properties.$pathname AS path,
-              avg(dateDiff('second',
-                minIf(timestamp, event = '$pageview'),
-                minIf(timestamp, event = '$pageleave'))) AS secs
-       FROM events
-       WHERE event IN ('$pageview', '$pageleave') AND ${pathCondition}
-         AND timestamp >= toDateTime({start}) AND timestamp <= toDateTime({end})
-       GROUP BY path`,
-      time
-    );
-    timeByPath = new Map(leaveRows.map((r) => [String(r[0]), r[1] == null ? null : Number(r[1])]));
-  } catch (err) {
-    console.warn('[blog] time-on-page query failed; showing n/a:', err);
-  }
+  // Time on page isn't measured (PostHog rejected the old query on every load) and isn't shown.
+  const timeByPath = new Map<string, number | null>();
 
   const { results: signupRows } = await runHogQL(
     `WITH blog_readers AS (
@@ -353,7 +383,7 @@ export async function getBlogAnalytics(
     console.warn('[blog] PostHog unavailable; returning GSC and sitemap metrics without engagement values:', err);
   }
 
-  return joinBlogData({
+  const joined = joinBlogData({
     posts: side.posts,
     gsc: side.gsc,
     posthog,
@@ -367,4 +397,5 @@ export async function getBlogAnalytics(
         p.publishedAt <= gscWindows.current.end
     ).length,
   });
+  return { ...joined, googleWindow: { start: gscWindows.current.start, end: gscWindows.current.end } };
 }

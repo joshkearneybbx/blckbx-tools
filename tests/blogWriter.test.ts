@@ -150,3 +150,21 @@ describe('copy for the website', () => {
     expect(d.notes).toContain('Check X');
   });
 });
+
+describe('how posts are doing', () => {
+  it('reads the publish date and title from a post page', async () => {
+    const { postDetailsFromHtml } = await import('@/lib/blog');
+    const html = '<title>x</title><meta property="og:title" content="27 life admin tasks | BlckBx blog"><meta property="article:published_time" content="2026-10-15" />';
+    expect(postDetailsFromHtml(html)).toEqual({ publishedAt: '2026-10-15', title: '27 life admin tasks' });
+    expect(postDetailsFromHtml('<p>no meta</p>').publishedAt).toBeNull();
+  });
+
+  it('counts only the days a post was live for visits a week', async () => {
+    const { daysLive } = await import('@/components/marketing/blog/PerformancePage');
+    const w = { start: '2026-11-01', end: '2026-11-28' };
+    expect(daysLive('2026-10-15', w)).toBe(28);
+    expect(daysLive('2026-11-20', w)).toBe(9);
+    expect(daysLive('2026-12-01', w)).toBe(0);
+    expect(daysLive(null, w)).toBeNull();
+  });
+});
