@@ -175,7 +175,8 @@ export function CheckboxRow({
   hint: ReactNode;
 }) {
   return (
-    <div className={`flex gap-3 ${disabled ? 'opacity-70' : ''}`}>
+    // Only the box looks unavailable; the explanation stays at full contrast.
+    <div className="flex gap-3">
       <input
         id={id}
         type="checkbox"
@@ -183,7 +184,7 @@ export function CheckboxRow({
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
         aria-describedby={`${id}-hint`}
-        className="mt-0.5 h-5 w-5 shrink-0 accent-ink"
+        className="mt-0.5 h-5 w-5 shrink-0 accent-ink disabled:cursor-not-allowed disabled:opacity-50"
       />
       <div>
         <label htmlFor={id} className="text-[14px] font-semibold text-ink">

@@ -161,12 +161,12 @@ export function EmailPage() {
         controls={
           <>
             {d && d.campaigns.length > 0 && (
-              <label className="flex flex-col gap-1 text-[13px] font-semibold text-grey-800">
+              <label className="flex w-full min-w-0 flex-col gap-1 text-[13px] font-semibold text-grey-800 sm:w-auto">
                 Email
                 <select
                   value={r?.id ?? ''}
                   onChange={(e) => setPicked(Number(e.target.value))}
-                  className="h-11 max-w-[320px] rounded-lg border border-sand-300 bg-white px-3 text-[14px] font-normal text-ink hover:border-sand-700"
+                  className="h-11 w-full max-w-[320px] rounded-lg border border-sand-300 bg-white px-3 text-[14px] font-normal text-ink hover:border-sand-700"
                 >
                   {d.campaigns.map((c) => (
                     <option key={c.id} value={c.id}>
