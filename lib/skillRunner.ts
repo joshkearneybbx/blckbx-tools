@@ -10,6 +10,7 @@ import {
 } from '@earendil-works/pi-coding-agent';
 import { getDb } from './db/client';
 import { skillRuns } from './db/schema';
+import type { RealPhoto } from './blog/unsplash';
 import { and, count, desc, eq, gt } from 'drizzle-orm';
 import { buildSkillTools, SKILL_TOOL_NAMES } from './skillTools';
 import { skillLimits, skillModel, skills, type SkillConfig } from '@/skills.config';
@@ -363,6 +364,29 @@ export async function continueRun(
 }
 
 /** Resolve run state for the UI: live if in memory, else the stored record. */
+/** A real photo chosen as a draft's cover. */
+export interface RunCover {
+  source: 'unsplash';
+  photo: RealPhoto;
+  chosenBy: string;
+  chosenAt: string;
+}
+
+export async function getRunCover(id: string): Promise<RunCover | null> {
+  const db = getDb();
+  if (!db) return null;
+  const [row] = await db.select({ cover: skillRuns.cover }).from(skillRuns).where(eq(skillRuns.id, id)).limit(1);
+  return (row?.cover as RunCover | null) ?? null;
+}
+
+/** Saves (or with null, removes) a draft's chosen real photo. False if the draft doesn't exist. */
+export async function setRunCover(id: string, cover: RunCover | null): Promise<boolean> {
+  const db = getDb();
+  if (!db) return false;
+  const rows = await db.update(skillRuns).set({ cover }).where(eq(skillRuns.id, id)).returning({ id: skillRuns.id });
+  return rows.length > 0;
+}
+
 export async function loadRun(id: string): Promise<{
   id: string;
   skillId: string;
@@ -376,6 +400,8 @@ export async function loadRun(id: string): Promise<{
   sessionPath?: string | null;
   /** ISO time the run started. */
   startedAt: string;
+  /** A real cover photo chosen for the draft, if any. */
+  cover: RunCover | null;
   live: boolean;
 } | null> {
   const live = registry.get(id);
@@ -392,6 +418,7 @@ export async function loadRun(id: string): Promise<{
       stats: live.stats,
       sessionPath: live.sessionPath,
       startedAt: new Date(live.startedAt).toISOString(),
+      cover: await getRunCover(id),
       live: true,
     };
   }
@@ -411,6 +438,7 @@ export async function loadRun(id: string): Promise<{
     stats: (row.stats as { tokens: number; cost: number } | null) ?? null,
     sessionPath: row.sessionPath,
     startedAt: row.startedAt.toISOString(),
+    cover: (row.cover as RunCover | null) ?? null,
     live: false,
   };
 }

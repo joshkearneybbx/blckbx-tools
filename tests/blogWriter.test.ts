@@ -101,7 +101,7 @@ describe('send to the website (Wagtail handover)', () => {
 
   it('builds the request from a finished draft', async () => {
     const { buildHandover } = await import('@/lib/blog/handover');
-    const r = buildHandover('run-1', draft, { url: 'https://v3b.fal.media/files/x.jpg', alt: 'A plumber', prompt: 'scene' }, 'google/nano-banana-2.1');
+    const r = buildHandover('run-1', draft, { url: 'https://v3b.fal.media/files/x.jpg', alt: 'A plumber', prompt: 'scene' }, 'fal google/nano-banana-2.1');
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.payload).toMatchObject({
@@ -166,5 +166,32 @@ describe('how posts are doing', () => {
     expect(daysLive('2026-11-20', w)).toBe(9);
     expect(daysLive('2026-12-01', w)).toBe(0);
     expect(daysLive(null, w)).toBeNull();
+  });
+});
+
+describe('real cover photos (Unsplash)', () => {
+  it('keeps the credit links and asks for a large JPEG for the website', async () => {
+    const { toRealPhoto } = await import('@/lib/blog/unsplash');
+    const p = toRealPhoto({
+      id: 'abc123',
+      width: 6000,
+      height: 4000,
+      alt_description: 'a man walking past a red bus',
+      urls: { raw: 'https://images.unsplash.com/photo-1?ixid=x', regular: 'https://images.unsplash.com/r', small: 'https://images.unsplash.com/s' },
+      links: { html: 'https://unsplash.com/photos/abc123', download_location: 'https://api.unsplash.com/photos/abc123/download?ixid=x' },
+      user: { name: 'Jane Smith', links: { html: 'https://unsplash.com/@jane' } },
+    });
+    expect(p.alt).toBe('A man walking past a red bus');
+    expect(p.full).toBe('https://images.unsplash.com/photo-1?ixid=x&w=2400&fm=jpg&q=85&fit=max');
+    expect(p.authorUrl).toContain('utm_source=blckbx_marketing_dashboard');
+    expect(p.photoUrl).toContain('utm_medium=referral');
+  });
+
+  it('puts the credit in the editor notes when a real photo is sent', async () => {
+    const { buildHandover } = await import('@/lib/blog/handover');
+    const out = '```yaml\ntitle: T\n```\n\n## A\n\nx\n\n## How BlckBx can help\n\ny';
+    const r = buildHandover('r', out, { url: 'https://images.unsplash.com/p.jpg', alt: 'a', prompt: '', credit: 'Photo by Jane Smith on Unsplash (https://unsplash.com/photos/abc)' }, 'Unsplash: photo by Jane Smith');
+    expect(r.ok && r.payload.cover_image?.generator).toBe('Unsplash: photo by Jane Smith');
+    expect(r.ok && r.payload.editor_notes).toContain('Cover photo credit: Photo by Jane Smith');
   });
 });

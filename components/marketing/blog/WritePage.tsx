@@ -17,7 +17,7 @@ import {
 } from './shared';
 
 /** fal's estimate for one 2K cover photo with Nano Banana 2.1 ($0.059, 3 November 2026). */
-export const IMAGE_COST_NOTE = 'Costs extra: about 6 US cents (5p) per photo, from fal.ai.';
+export const IMAGE_COST_NOTE = 'Costs extra: about 6 US cents (5p) per photo, from fal.ai. You can also choose a free real photo once the draft is ready.';
 
 const STEPS = [
   {

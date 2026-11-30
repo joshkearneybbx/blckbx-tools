@@ -99,7 +99,8 @@ export function splitDraft(output: string): { meta: Record<string, string>; hasD
 export function buildHandover(
   draftId: string,
   output: string,
-  cover: { url: string; alt: string; prompt: string } | null,
+  cover: { url: string; alt: string; prompt: string; credit?: string } | null,
+  /** Where the photo came from, e.g. "fal google/nano-banana-2.1" or "Unsplash: photo by …". */
   generator: string
 ): HandoverResult {
   const problems: string[] = [];
@@ -113,7 +114,7 @@ export function buildHandover(
   const dashes = (body.match(/[\u2013\u2014]/g) ?? []).length;
   const extra = [
     dashes ? `Dashes to remove (house style): ${dashes} em or en ${dashes === 1 ? 'dash' : 'dashes'} in the article, including the Sources list.` : '',
-    meta.need ? `Need it serves: ${meta.need}` : '', meta.category ? `Suggested category: ${meta.category}` : '', meta.cover_alt && !cover ? `Suggested cover photo: ${meta.cover_alt}` : '']
+    meta.need ? `Need it serves: ${meta.need}` : '', meta.category ? `Suggested category: ${meta.category}` : '', meta.cover_alt && !cover ? `Suggested cover photo: ${meta.cover_alt}` : '', cover?.credit ? `Cover photo credit: ${cover.credit}` : '']
     .filter(Boolean)
     .join('\n');
   return {
@@ -128,7 +129,7 @@ export function buildHandover(
       category_slug: categorySlug(meta.category),
       author_id: null,
       body_markdown: body,
-      ...(cover ? { cover_image: { url: cover.url, alt: cover.alt || meta.cover_alt || title, generator: `fal ${generator}`, prompt: cover.prompt } } : {}),
+      ...(cover ? { cover_image: { url: cover.url, alt: cover.alt || meta.cover_alt || title, generator, prompt: cover.prompt } } : {}),
       editor_notes: [notes, extra].filter(Boolean).join('\n\n'),
     },
   };

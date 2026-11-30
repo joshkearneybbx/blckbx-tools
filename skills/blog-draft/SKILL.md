@@ -40,6 +40,7 @@ standfirst: One or two sentences that tell the reader what they will get.
 category: The closest existing blog category, for the editor to confirm (for example Home and life admin, Family life, Lifestyle and wellbeing, BlckBx guides).
 need: Which everyday need it serves, and what handing the task over makes room for.
 cover_alt: Plain description of the cover photo, or of the suggested photo.
+photo_search: Two to four plain words to find a real stock photo for this article, showing a professional in their working life (for example: woman laptop train, or businessman phone street). Describe a person, not a place: photo libraries return empty streets and buses otherwise.
 ```
 
 ## First section heading

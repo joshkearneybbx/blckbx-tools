@@ -114,6 +114,8 @@ export const skillRuns = pgTable('skill_runs', {
   output: text('output'), // final assistant markdown
   stats: jsonb('stats'), // tokens + cost
   sessionPath: text('session_path'), // pi session file, for reopen/continue
+  /** A real cover photo chosen for this draft (Unsplash), used instead of any AI photo. */
+  cover: jsonb('cover'),
   startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
   finishedAt: timestamp('finished_at', { withTimezone: true }),
 });

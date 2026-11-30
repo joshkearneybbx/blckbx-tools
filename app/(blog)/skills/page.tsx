@@ -521,7 +521,9 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <Card title={running && !text ? 'Getting started' : 'The draft'}>
-          <CoverPhoto calls={tools} running={running} />
+          {(meta?.skillId === 'blog-draft' || tools.some((t) => t.name === 'generate_blog_image') || /```ya?ml[\s\S]*?^title:/m.test(text)) && (
+            <CoverPhoto runId={runId} calls={tools} running={running} output={text} />
+          )}
           {text ? (
             <MarkdownView>{text}</MarkdownView>
           ) : (

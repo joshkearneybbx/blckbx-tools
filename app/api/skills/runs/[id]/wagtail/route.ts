@@ -35,7 +35,13 @@ async function draftFor(id: string) {
   if (!run) return { error: Response.json({ error: 'Draft not found.' }, { status: 404 }) };
   // Completed runs stay in memory for a while, so check the status, not whether it is still loaded.
   if (run.status === 'running' || !run.output) return { error: Response.json({ error: 'Wait until the writer has finished.' }, { status: 409 }) };
-  return { result: buildHandover(run.id, run.output, coverFrom(toolCalls(run.events)), BLOG_IMAGE_MODEL) };
+  // A chosen real photo wins over the AI one.
+  const real = run.cover?.photo;
+  const cover = real
+    ? { url: real.full, alt: real.alt, prompt: '', credit: `Photo by ${real.author} on Unsplash (${real.photoUrl})` }
+    : coverFrom(toolCalls(run.events));
+  const generator = real ? `Unsplash: photo by ${real.author}` : `fal ${BLOG_IMAGE_MODEL}`;
+  return { result: buildHandover(run.id, run.output, cover, generator) };
 }
 
 /** Whether this draft can be sent, and where it is in the website editor if it was sent before. */
