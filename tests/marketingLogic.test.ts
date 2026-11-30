@@ -343,3 +343,19 @@ describe('old website comparison', () => {
     expect(oldSiteComparisonOn()).toBe(false);
   });
 });
+
+describe('email sends on the daily charts', () => {
+  it('groups real sends by UK day and skips test sends', async () => {
+    const { emailSendsByDay } = await import('@/lib/marketing/emailSends');
+    const s = emailSendsByDay([
+      { id: 1, name: 'a', subject: 'Gift guide', sentAt: '2026-11-13T18:43:35Z', stats: { delivered: 207, openRate: 0.5, clickRate: 0.1, unsubscribes: 0 } },
+      { id: 2, name: 'b', subject: 'Gift guide', sentAt: '2026-11-13T18:52:15Z', stats: { delivered: 122, openRate: 0.5, clickRate: 0.1, unsubscribes: 0 } },
+      { id: 3, name: 'c', subject: 'Test', sentAt: '2026-11-17T11:35:53Z', stats: { delivered: 1, openRate: 1, clickRate: 0, unsubscribes: 0 } },
+      { id: 4, name: 'd', subject: 'Late night', sentAt: '2026-06-30T23:30:00Z', stats: { delivered: 50, openRate: 0.5, clickRate: 0.1, unsubscribes: 0 } },
+    ]);
+    expect(s).toEqual([
+      { date: '2026-11-13', subjects: ['Gift guide'] },
+      { date: '2026-07-01', subjects: ['Late night'] },
+    ]);
+  });
+});

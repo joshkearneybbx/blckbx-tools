@@ -5,7 +5,9 @@ import type { BlckbookResult, EmailResult, SignupLine } from '@/lib/marketing/so
 import type { WebsiteReport } from '@/lib/marketing/website';
 import { useMarketing, usePeriod } from '../hooks';
 import { DownloadReportButton, PageHeader, PeriodPicker, PeriodSubtitle } from '../ui';
-import { BlckbookCard, LatestEmailCard, WebsiteCard } from './ChannelCards';
+import { BlckbookCard, LatestEmailCard, SocialsCard, WebsiteCard } from './ChannelCards';
+import type { SearchReport } from '@/lib/marketing/search';
+import type { LinkedinReport } from '@/lib/linkedin/report';
 import { SignupsCard } from './SignupsCard';
 import { TrendCard } from './TrendCard';
 
@@ -21,6 +23,8 @@ export function Overview() {
   const email = useMarketing<EmailResult>('email');
   const website = useMarketing<P<WebsiteReport>>(at('website'));
   const blckbook = useMarketing<P<BlckbookResult>>(at('blckbook'));
+  const search = useMarketing<P<SearchReport>>(at('search'));
+  const linkedin = useMarketing<P<LinkedinReport | { connected: false; reason: string }>>(at('linkedin'));
 
   return (
     <>
@@ -43,6 +47,9 @@ export function Overview() {
           <WebsiteCard q={website} />
           <div className="xl:col-span-2">
             <BlckbookCard q={blckbook} />
+          </div>
+          <div className="xl:col-span-2">
+            <SocialsCard search={search} linkedin={linkedin} />
           </div>
         </div>
       </div>

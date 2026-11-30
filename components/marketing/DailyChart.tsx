@@ -1,8 +1,10 @@
 'use client';
 
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Mail } from 'lucide-react';
 import { formatCount } from '@/lib/marketing/compare';
 import type { DailyPoint } from '@/lib/marketing/daily';
+import { useEmailSends } from './hooks';
 
 const INK = '#1d1c1b';
 const SAND_200 = '#dbd7cf';
@@ -14,6 +16,8 @@ interface Row {
   short: string;
   value: number | null;
   complete: boolean;
+  /** Subjects of real Brevo emails sent that day. */
+  emails?: string[];
 }
 
 function ChartTooltip({ active, payload, unit }: { active?: boolean; payload?: { payload: Row }[]; unit: string }) {
@@ -26,6 +30,12 @@ function ChartTooltip({ active, payload, unit }: { active?: boolean; payload?: {
         {!p.complete && ' (today, so far)'}
       </p>
       <p>{p.value === null ? 'No data' : `${formatCount(p.value)} ${unit}`}</p>
+      {p.emails?.map((e) => (
+        <p key={e} className="mt-1 flex max-w-[240px] gap-1.5 text-sand-800">
+          <Mail aria-hidden size={13} className="mt-0.5 shrink-0" />
+          Email sent: {e}
+        </p>
+      ))}
     </div>
   );
 }
@@ -50,13 +60,19 @@ export function DailyChart<K extends string>({
   metric,
   label,
   unit,
+  emails = true,
 }: {
   points: DailyPoint<K>[];
   metric: K;
   label: string;
   unit: string;
+  /** Mark the days a Brevo email went out (default on). */
+  emails?: boolean;
 }) {
-  const rows: Row[] = points.map((p) => ({ date: p.date, short: p.short, value: p.values[metric], complete: p.complete }));
+  const sends = useEmailSends();
+  const byDay = new Map(emails ? sends.map((s) => [s.date, s.subjects]) : []);
+  const rows: Row[] = points.map((p) => ({ date: p.date, short: p.short, value: p.values[metric], complete: p.complete, emails: byDay.get(p.date) }));
+  const sendRows = rows.filter((r) => r.emails);
   const known = rows.filter((r) => r.value !== null);
   if (!known.length) return <p className="text-[14px] text-sand-800">No data for these days.</p>;
   if (known.length === 1) {
@@ -86,7 +102,7 @@ export function DailyChart<K extends string>({
         className="h-[240px] w-full"
       >
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={rows} margin={{ top: 12, right: 12, left: -8, bottom: 0 }} accessibilityLayer>
+          <LineChart data={rows} margin={{ top: sendRows.length ? 20 : 12, right: 12, left: -8, bottom: 0 }} accessibilityLayer>
             <CartesianGrid vertical={false} stroke={SAND_200} />
             <XAxis
               dataKey="short"
@@ -97,6 +113,15 @@ export function DailyChart<K extends string>({
               minTickGap={24}
             />
             <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={44} tick={{ fill: SAND_700, fontSize: 12 }} domain={[0, 'auto']} />
+            {sendRows.map((r) => (
+              <ReferenceLine
+                key={r.date}
+                x={r.short}
+                stroke={SAND_700}
+                strokeDasharray="3 3"
+                label={{ value: '✉', position: 'top', fill: SAND_700, fontSize: 12 }}
+              />
+            ))}
             <Tooltip cursor={{ stroke: SAND_300 }} content={<ChartTooltip unit={unit} />} />
             <Line
               type="linear"
@@ -112,6 +137,15 @@ export function DailyChart<K extends string>({
           </LineChart>
         </ResponsiveContainer>
       </div>
+      {sendRows.length > 0 && (
+        <p className="mt-2 flex items-start gap-2 text-[13px] leading-[18px] text-sand-800">
+          <span aria-hidden className="mt-[7px] inline-block w-4 shrink-0 border-t border-dashed border-sand-700" />
+          <span>
+            Dashed lines (✉) mark the {sendRows.length === 1 ? 'day' : 'days'} a Brevo email went out:{' '}
+            {sendRows.map((r) => r.short).join(', ')}. Hover a line to see which email.
+          </span>
+        </p>
+      )}
       <details className="mt-2 text-[14px]">
         <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-ink underline decoration-sand-400 underline-offset-4">
           Show as a table
@@ -127,6 +161,11 @@ export function DailyChart<K extends string>({
                 <th scope="col" className="py-2 text-right font-semibold">
                   {label}
                 </th>
+                {sendRows.length > 0 && (
+                  <th scope="col" className="py-2 pl-3 text-left font-semibold">
+                    Email sent
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody className="figures">
@@ -137,6 +176,7 @@ export function DailyChart<K extends string>({
                     {!r.complete && <span className="text-sand-800"> (today, so far)</span>}
                   </th>
                   <td className="py-1.5 text-right text-ink">{r.value === null ? 'No data' : formatCount(r.value)}</td>
+                  {sendRows.length > 0 && <td className="py-1.5 pl-3 text-[13px] text-grey-800">{r.emails?.join('; ') ?? ''}</td>}
                 </tr>
               ))}
             </tbody>

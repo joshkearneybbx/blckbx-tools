@@ -13,6 +13,8 @@ import type { MarketingPeriod } from '@/lib/marketing/period';
 import type { BlckbookResult, EmailResult } from '@/lib/marketing/sources';
 import { launchText } from '@/lib/marketing/launch';
 import type { WebsiteFigures, WebsiteReport } from '@/lib/marketing/website';
+import type { SearchReport } from '@/lib/marketing/search';
+import type { LinkedinReport } from '@/lib/linkedin/report';
 import type { Loaded } from '../hooks';
 import { Card, DataState, DetailsLink, ErrorState, LoadingState, MetricTile } from '../ui';
 
@@ -221,5 +223,121 @@ function BlckbookTiles({ d }: { d: WithPeriod<Extract<BlckbookResult, { connecte
         </span>
       </p>
     </>
+  );
+}
+
+// ------------------------------------------------------------------ socials
+
+type SearchData = WithPeriod<SearchReport>;
+type LinkedinData = WithPeriod<LinkedinReport | { connected: false; reason: string }>;
+
+/** Google searches for our name and LinkedIn at a glance. Each half loads and fails on its own. */
+export function SocialsCard({ search, linkedin }: { search: Loaded<SearchData>; linkedin: Loaded<LinkedinData> }) {
+  return (
+    <Card title="Search and social" action={<DetailsLink href="/search">Search &amp; social details</DetailsLink>}>
+      <div className="grid grid-cols-1 gap-3 @min-[480px]:grid-cols-2 @min-[900px]:grid-cols-4">
+        <SearchTile q={search} />
+        <LinkedinTiles q={linkedin} />
+      </div>
+      <SocialsNotes search={search.data} linkedin={linkedin.data} />
+    </Card>
+  );
+}
+
+function SearchTile({ q }: { q: Loaded<SearchData> }) {
+  if (q.error) return <ErrorState what="Google searches" detail={q.error} onRetry={q.retry} />;
+  if (q.loading || !q.data) return <div aria-hidden className="h-[150px] animate-pulse rounded-lg bg-sand-100" />;
+  if (!q.data.connected) {
+    return (
+      <DataState kind="not_connected" title="Google isn't connected yet">
+        {q.data.reason}
+      </DataState>
+    );
+  }
+  const d = q.data;
+  const b = d.branded;
+  return (
+    <MetricTile
+      eyebrow="Google"
+      value={formatCount(b.impressions.value)}
+      label="searches for BlckBx"
+      note={countOf(b.clicks.value, 'visit from them', 'visits from them')}
+      change={d.windows.previous ? describeCountChange(b.impressions.value, b.impressions.previous, { compareLabel: d.period.compareLabel }) : undefined}
+    />
+  );
+}
+
+function LinkedinTiles({ q }: { q: Loaded<LinkedinData> }) {
+  const span = '@min-[480px]:col-span-1 @min-[900px]:col-span-3';
+  if (q.error) return <div className={span}><ErrorState what="LinkedIn" detail={q.error} onRetry={q.retry} /></div>;
+  if (q.loading || !q.data) return <div aria-hidden className={`h-[150px] animate-pulse rounded-lg bg-sand-100 ${span}`} />;
+  const d = q.data;
+  if (!d.connected) {
+    return (
+      <div className={span}>
+        <DataState kind="not_connected" title="LinkedIn isn't set up yet">{d.reason}</DataState>
+      </div>
+    );
+  }
+  const c = d.content.metrics;
+  const f = d.followers.metrics;
+  if (!d.hasData || (!c && !f)) {
+    return (
+      <div className={span}>
+        <DataState kind="no_data" title="No LinkedIn figures for these dates">
+          Upload LinkedIn&apos;s reports on the LinkedIn tab to fill this in.
+        </DataState>
+      </div>
+    );
+  }
+  const opts = { compareLabel: d.period.compareLabel };
+  const ch = (x: { value: number | null; previous: number | null } | undefined) =>
+    x && x.previous !== null ? describeCountChange(x.value, x.previous, opts) : undefined;
+  const top = d.posts[0];
+  return (
+    <>
+      <MetricTile eyebrow="LinkedIn" value={c ? formatCount(c.impressions.value) : '–'} label="times posts were seen" change={ch(c?.impressions)} />
+      <MetricTile
+        eyebrow="LinkedIn"
+        value={f ? formatCount(f.newFollowers.value) : '–'}
+        label="new followers"
+        note={d.followerTotal ? `${formatCount(d.followerTotal.value)} in total on ${formatDateLong(d.followerTotal.day)}` : undefined}
+        change={ch(f?.newFollowers)}
+      />
+      {top ? (
+        <a
+          href={top.link}
+          target="_blank"
+          rel="noreferrer"
+          className="group flex min-w-0 flex-col rounded-lg bg-sand-100 p-4 hover:bg-sand-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        >
+          <span className="mb-1.5 text-[13px] font-semibold leading-[18px] text-ink">Most popular LinkedIn post</span>
+          <span className="line-clamp-3 font-serif text-[20px] leading-6 text-ink group-hover:underline">{top.headline || 'Untitled post'}</span>
+          <span className="figures mt-auto pt-3 text-[14px] leading-5 text-grey-800">
+            {top.impressions === null ? '' : `${formatCount(top.impressions)} views · `}
+            {countOf(top.engagements, 'interaction', 'interactions')}
+          </span>
+          <span className="sr-only">(opens LinkedIn in a new tab)</span>
+        </a>
+      ) : (
+        <DataState kind="empty" title="No posts">No LinkedIn posts in these dates.</DataState>
+      )}
+    </>
+  );
+}
+
+function SocialsNotes({ search, linkedin }: { search?: SearchData; linkedin?: LinkedinData }) {
+  const notes: string[] = [];
+  if (search?.connected) notes.push(search.windows.lagNote ?? 'Google figures run about two days behind.');
+  if (linkedin?.connected) {
+    const t = linkedin.content.coverageText ?? linkedin.followers.coverageText;
+    if (t) notes.push(`LinkedIn figures cover ${t}, the days that have been uploaded.`);
+  }
+  if (!notes.length) return null;
+  return (
+    <p className="mt-3 flex gap-2 text-[13px] leading-[18px] text-sand-800">
+      <Info aria-hidden size={15} className="mt-px shrink-0" />
+      {notes.join(' ')}
+    </p>
   );
 }

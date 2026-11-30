@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { oldSiteComparisonOn } from '@/lib/marketing/launch';
+import type { EmailSendDay } from '@/lib/marketing/emailSends';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   DEFAULT_PERIOD,
@@ -180,4 +181,28 @@ export function useJson<T>(url: string | null): Loaded<T> {
 /** Whether old-website comparisons are switched on (by hand, in lib/marketing/launch.ts). */
 export function useOldSiteComparison(): boolean {
   return oldSiteComparisonOn();
+}
+
+/** Days real Brevo emails were sent. One request per page, shared by every chart on it. */
+let sendsRequest: { at: number; value: Promise<EmailSendDay[]> } | null = null;
+
+export function useEmailSends(): EmailSendDay[] {
+  const [sends, setSends] = useState<EmailSendDay[]>([]);
+  useEffect(() => {
+    if (!sendsRequest || Date.now() - sendsRequest.at > 5 * 60_000) {
+      sendsRequest = {
+        at: Date.now(),
+        value: fetch('/api/marketing/email/sends', { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : { sends: [] }))
+          .then((d: { sends?: EmailSendDay[] }) => d.sends ?? [])
+          .catch(() => []),
+      };
+    }
+    let live = true;
+    void sendsRequest.value.then((s) => live && setSends(s));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return sends;
 }
