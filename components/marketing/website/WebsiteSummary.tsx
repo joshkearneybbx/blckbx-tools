@@ -9,7 +9,7 @@ import type { OLD_SITE_BASELINE } from '@/lib/marketing/baseline';
 import { launchText, WEBSITE_LAUNCH_AT } from '@/lib/marketing/launch';
 import { DailyChart } from '../DailyChart';
 import { EmployersCard } from './EmployersCard';
-import { useMarketing, usePeriod } from '../hooks';
+import { useMarketing, useOldSiteComparison, usePeriod } from '../hooks';
 import { AboutNumbers, Card, DataState, ErrorState, MetricSelect, RankedBarList, Skeleton, StatCard } from '../ui';
 
 type Data = WebsiteFigures & { period: MarketingPeriod };
@@ -263,6 +263,8 @@ export function WebsiteSummary() {
   const [metric, setMetric] = useState<WebsiteDailyKey>('visitors');
   // Now, fixed when the page opens.
   const [now] = useState(() => Date.now());
+  // The old website is left out until the new one has four weeks of figures.
+  const compareOn = useOldSiteComparison();
 
   if (q.error && !q.data) return <ErrorState what="website figures" detail={q.error} onRetry={q.retry} />;
   if (!q.data) return <Loading />;
@@ -286,7 +288,7 @@ export function WebsiteSummary() {
             Show the new website
           </button>
         </DataState>
-        <OldVsNewCard />
+        {compareOn && <OldVsNewCard />}
         <EmployersCard />
       </div>
     );
@@ -294,8 +296,8 @@ export function WebsiteSummary() {
   const d = q.data as Data;
   const opt = DAILY.find((o) => o.key === metric)!;
   const launchNote: string | null = null; // The header says when the figures start.
-  // For its first four weeks the main question is how the new site compares, so that leads.
-  const young = now - Date.parse(WEBSITE_LAUNCH_AT) < 28 * 86_400_000;
+  // When the comparison first appears (weeks 4 to 8), it leads the page; after that it sits lower down.
+  const leadWithComparison = compareOn && now - Date.parse(WEBSITE_LAUNCH_AT) < 56 * 86_400_000;
 
   return (
     <div className="space-y-6">
@@ -305,7 +307,7 @@ export function WebsiteSummary() {
           {launchNote}
         </p>
       )}
-      {young && <OldVsNewCard />}
+      {leadWithComparison && <OldVsNewCard />}
       <Headline d={d} />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -344,7 +346,7 @@ export function WebsiteSummary() {
         </Card>
       </div>
 
-      {!young && <OldVsNewCard />}
+      {compareOn && !leadWithComparison && <OldVsNewCard />}
 
       <AboutNumbers
         points={[

@@ -18,7 +18,7 @@ import type { SearchReport, SearchRow, SearchScope } from '@/lib/marketing/searc
 import type { OpenSeoOverview } from '@/lib/openseo';
 import { DailyChart } from '../DailyChart';
 import { RankingsCard } from './RankingsCard';
-import { useMarketing, usePeriod } from '../hooks';
+import { useMarketing, usePeriod, useOldSiteComparison } from '../hooks';
 import {
   AboutNumbers,
   Card,
@@ -101,6 +101,8 @@ export function ScopeSwitch({ scope, onChange }: { scope: SearchScope; onChange:
 
 /** The old site's Google figures from launch day, to compare with about four weeks after launch. */
 function BaselineCard() {
+  const on = useOldSiteComparison();
+  if (!on) return null;
   const g = OLD_SITE_BASELINE.google;
   return (
     <Card title="Before the new website">

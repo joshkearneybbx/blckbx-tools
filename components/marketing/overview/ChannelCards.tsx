@@ -112,7 +112,7 @@ export function WebsiteCard({ q }: { q: Loaded<WithPeriod<WebsiteReport>> }) {
         </DataState>
       ) : q.data.beforeLaunch ? (
         <DataState kind="no_data" title="Before the new website">
-          {q.data.message} The Website page compares the old site with the new one.
+          {q.data.message} Choose “Since launch” to see the new website.
         </DataState>
       ) : (
         <WebsiteTiles d={q.data} />

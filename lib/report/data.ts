@@ -1,4 +1,5 @@
 import 'server-only';
+import { oldSiteComparisonOn } from '../marketing/launch';
 import { isDbAvailable } from '../db/client';
 import { getLinkedinReport, type LinkedinReport } from '../linkedin/report';
 import type { MarketingPeriod } from '../marketing/period';
@@ -84,7 +85,8 @@ export async function loadReportData(opts: ReportOptions): Promise<ReportData> {
   // Reports use the main website, matching the launch-day baseline.
   const searchKey = `search:main:${p.current.start}:${p.current.end}:${p.comparable ? p.previous.start : '-'}`;
 
-  const wantEras = has('website') && !isDemoMode() && !websiteUnavailableReason();
+  // The old website only appears once the new one has four weeks of figures.
+  const wantEras = has('website') && oldSiteComparisonOn() && !isDemoMode() && !websiteUnavailableReason();
   const [summary, signups, trend, website, email, blckbook, search, linkedin, websiteEras] = await Promise.all([
     settle(loadSummary(p), 'summary'),
     settle(loadSignupLines(p), 'sign-ups'),

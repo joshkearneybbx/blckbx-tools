@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { launchText, launchWindow, WEBSITE_LAUNCH_AT } from '@/lib/marketing/launch';
-import { usePeriod } from '../hooks';
+import { useOldSiteComparison, usePeriod } from '../hooks';
 import { DownloadReportButton, PageHeader, PeriodPicker, PeriodSubtitle } from '../ui';
 
 /**
@@ -11,6 +11,7 @@ import { DownloadReportButton, PageHeader, PeriodPicker, PeriodSubtitle } from '
  */
 function WebsitePeriodLine({ summary }: { summary: boolean }) {
   const { period } = usePeriod();
+  const compareOn = useOldSiteComparison();
   const w = launchWindow(period.current, period.previous, WEBSITE_LAUNCH_AT);
   const live = launchText(WEBSITE_LAUNCH_AT);
   if (w.state === 'before') return <p>{period.rangeText}: the old website, before the new one went live at {live}</p>;
@@ -19,7 +20,7 @@ function WebsitePeriodLine({ summary }: { summary: boolean }) {
       <p>
         New website, live since {live}
         {period.partial ? ' (so far)' : ` to ${period.rangeText.split(/[–-]\s?/).pop()}`}
-        {summary && (
+        {summary && compareOn && (
           <>
             {' '}
             <span aria-hidden>·</span> Compared below with the old website&apos;s last 28 days

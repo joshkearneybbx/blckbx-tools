@@ -10,6 +10,17 @@ export const WEBSITE_LAUNCH_AT = new Date(
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$/.test(rawLaunch) && !Number.isNaN(Date.parse(rawLaunch)) ? rawLaunch : DEFAULT_WEBSITE_LAUNCH_AT
 ).toISOString();
 
+/**
+ * The old website is only shown next to the new one once the new site has four full weeks of
+ * figures; before that the comparison is too early to mean anything. The launch-day baseline stays
+ * recorded in baseline.ts either way.
+ */
+export const OLD_SITE_COMPARISON_FROM = new Date(Date.parse(WEBSITE_LAUNCH_AT) + 28 * 86_400_000).toISOString();
+
+export function oldSiteComparisonOn(now: number = Date.now()): boolean {
+  return now >= Date.parse(OLD_SITE_COMPARISON_FROM);
+}
+
 /** 2026-11-27T16:00:00.000Z becomes 2026-11-27 16:00:00 for HogQL toDateTime (the project is in UTC). */
 export function hogTime(iso: string): string {
   return iso.slice(0, 19).replace('T', ' ');

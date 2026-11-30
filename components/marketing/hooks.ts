@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { oldSiteComparisonOn } from '@/lib/marketing/launch';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   DEFAULT_PERIOD,
@@ -174,4 +175,10 @@ export function useJson<T>(url: string | null): Loaded<T> {
     loading: !current,
     retry: useCallback(() => setNonce((n) => n + 1), []),
   };
+}
+
+/** Whether old-website comparisons are shown yet (four weeks after launch). Fixed when the page opens. */
+export function useOldSiteComparison(): boolean {
+  const [on] = useState(() => oldSiteComparisonOn());
+  return on;
 }

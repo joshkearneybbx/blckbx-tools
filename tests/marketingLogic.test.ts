@@ -336,3 +336,13 @@ describe('sign-ups by employer', () => {
     expect(r.firmNotRecorded).toBe(1);
   });
 });
+
+describe('old website comparison', () => {
+  it('stays hidden until the new site has four weeks of figures', async () => {
+    const { oldSiteComparisonOn, OLD_SITE_COMPARISON_FROM, WEBSITE_LAUNCH_AT } = await import('@/lib/marketing/launch');
+    expect(Date.parse(OLD_SITE_COMPARISON_FROM) - Date.parse(WEBSITE_LAUNCH_AT)).toBe(28 * 86_400_000);
+    expect(oldSiteComparisonOn(Date.parse('2026-11-30T12:00:00Z'))).toBe(false);
+    expect(oldSiteComparisonOn(Date.parse('2026-12-25T15:59:00Z'))).toBe(false);
+    expect(oldSiteComparisonOn(Date.parse('2026-12-25T16:00:00Z'))).toBe(true);
+  });
+});

@@ -29,7 +29,7 @@ const SECTIONS: { title: string; points: string[] }[] = [
   {
     title: 'Website',
     points: [
-      'Website figures cover the new website only, from 4pm on 27 November 2026. The old website’s figures are kept separate and only shown side by side, never as an up or down change.',
+      'Website figures cover the new website only, from 4pm on 27 November 2026. The old website’s figures are kept separate. From 25 December 2026, once the new site has four weeks of figures, the Website page and the report show the two side by side, never as an up or down change.',
       'Visitors are different people who viewed at least one page, with known bots and speed-testing tools removed. People who block analytics are not counted. Team members checking the site are counted, as there’s no reliable way to tell them apart.',
       'Employer joining pages are on join.blckbx.co.uk, a separate site that staff at partner firms reach from their intranet. Sign-ups there count as new paying members, and the Summary tab shows them by firm.',
       'Where people found us is based on how each person first arrived.',
