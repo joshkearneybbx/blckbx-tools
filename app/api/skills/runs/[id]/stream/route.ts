@@ -3,7 +3,7 @@ import { getRun, loadRun, type RunEvent } from '@/lib/skillRunner';
 export const dynamic = 'force-dynamic';
 
 /** Server-sent events: replays the transcript, then streams live. */
-export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   const live = getRun(id);
   const stored = live ? null : await loadRun(id);
@@ -11,6 +11,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
   const encoder = new TextEncoder();
   const send = (e: RunEvent) => `data: ${JSON.stringify(e)}\n\n`;
+  // Set inside start(); kept in this closure (start runs while the stream is still being built).
+  let cleanup = () => {};
 
   const stream = new ReadableStream({
     start(controller) {
@@ -23,36 +25,46 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
         return;
       }
 
+      let closed = false;
+      const finish = () => {
+        if (closed) return;
+        closed = true;
+        cleanup();
+        try {
+          controller.close();
+        } catch {
+          /* already closed */
+        }
+      };
       const listener = (e: RunEvent) => {
+        if (closed) return;
         try {
           controller.enqueue(encoder.encode(send(e)));
-          if (e.type === 'status' && e.status !== 'running') controller.close();
         } catch {
-          /* client went away */
+          finish(); // client went away
+          return;
         }
+        if (e.type === 'status' && e.status !== 'running') finish();
       };
       live.listeners.add(listener);
 
-      // keep-alive for proxies
+      // Keep-alive for proxies.
       const ping = setInterval(() => {
         try {
           controller.enqueue(encoder.encode(`: ping\n\n`));
         } catch {
-          clearInterval(ping);
+          finish();
         }
       }, 15_000);
 
-      // cleanup when the client disconnects
-      // (ReadableStream cancel is invoked by the runtime)
-      const cleanup = () => {
+      cleanup = () => {
         clearInterval(ping);
         live.listeners.delete(listener);
       };
-      (stream as unknown as { __cleanup?: () => void }).__cleanup = cleanup;
+      request.signal.addEventListener('abort', finish);
     },
     cancel() {
-      const c = (stream as unknown as { __cleanup?: () => void }).__cleanup;
-      c?.();
+      cleanup();
     },
   });
 

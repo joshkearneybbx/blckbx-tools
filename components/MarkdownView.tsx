@@ -34,6 +34,8 @@ export function MarkdownView({ children }: { children: string }) {
           h4: (p) => <p className="pre-heading-sm mb-1.5 mt-4" {...clean(p)} />,
           p: (p) => <p className="mb-3 last:mb-0" {...clean(p)} />,
           ul: (p) => <ul className="diamond my-3 space-y-1" {...clean(p)} />,
+          // Same size as the paragraphs (the shared bullet style is sized for marketing pages).
+          li: (p) => <li className="compact !text-[15px] !leading-7" {...clean(p)} />,
           ol: (p) => <ol className="my-3 list-decimal space-y-1 pl-6" {...clean(p)} />,
           a: (p) => <a className="link" target="_blank" rel="noreferrer" {...clean(p)} />,
           img: (p) => (

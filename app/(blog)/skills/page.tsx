@@ -266,6 +266,24 @@ function HelperCard({ skill, onStarted }: { skill: SkillConfig; onStarted: (id: 
 
 // ------------------------------------------------------------------ one run
 
+/** "2 min 05 sec so far", ticking each second while a draft is being written. */
+function Elapsed({ since }: { since?: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (!since) return null;
+  const secs = Math.max(0, Math.floor((now - Date.parse(since)) / 1000));
+  const m = Math.floor(secs / 60);
+  const text = m ? `${m} min ${String(secs % 60).padStart(2, '0')} sec` : `${secs} sec`;
+  // Not announced every second to screen readers.
+  return <span aria-hidden className="figures block text-[13px] text-sand-800">{text} so far</span>;
+}
+
+/** Rough word count of the text written so far. */
+const wordCount = (t: string) => t.split(/\s+/).filter(Boolean).length.toLocaleString('en-GB');
+
 function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () => void; onContinued: (id: string) => void }) {
   const fid = useId();
   const [text, setText] = useState('');
@@ -302,9 +320,14 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
           setMeta({ skillId: d.skillId, inputs: d.inputs ?? {}, requestedBy: d.requestedBy, startedAt: d.startedAt });
         })
         .catch(() => undefined);
-    const es = new EventSource(`/api/skills/runs/${runId}/stream`);
-    es.onmessage = (m) => {
-      const e: RunEvent = JSON.parse(m.data);
+    // Events applied so far. The stream replays the whole transcript on every (re)connection, and the
+    // fallback reads the same list, so this index stops anything being applied twice.
+    let seen = 0;
+    let sent = 0;
+    let finished = false;
+    let poll: ReturnType<typeof setInterval> | null = null;
+
+    const apply = (e: RunEvent) => {
       if (e.type === 'text_delta') {
         bufferRef.current += e.text ?? '';
       } else if (e.type === 'message') {
@@ -329,12 +352,48 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
       } else if (e.type === 'status') {
         setStatus((e.status as RunStatus) ?? 'completed');
         if (e.error) setError(e.error);
-        es.close();
-        void loadMeta();
+        if (e.status !== 'running') {
+          finished = true;
+          es.close();
+          if (poll) clearInterval(poll);
+          void loadMeta();
+        }
       }
     };
+
+    const es = new EventSource(`/api/skills/runs/${runId}/stream`);
+    es.onopen = () => {
+      sent = 0;
+    };
+    es.onmessage = (m) => {
+      sent++;
+      if (sent <= seen) return;
+      seen = sent;
+      apply(JSON.parse(m.data) as RunEvent);
+    };
+    // If the live stream can't be kept open, check the run every few seconds instead.
+    es.onerror = () => {
+      if (finished || es.readyState !== EventSource.CLOSED || poll) return;
+      const check = () =>
+        fetch(`/api/skills/runs/${runId}`, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d: { status?: string; error?: string; events?: RunEvent[] } | null) => {
+            if (!d || finished) return;
+            const events = d.events ?? [];
+            for (const e of events.slice(seen)) apply(e);
+            seen = Math.max(seen, events.length);
+            if (!finished && d.status && d.status !== 'running') apply({ type: 'status', status: d.status as RunStatus, error: d.error ?? undefined });
+          })
+          .catch(() => undefined);
+      void check();
+      poll = setInterval(check, 3000);
+    };
     void loadMeta();
-    return () => es.close();
+    return () => {
+      finished = true;
+      es.close();
+      if (poll) clearInterval(poll);
+    };
   }, [runId]);
 
   const name = meta ? helperName(meta.skillId) : 'AI helper';
@@ -510,10 +569,13 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
           </form>
         </Card>
 
-        <div className="space-y-6 self-start">
+        <div className="space-y-6 self-start xl:sticky xl:top-6">
           <Card title={running ? 'Progress' : 'What it did'}>
-            {steps.length === 0 ? (
-              <p className="text-[14px] text-sand-800">{running ? 'Starting…' : 'It wrote this without looking anything up.'}</p>
+            {steps.length === 0 && !(running && text) ? (
+              <p className="flex items-center gap-2 text-[14px] text-sand-800">
+                {running && <Loader2 aria-hidden size={16} className="shrink-0 animate-spin" />}
+                {running ? 'Getting ready. The first step appears in a few seconds.' : 'It wrote this without looking anything up.'}
+              </p>
             ) : (
               <ol className="space-y-2.5" aria-live="polite">
                 {steps.map((s) => (
@@ -526,13 +588,25 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
                       <Check aria-hidden size={16} className="mt-0.5 shrink-0 text-positive" />
                     )}
                     <span>
-                      {s.label}
+                      {s.inProgress && running ? `${s.activeLabel}…` : s.label}
                       {s.count > 1 && <span className="text-sand-800"> ({s.count} times)</span>}
                       {s.hadProblem && <span className="block text-[13px] text-sand-800">One attempt didn&apos;t work; it carried on.</span>}
                       {s.inProgress && running && <span className="sr-only"> (in progress)</span>}
                     </span>
                   </li>
                 ))}
+                {running && !steps.some((s) => s.inProgress) && (
+                  <li className="flex gap-2.5 text-[14px] leading-5 text-ink">
+                    <Loader2 aria-hidden size={16} className="mt-0.5 shrink-0 animate-spin text-sand-800" />
+                    <span>
+                      {text ? 'Writing the draft…' : 'Planning the article…'}
+                      <span className="block text-[13px] text-sand-800">
+                        {text ? `${wordCount(text)} words so far` : 'Working out the angle and structure before it starts writing. This can take a minute or two.'}
+                      </span>
+                      <Elapsed since={meta?.startedAt} />
+                    </span>
+                  </li>
+                )}
               </ol>
             )}
           </Card>
@@ -566,6 +640,18 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
                     </pre>
                   </li>
                 ))}
+                {running && !steps.some((s) => s.inProgress) && (
+                  <li className="flex gap-2.5 text-[14px] leading-5 text-ink">
+                    <Loader2 aria-hidden size={16} className="mt-0.5 shrink-0 animate-spin text-sand-800" />
+                    <span>
+                      {text ? 'Writing the draft…' : 'Planning the article…'}
+                      <span className="block text-[13px] text-sand-800">
+                        {text ? `${wordCount(text)} words so far` : 'Working out the angle and structure before it starts writing. This can take a minute or two.'}
+                      </span>
+                      <Elapsed since={meta?.startedAt} />
+                    </span>
+                  </li>
+                )}
               </ol>
             )}
           </TechnicalDetails>

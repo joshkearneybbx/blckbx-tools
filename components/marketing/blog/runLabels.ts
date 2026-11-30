@@ -16,6 +16,19 @@ export const STEP_LABELS: Record<string, string> = {
   generate_blog_image: 'Created a cover image',
 };
 
+/** The same steps while they are happening. */
+export const STEP_ACTIVE_LABELS: Record<string, string> = {
+  gsc_queries: 'Checking what people search for on Google',
+  gsc_pages: 'Checking how our pages do on Google',
+  blog_performance: 'Checking how our blog posts are doing',
+  posthog_hogql: 'Checking the website analytics',
+  funnel: 'Checking the sign-up journey',
+  opportunities_list: 'Reading the ideas list',
+  seo_changes: 'Reading the website change log',
+  create_opportunity: 'Adding an idea to the ideas list',
+  generate_blog_image: 'Making the cover photo. This takes about a minute',
+};
+
 export interface StepInput {
   name: string;
   isError: boolean;
@@ -24,6 +37,8 @@ export interface StepInput {
 
 export interface Step {
   label: string;
+  /** Wording while it is still happening. */
+  activeLabel: string;
   count: number;
   /** Still working on at least one. */
   inProgress: boolean;
@@ -36,7 +51,8 @@ export function summariseSteps(calls: StepInput[]): Step[] {
   const steps = new Map<string, Step>();
   for (const c of calls) {
     const label = STEP_LABELS[c.name] ?? 'Looked something up';
-    const s = steps.get(label) ?? { label, count: 0, inProgress: false, hadProblem: false };
+    const activeLabel = STEP_ACTIVE_LABELS[c.name] ?? 'Looking something up';
+    const s = steps.get(label) ?? { label, activeLabel, count: 0, inProgress: false, hadProblem: false };
     s.count += 1;
     if (!c.done) s.inProgress = true;
     if (c.isError) s.hadProblem = true;

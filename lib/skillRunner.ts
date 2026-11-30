@@ -374,6 +374,8 @@ export async function loadRun(id: string): Promise<{
   output?: string | null;
   stats?: { tokens: number; cost: number } | null;
   sessionPath?: string | null;
+  /** ISO time the run started. */
+  startedAt: string;
   live: boolean;
 } | null> {
   const live = registry.get(id);
@@ -389,6 +391,7 @@ export async function loadRun(id: string): Promise<{
       output: live.output,
       stats: live.stats,
       sessionPath: live.sessionPath,
+      startedAt: new Date(live.startedAt).toISOString(),
       live: true,
     };
   }
@@ -407,6 +410,7 @@ export async function loadRun(id: string): Promise<{
     output: row.output,
     stats: (row.stats as { tokens: number; cost: number } | null) ?? null,
     sessionPath: row.sessionPath,
+    startedAt: row.startedAt.toISOString(),
     live: false,
   };
 }
