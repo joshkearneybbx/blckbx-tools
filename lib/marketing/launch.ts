@@ -11,14 +11,14 @@ export const WEBSITE_LAUNCH_AT = new Date(
 ).toISOString();
 
 /**
- * The old website is only shown next to the new one once the new site has four full weeks of
- * figures; before that the comparison is too early to mean anything. The launch-day baseline stays
- * recorded in baseline.ts either way.
+ * Whether the old website is shown next to the new one. Off until the owner asks for it, once the
+ * new site has enough figures (about four weeks) for the comparison to mean anything. Switched on
+ * by hand, never by date. The launch-day baseline stays recorded in baseline.ts either way.
  */
-export const OLD_SITE_COMPARISON_FROM = new Date(Date.parse(WEBSITE_LAUNCH_AT) + 28 * 86_400_000).toISOString();
+export const OLD_SITE_COMPARISON_ON = false;
 
-export function oldSiteComparisonOn(now: number = Date.now()): boolean {
-  return now >= Date.parse(OLD_SITE_COMPARISON_FROM);
+export function oldSiteComparisonOn(): boolean {
+  return OLD_SITE_COMPARISON_ON;
 }
 
 /** 2026-11-27T16:00:00.000Z becomes 2026-11-27 16:00:00 for HogQL toDateTime (the project is in UTC). */

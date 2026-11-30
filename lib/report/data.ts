@@ -85,7 +85,7 @@ export async function loadReportData(opts: ReportOptions): Promise<ReportData> {
   // Reports use the main website, matching the launch-day baseline.
   const searchKey = `search:main:${p.current.start}:${p.current.end}:${p.comparable ? p.previous.start : '-'}`;
 
-  // The old website only appears once the new one has four weeks of figures.
+  // The old website only appears once comparisons are switched on.
   const wantEras = has('website') && oldSiteComparisonOn() && !isDemoMode() && !websiteUnavailableReason();
   const [summary, signups, trend, website, email, blckbook, search, linkedin, websiteEras] = await Promise.all([
     settle(loadSummary(p), 'summary'),

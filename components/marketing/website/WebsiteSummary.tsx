@@ -263,7 +263,7 @@ export function WebsiteSummary() {
   const [metric, setMetric] = useState<WebsiteDailyKey>('visitors');
   // Now, fixed when the page opens.
   const [now] = useState(() => Date.now());
-  // The old website is left out until the new one has four weeks of figures.
+  // The old website is left out until comparisons are switched on.
   const compareOn = useOldSiteComparison();
 
   if (q.error && !q.data) return <ErrorState what="website figures" detail={q.error} onRetry={q.retry} />;

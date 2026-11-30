@@ -177,8 +177,7 @@ export function useJson<T>(url: string | null): Loaded<T> {
   };
 }
 
-/** Whether old-website comparisons are shown yet (four weeks after launch). Fixed when the page opens. */
+/** Whether old-website comparisons are switched on (by hand, in lib/marketing/launch.ts). */
 export function useOldSiteComparison(): boolean {
-  const [on] = useState(() => oldSiteComparisonOn());
-  return on;
+  return oldSiteComparisonOn();
 }
