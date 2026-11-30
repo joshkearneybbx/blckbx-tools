@@ -53,9 +53,13 @@ const num = (n: number | null | undefined, digits = 0) =>
  */
 export function blogPhotoPrompt(scene: string): string {
   return [
-    `Candid, documentary-style editorial photograph: ${scene.trim().replace(/\.$/, '')}.`,
-    'The person is a busy working professional in their thirties or forties, in smart work clothes, stretched between a demanding job and everything else; the mood is thoughtful and real, not distressed and not a stock-photo pose.',
-    'Natural light, realistic proportions, understated neutral colours, an unposed moment, not an advert. Not a domestic chores or homemaker scene: no aprons, cleaning, laundry or cosy kitchen tea moments.',
+    `Candid reportage photograph taken in the United Kingdom: ${scene.trim().replace(/\.$/, '')}.`,
+    'The person is a busy working professional in their thirties or forties, in ordinary smart work clothes, caught mid-action doing something specific, not posing and not gazing wistfully into the distance; the mood is thoughtful and real, not distressed.',
+    'British setting with British details: London or another UK city, UK architecture, red buses or black cabs only if they fit; nothing American.',
+    'Shot quickly on a 35mm camera at eye level by a photographer who was simply there: off-centre composition, the subject not in the middle of the frame, slightly imperfect framing, other people and objects partly cut off by the edges.',
+    'Flat, ordinary available light as it really was, with the subject lit the same as everything around them; moderate depth of field so the background is recognisable, no heavy background blur, no glowing bokeh or fairy-light orbs.',
+    'Natural, slightly muted colour with no cinematic grade, no teal and orange, no glow, no HDR. Real skin texture, creased clothes, everyday imperfections. It should look like a newspaper photo, not a stock image or an advert.',
+    'Not a domestic chores or homemaker scene: no aprons, cleaning, laundry or cosy kitchen tea moments.',
     'People look like real people, not models, and are not looking at the camera. Anyone shown has two arms and two believable hands with normal fingers; keep hands relaxed and not the focus.',
     'Any notebook or paper is completely blank. Laptops and phones may appear but their screens face away or are dark. No paperwork, mail, receipts, calendars, documents, labels, writing, numbers, logos, signs or text anywhere in the image.',
     'Landscape composition with comfortable space around the subject.',
@@ -236,7 +240,7 @@ export function buildSkillTools(allowFalImageGeneration = false): ToolDefinition
           minLength: 10,
           maxLength: 1000,
           description:
-            'The scene only, as a photographer would brief it. Readers are busy professionals (lawyers, consultants, people in finance), often parents, juggling demanding work with life admin. Show one such person, man or woman, in work clothes, in a working-life setting: between meetings, on a train or platform, walking through the city with a phone, at an office desk late in the day, in a hotel lobby, or at home in the evening still in work clothes with a laptop. Mood: busy and thoughtful, not despairing. Not domestic chores or a homemaker scene. No text, paperwork, visible screens, signs, logos or brand names.',
+            'The scene only, as a photographer would brief it. Readers are busy professionals (lawyers, consultants, people in finance), often parents, juggling demanding work with life admin. Show one such person, man or woman, in work clothes, in a working-life setting: between meetings, on a train or platform, walking through the city with a phone, at an office desk late in the day, in a hotel lobby, or at home in the evening still in work clothes with a laptop. Mood: busy and thoughtful, not despairing. Give the person something specific to do that links to the article (for Christmas planning, carrying gift bags back to the office at lunchtime; for school holidays, on a call on the platform with a school backpack over their arm), never just standing and gazing. Set it in the UK. Not domestic chores or a homemaker scene. No text, paperwork, visible screens, signs, logos or brand names.',
         }),
         alt_text: Type.String({ minLength: 5, maxLength: 240, description: 'Plain description of the photo for screen readers.' }),
       }),
