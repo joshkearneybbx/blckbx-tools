@@ -347,7 +347,10 @@ const isoToday = () => new Date(londonToday()).toISOString().slice(0, 10);
 export function PeriodPicker({
   choice,
   onChange,
+  hide = [],
 }: {
+  /** Options not offered on this page. */
+  hide?: MarketingPeriodKey[];
   choice: { key: MarketingPeriodKey; range: CustomRange | null };
   onChange: (key: MarketingPeriodKey, range?: CustomRange | null) => void;
 }) {
@@ -392,7 +395,7 @@ export function PeriodPicker({
           }}
           className="h-11 min-w-[208px] cursor-pointer appearance-none rounded-lg border border-sand-300 bg-white pl-11 pr-10 text-[14px] font-medium text-ink hover:border-sand-700"
         >
-          {PERIOD_OPTIONS.map((o) => (
+          {PERIOD_OPTIONS.filter((o) => !hide.includes(o.key)).map((o) => (
             <option key={o.key} value={o.key}>
               {o.label}
             </option>

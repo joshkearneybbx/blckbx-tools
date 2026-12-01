@@ -80,7 +80,10 @@ const noSubscription = () => () => {};
  * `ready` stays false until the saved choice has been read, so panels do
  * not load the default period first and then reload.
  */
-export function usePeriod(): {
+export function usePeriod(opts: {
+  /** A period that makes no sense on this page (e.g. BlckBook's launch on blog figures), and what to show instead. Not saved. */
+  replace?: { key: MarketingPeriodKey; with: MarketingPeriodKey };
+} = {}): {
   period: MarketingPeriod;
   choice: PeriodChoice;
   setPeriod: (key: MarketingPeriodKey, range?: CustomRange | null) => void;
@@ -95,7 +98,8 @@ export function usePeriod(): {
   // undefined while hydrating: the browser's saved choice isn't known yet.
   const savedRaw = useSyncExternalStore(noSubscription, readSaved, () => undefined);
   const saved = parseSaved(savedRaw);
-  const choice: PeriodChoice = fromUrl ?? saved ?? { key: DEFAULT_PERIOD, range: null };
+  const chosen: PeriodChoice = fromUrl ?? saved ?? { key: DEFAULT_PERIOD, range: null };
+  const choice: PeriodChoice = opts.replace && chosen.key === opts.replace.key ? { key: opts.replace.with, range: null } : chosen;
   // "Today" is fixed when the page opens, so dates don't shift between renders.
   const [now] = useState(() => Date.now());
 

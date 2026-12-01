@@ -43,7 +43,8 @@ const td = 'py-2.5 pr-3 text-right text-ink';
 
 /** Blog writer › How posts are doing: each post's Google results and readers for the chosen dates. */
 export function PerformancePage() {
-  const { period, choice, setPeriod, ready, query } = usePeriod();
+  // "Since launch" means BlckBook's launch, which says nothing about blog posts: use the last 30 days.
+  const { period, choice, setPeriod, ready, query } = usePeriod({ replace: { key: 'since_launch', with: '30d' } });
   const [sort, setSort] = useState<Sort>('visits');
   const posts = usePanel<BlogResponse>(ready ? '/api/posthog/blog-analytics' : '/api/health', ready ? query : 28, null);
   const w = posts.data?.googleWindow;
@@ -69,7 +70,7 @@ export function PerformancePage() {
     <div className="space-y-6">
       {/* The card below says exactly which days the figures cover, so no period line here. */}
       <div className="flex justify-end">
-        <PeriodPicker key={period.key + (period.range?.from ?? '')} choice={choice} onChange={setPeriod} />
+        <PeriodPicker key={period.key + (period.range?.from ?? '')} choice={choice} onChange={setPeriod} hide={['since_launch']} />
       </div>
 
       <Card title="How existing posts are doing">
