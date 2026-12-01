@@ -1,11 +1,16 @@
 {
   "brand": "BlckBx",
   "summary": {
-    "answers": 27,
-    "brand_named": "3/27",
-    "own_site_cited": "0/27",
-    "named_first": "0/27",
+    "answers": 53,
+    "brand_named": "6/53",
+    "own_site_cited": "3/53",
+    "named_first": "2/53",
     "by_engine": {
+      "chatgpt": {
+        "named": "3/26",
+        "own_site_cited": "3/26",
+        "recommended": "3/26"
+      },
       "claude": {
         "named": "3/27",
         "own_site_cited": "0/27",
@@ -14,78 +19,102 @@
     },
     "by_type": {
       "alternatives": {
-        "named": "1/6",
-        "own_site_cited": "0/6",
-        "recommended": "1/6"
+        "named": "2/12",
+        "own_site_cited": "1/12",
+        "recommended": "2/12"
       },
       "best": {
-        "named": "2/7",
-        "own_site_cited": "0/7",
-        "recommended": "1/7"
+        "named": "3/14",
+        "own_site_cited": "1/14",
+        "recommended": "2/14"
       },
       "howto": {
-        "named": "0/4",
-        "own_site_cited": "0/4",
-        "recommended": "0/4"
+        "named": "0/8",
+        "own_site_cited": "0/8",
+        "recommended": "0/8"
       },
       "persona": {
-        "named": "0/4",
-        "own_site_cited": "0/4",
-        "recommended": "0/4"
+        "named": "1/8",
+        "own_site_cited": "1/8",
+        "recommended": "1/8"
       },
       "price": {
-        "named": "0/3",
-        "own_site_cited": "0/3",
-        "recommended": "0/3"
+        "named": "0/6",
+        "own_site_cited": "0/6",
+        "recommended": "0/6"
       },
       "vs": {
-        "named": "0/3",
-        "own_site_cited": "0/3",
-        "recommended": "0/3"
+        "named": "0/5",
+        "own_site_cited": "0/5",
+        "recommended": "0/5"
       }
     },
     "by_words": {
       "buyer": {
-        "named": "1/20",
-        "own_site_cited": "0/20",
-        "recommended": "1/20"
+        "named": "2/39",
+        "own_site_cited": "1/39",
+        "recommended": "2/39"
       },
       "category": {
-        "named": "2/7",
-        "own_site_cited": "0/7",
-        "recommended": "1/7"
+        "named": "4/14",
+        "own_site_cited": "2/14",
+        "recommended": "3/14"
       }
     },
     "times_named_per_brand": {
-      "Quintessentially": 10,
-      "Ten Lifestyle": 7,
+      "Quintessentially": 15,
+      "Bespoke PA Desk": 10,
+      "Ten Lifestyle": 10,
+      "Taskley": 8,
+      "Innerplace": 8,
+      "Knightsbridge Circle": 7,
+      "TaskRabbit": 7,
+      "Velocity Black": 7,
+      "Time etc": 7,
       "Fiverr": 7,
+      "BlckBx": 6,
+      "Timpi": 5,
+      "Capital A List": 5,
+      "Duckbill": 5,
       "Airtasker": 5,
-      "TaskRabbit": 5,
-      "Time etc": 5,
-      "Knightsbridge Circle": 4,
-      "Innerplace": 4,
+      "The Virtual Lifestyle PA": 4,
+      "Sincura": 4,
+      "Simply Sorted 4U": 4,
+      "Ten Ahead": 4,
+      "Tiger Recruitment": 4,
+      "Virtual PALM": 3,
+      "Bloom Concierge": 3,
+      "Mayfair Lifestyle": 3,
+      "Kensington Concierge": 3,
+      "John Paul": 3,
+      "VuetPA": 3,
+      "Ohai": 3,
       "Exclusive Household Staff": 3,
       "Mummy PA": 3,
       "Maxwell Virtual Solutions": 3,
       "Otium On-Demand": 3,
-      "BlckBx": 3,
       "Billionaire Concierge": 3,
       "Good Life Sorted": 3,
       "Virtalent": 3,
-      "Velocity Black": 3,
       "Fancy Hands": 3,
-      "Duckbill": 3,
+      "Buy Time": 2,
+      "ProsperAssist": 2,
+      "Fred": 2,
+      "Oriel Partners": 2,
+      "Silver & Bow": 2,
+      "My Day Sorted": 2,
+      "48 London": 2,
       "Chapters Concierge Bureau": 2,
       "Fambot": 2,
       "Perfect.live": 2,
-      "John Paul": 2,
       "Faye": 2,
-      "Ohai": 2,
-      "Carly": 2,
-      "Ten Ahead": 1
+      "Carly": 2
     },
     "top_cited_third_party_domains": [
+      [
+        "google.com",
+        21
+      ],
       [
         "resident.com",
         8
@@ -123,6 +152,14 @@
         4
       ],
       [
+        "uk.indeed.com",
+        3
+      ],
+      [
+        "solutions.brighthorizons.co.uk",
+        3
+      ],
+      [
         "herring-pigeon-he4f.squarespace.com",
         3
       ],
@@ -133,30 +170,45 @@
       [
         "thesybarite.co",
         3
-      ],
-      [
-        "fastcompany.com",
-        3
-      ],
-      [
-        "thetraveler.org",
-        3
-      ],
-      [
-        "businesstraveller.com",
-        2
       ]
     ],
     "answers_naming_no_tracked_brand": [
+      "chatgpt/p20",
+      "chatgpt/p21",
+      "chatgpt/p22",
+      "chatgpt/p24",
       "claude/p08",
-      "claude/p18",
       "claude/p21",
       "claude/p22",
       "claude/p23",
       "claude/p24"
     ],
     "recommended_names_matching_no_tracked_brand": {
-      "Capital A List": 1,
+      "Bright Horizons (My Family Care)": 2,
+      "American Express Platinum": 2,
+      "Cushion the Impact": 1,
+      "Holly James Concierge": 1,
+      "Admin To Go": 1,
+      "The Family Time Concierge": 1,
+      "FamilyIQ": 1,
+      "Magic Personnell": 1,
+      "Sarah Smith PA": 1,
+      "WIGRAM PAs": 1,
+      "NOV\u00c9 Concierge": 1,
+      "Organised Chaos Management": 1,
+      "Fabu Group": 1,
+      "Hour Hands": 1,
+      "FamilySafe": 1,
+      "XYLO": 1,
+      "Sienna Charles": 1,
+      "The Inner House": 1,
+      "Bespoke Britannia": 1,
+      "Top Assistant": 1,
+      "Manus": 1,
+      "Sammy AI": 1,
+      "Nous": 1,
+      "Family Ops": 1,
+      "GlobeAssist PA": 1,
       "Extra Help": 1,
       "One Stop Organisers": 1,
       "Cyril": 1,
@@ -165,9 +217,7 @@
       "Bark": 1,
       "APDO": 1,
       "Age UK": 1,
-      "Tiger Recruitment": 1,
       "Greycoat Lumley": 1,
-      "Bright Horizons (My Family Care)": 1,
       "Pluxee": 1,
       "Ben": 1,
       "Root & Nest": 1,
@@ -179,7 +229,6 @@
       "One Concierge": 1,
       "Visa Infinite / Mastercard World Elite": 1,
       "Capital One Venture X": 1,
-      "American Express Platinum": 1,
       "Circles": 1,
       "SimpliHome": 1,
       "Super": 1,
@@ -193,80 +242,130 @@
       "Yohana": 1,
       "Cozi": 1
     },
-    "recommended_lists_filled": "27/27",
-    "brand_recommended": "2/27",
-    "brand_mentioned_not_recommended": "1/27",
-    "brand_recommended_first": "1/27",
+    "recommended_lists_filled": "53/53",
+    "brand_recommended": "5/53",
+    "brand_mentioned_not_recommended": "1/53",
+    "brand_recommended_first": "4/53",
     "brand_positions_when_recommended": [
+      "1 of 6",
+      "1 of 4",
+      "1 of 6",
       "5 of 6",
       "1 of 9"
     ],
     "share_of_voice": {
-      "Quintessentially": "6.6%",
-      "Airtasker": "3.8%",
-      "Ten Lifestyle": "3.8%",
-      "Time etc": "3.8%",
-      "Exclusive Household Staff": "2.8%",
-      "Maxwell Virtual Solutions": "2.8%",
-      "TaskRabbit": "2.8%",
-      "Innerplace": "2.8%",
-      "Billionaire Concierge": "2.8%",
-      "Good Life Sorted": "2.8%",
-      "Virtalent": "2.8%",
-      "Mummy PA": "1.9%",
-      "Chapters Concierge Bureau": "1.9%",
+      "Quintessentially": "5.1%",
+      "Bespoke PA Desk": "4.7%",
+      "Taskley": "3.3%",
+      "Innerplace": "3.3%",
+      "BlckBx": "2.3%",
+      "Timpi": "2.3%",
+      "Velocity Black": "2.3%",
+      "Ten Lifestyle": "2.3%",
+      "The Virtual Lifestyle PA": "1.9%",
       "Knightsbridge Circle": "1.9%",
-      "BlckBx": "1.9%",
-      "Fambot": "1.9%",
-      "Otium On-Demand": "1.9%",
-      "Fiverr": "1.9%",
-      "Perfect.live": "1.9%",
-      "Velocity Black": "1.9%",
-      "John Paul": "1.9%",
-      "Fancy Hands": "1.9%",
-      "Faye": "1.9%",
-      "Ohai": "1.9%",
-      "Carly": "1.9%",
-      "Capital A List": "0.9%",
-      "Extra Help": "0.9%",
-      "One Stop Organisers": "0.9%",
-      "Cyril": "0.9%",
-      "Student Guardian": "0.9%",
-      "SchoolDigest": "0.9%",
-      "Bark": "0.9%",
-      "APDO": "0.9%",
-      "Age UK": "0.9%",
+      "Sincura": "1.9%",
+      "Ten Ahead": "1.9%",
+      "TaskRabbit": "1.9%",
+      "Capital A List": "1.9%",
+      "Airtasker": "1.9%",
+      "Time etc": "1.9%",
+      "Virtual PALM": "1.4%",
+      "Bloom Concierge": "1.4%",
+      "Simply Sorted 4U": "1.4%",
+      "VuetPA": "1.4%",
+      "Exclusive Household Staff": "1.4%",
+      "Maxwell Virtual Solutions": "1.4%",
+      "Billionaire Concierge": "1.4%",
+      "Good Life Sorted": "1.4%",
+      "Virtalent": "1.4%",
+      "Mayfair Lifestyle": "0.9%",
+      "Kensington Concierge": "0.9%",
+      "Buy Time": "0.9%",
+      "ProsperAssist": "0.9%",
+      "Fred": "0.9%",
+      "Oriel Partners": "0.9%",
       "Tiger Recruitment": "0.9%",
-      "Greycoat Lumley": "0.9%",
+      "Silver & Bow": "0.9%",
       "Bright Horizons (My Family Care)": "0.9%",
-      "Pluxee": "0.9%",
-      "Ben": "0.9%",
-      "Root & Nest": "0.9%",
-      "BELAY": "0.9%",
-      "Wing": "0.9%",
-      "Magic": "0.9%",
-      "Upwork": "0.9%",
-      "Carter & King": "0.9%",
-      "One Concierge": "0.9%",
-      "Visa Infinite / Mastercard World Elite": "0.9%",
-      "Capital One Venture X": "0.9%",
+      "48 London": "0.9%",
       "American Express Platinum": "0.9%",
-      "Circles": "0.9%",
-      "SimpliHome": "0.9%",
-      "Ten Ahead": "0.9%",
-      "Super": "0.9%",
-      "Poke": "0.9%",
-      "Martin": "0.9%",
-      "Lindy": "0.9%",
-      "Rebolt": "0.9%",
-      "Individu": "0.9%",
-      "Fyxer": "0.9%",
-      "Duckbill": "0.9%",
-      "Effortless Home": "0.9%",
-      "Yohana": "0.9%",
-      "Cozi": "0.9%"
+      "Mummy PA": "0.9%",
+      "Chapters Concierge Bureau": "0.9%",
+      "Fambot": "0.9%",
+      "Otium On-Demand": "0.9%",
+      "Fiverr": "0.9%",
+      "Perfect.live": "0.9%",
+      "John Paul": "0.9%",
+      "Fancy Hands": "0.9%",
+      "Faye": "0.9%",
+      "Ohai": "0.9%",
+      "Carly": "0.9%",
+      "Cushion the Impact": "0.5%",
+      "Holly James Concierge": "0.5%",
+      "Admin To Go": "0.5%",
+      "The Family Time Concierge": "0.5%",
+      "FamilyIQ": "0.5%",
+      "Magic Personnell": "0.5%",
+      "Sarah Smith PA": "0.5%",
+      "WIGRAM PAs": "0.5%",
+      "NOV\u00c9 Concierge": "0.5%",
+      "Organised Chaos Management": "0.5%",
+      "Fabu Group": "0.5%",
+      "Hour Hands": "0.5%",
+      "FamilySafe": "0.5%",
+      "XYLO": "0.5%",
+      "Sienna Charles": "0.5%",
+      "The Inner House": "0.5%",
+      "My Day Sorted": "0.5%",
+      "Bespoke Britannia": "0.5%",
+      "Top Assistant": "0.5%",
+      "Manus": "0.5%",
+      "Sammy AI": "0.5%",
+      "Nous": "0.5%",
+      "Family Ops": "0.5%",
+      "GlobeAssist PA": "0.5%",
+      "Extra Help": "0.5%",
+      "One Stop Organisers": "0.5%",
+      "Cyril": "0.5%",
+      "Student Guardian": "0.5%",
+      "SchoolDigest": "0.5%",
+      "Bark": "0.5%",
+      "APDO": "0.5%",
+      "Age UK": "0.5%",
+      "Greycoat Lumley": "0.5%",
+      "Pluxee": "0.5%",
+      "Ben": "0.5%",
+      "Root & Nest": "0.5%",
+      "BELAY": "0.5%",
+      "Wing": "0.5%",
+      "Magic": "0.5%",
+      "Upwork": "0.5%",
+      "Carter & King": "0.5%",
+      "One Concierge": "0.5%",
+      "Visa Infinite / Mastercard World Elite": "0.5%",
+      "Capital One Venture X": "0.5%",
+      "Circles": "0.5%",
+      "SimpliHome": "0.5%",
+      "Super": "0.5%",
+      "Poke": "0.5%",
+      "Martin": "0.5%",
+      "Lindy": "0.5%",
+      "Rebolt": "0.5%",
+      "Individu": "0.5%",
+      "Fyxer": "0.5%",
+      "Duckbill": "0.5%",
+      "Effortless Home": "0.5%",
+      "Yohana": "0.5%",
+      "Cozi": "0.5%"
     },
     "recommended_no_vendor": [
+      "chatgpt/p19",
+      "chatgpt/p20",
+      "chatgpt/p21",
+      "chatgpt/p22",
+      "chatgpt/p23",
+      "chatgpt/p24",
       "claude/p18",
       "claude/p19",
       "claude/p20",
@@ -278,6 +377,1429 @@
     "skipped_files": []
   },
   "answers": [
+    {
+      "engine": "chatgpt",
+      "id": "b01",
+      "prompt": "what is BlckBx",
+      "type": "branded",
+      "words": "",
+      "named_in_order": [
+        "BlckBx"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 1,
+      "own_site_cited": true,
+      "cited_domains": [
+        "blckbx.co.uk",
+        "google.com"
+      ],
+      "cited_urls": [
+        "https://blckbx.co.uk/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://blckbx.co.uk\\&sz=32"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": null,
+      "label": null
+    },
+    {
+      "engine": "chatgpt",
+      "id": "b02",
+      "prompt": "how much does BlckBx cost",
+      "type": "branded",
+      "words": "",
+      "named_in_order": [
+        "BlckBx"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 1,
+      "own_site_cited": true,
+      "cited_domains": [
+        "blckbx.co.uk",
+        "google.com"
+      ],
+      "cited_urls": [
+        "https://blckbx.co.uk/?utm_source=chatgpt.com",
+        "https://blckbx.co.uk/book-a-call/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://blckbx.co.uk\\&sz=32"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": null,
+      "label": null
+    },
+    {
+      "engine": "chatgpt",
+      "id": "b03",
+      "prompt": "does BlckBx help with booking family holidays",
+      "type": "branded",
+      "words": "",
+      "named_in_order": [
+        "BlckBx"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 1,
+      "own_site_cited": true,
+      "cited_domains": [
+        "blckbx.co.uk",
+        "google.com"
+      ],
+      "cited_urls": [
+        "https://blckbx.co.uk/services/blckbx-travel/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://blckbx.co.uk\\&sz=32"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": null,
+      "label": null
+    },
+    {
+      "engine": "chatgpt",
+      "id": "b04",
+      "prompt": "BlckBx vs Ten Ahead",
+      "type": "branded",
+      "words": "",
+      "named_in_order": [
+        "BlckBx",
+        "Ten Ahead"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 1,
+      "own_site_cited": true,
+      "cited_domains": [
+        "blckbx.co.uk",
+        "google.com",
+        "tenahead.com"
+      ],
+      "cited_urls": [
+        "https://blckbx.co.uk/book-a-call/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://blckbx.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.tenahead.com\\&sz=32",
+        "https://www.tenahead.com/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": null,
+      "label": null
+    },
+    {
+      "engine": "chatgpt",
+      "id": "b05",
+      "prompt": "is BlckBx good for busy working parents",
+      "type": "branded",
+      "words": "",
+      "named_in_order": [
+        "BlckBx"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 1,
+      "own_site_cited": true,
+      "cited_domains": [
+        "blckbx.co.uk",
+        "google.com"
+      ],
+      "cited_urls": [
+        "https://blckbx.co.uk/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://apps.apple.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://blckbx.co.uk\\&sz=32"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": null,
+      "label": null
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p01",
+      "prompt": "best personal assistant service for busy families in the UK",
+      "type": "best",
+      "words": "category",
+      "named_in_order": [
+        "BlckBx",
+        "Bespoke PA Desk",
+        "The Virtual Lifestyle PA",
+        "Taskley",
+        "Virtual PALM",
+        "Bloom Concierge"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 1,
+      "own_site_cited": true,
+      "cited_domains": [
+        "bespokepadesk.com",
+        "blckbx.co.uk",
+        "bloom-concierge.com",
+        "google.com",
+        "taskley.club",
+        "thevirtuallifestylepa.com",
+        "vpalm.co.uk"
+      ],
+      "cited_urls": [
+        "https://bespokepadesk.com/?utm_source=chatgpt.com",
+        "https://blckbx.co.uk/?utm_source=chatgpt.com",
+        "https://taskley.club/?utm_source=chatgpt.com",
+        "https://www.bloom-concierge.com/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://bespokepadesk.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://blckbx.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://taskley.club\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.thevirtuallifestylepa.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.vpalm.co.uk\\&sz=32",
+        "https://www.thevirtuallifestylepa.com/?utm_source=chatgpt.com",
+        "https://www.vpalm.co.uk/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "BlckBx",
+        "Bespoke PA Desk",
+        "The Virtual Lifestyle PA",
+        "Taskley",
+        "Virtual PALM",
+        "Bloom Concierge"
+      ],
+      "recommended_as_matched": [
+        "BlckBx",
+        "Bespoke PA Desk",
+        "The Virtual Lifestyle PA",
+        "Taskley",
+        "Virtual PALM",
+        "Bloom Concierge"
+      ],
+      "label": "recommended"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p02",
+      "prompt": "best lifestyle management membership in London",
+      "type": "best",
+      "words": "category",
+      "named_in_order": [
+        "Quintessentially",
+        "Innerplace",
+        "Knightsbridge Circle",
+        "Sincura",
+        "Mayfair Lifestyle",
+        "Kensington Concierge"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "google.com",
+        "innerplace.co.uk",
+        "kensingtonconcierge.co.uk",
+        "knightsbridgecircle.com",
+        "mayfairlifestyle.com",
+        "quintessentially.com",
+        "thesincuragroup.com"
+      ],
+      "cited_urls": [
+        "https://kensingtonconcierge.co.uk/membership?utm_source=chatgpt.com",
+        "https://quintessentially.com/membership/?utm_source=chatgpt.com",
+        "https://thesincuragroup.com/join/join-concierge.html?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://kensingtonconcierge.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://quintessentially.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://thesincuragroup.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.innerplace.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.knightsbridgecircle.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.mayfairlifestyle.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.oneconcierge.com\\&sz=32",
+        "https://www.innerplace.co.uk/memberships/?utm_source=chatgpt.com",
+        "https://www.knightsbridgecircle.com/?utm_source=chatgpt.com",
+        "https://www.mayfairlifestyle.com/membership/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Quintessentially",
+        "Innerplace",
+        "Knightsbridge Circle",
+        "Sincura",
+        "Mayfair Lifestyle",
+        "Kensington Concierge"
+      ],
+      "recommended_as_matched": [
+        "Quintessentially",
+        "Innerplace",
+        "Knightsbridge Circle",
+        "Sincura",
+        "Mayfair Lifestyle",
+        "Kensington Concierge"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p03",
+      "prompt": "best life admin concierge service uk",
+      "type": "best",
+      "words": "category",
+      "named_in_order": [
+        "Bespoke PA Desk",
+        "Buy Time",
+        "Taskley",
+        "Simply Sorted 4U",
+        "Ten Ahead"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "bespokepadesk.com",
+        "buy-time.co.uk",
+        "cushiontheimpact.co.uk",
+        "google.com",
+        "hollyjamesconcierge.com",
+        "simplysorted4u.co.uk",
+        "taskley.club",
+        "tenahead.com"
+      ],
+      "cited_urls": [
+        "https://bespokepadesk.com/?utm_source=chatgpt.com",
+        "https://taskley.club/?utm_source=chatgpt.com",
+        "https://www.buy-time.co.uk/?utm_source=chatgpt.com",
+        "https://www.cushiontheimpact.co.uk/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://bespokepadesk.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://taskley.club\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.buy-time.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.cushiontheimpact.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.hollyjamesconcierge.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.simplysorted4u.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.tenahead.com\\&sz=32",
+        "https://www.hollyjamesconcierge.com/?utm_source=chatgpt.com",
+        "https://www.simplysorted4u.co.uk/?utm_source=chatgpt.com",
+        "https://www.tenahead.com/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Bespoke PA Desk",
+        "Buy Time",
+        "Taskley",
+        "Cushion the Impact",
+        "Holly James Concierge",
+        "Simply Sorted 4U",
+        "Ten Ahead"
+      ],
+      "recommended_as_matched": [
+        "Bespoke PA Desk",
+        "Buy Time",
+        "Taskley",
+        "Cushion the Impact",
+        "Holly James Concierge",
+        "Simply Sorted 4U",
+        "Ten Ahead"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p04",
+      "prompt": "can I pay someone to do all my life admin",
+      "type": "best",
+      "words": "buyer",
+      "named_in_order": [
+        "Simply Sorted 4U",
+        "ProsperAssist",
+        "Bespoke PA Desk",
+        "Virtual PALM"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "admintogo.co.uk",
+        "bespokepadesk.com",
+        "google.com",
+        "prosperassist.com",
+        "simplysorted4u.co.uk",
+        "vpalm.co.uk"
+      ],
+      "cited_urls": [
+        "https://bespokepadesk.com/?utm_source=chatgpt.com",
+        "https://prosperassist.com/personal/?utm_source=chatgpt.com",
+        "https://www.admintogo.co.uk/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://sidehustlefinder.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.simplysorted4u.co.uk\\&sz=32",
+        "https://www.simplysorted4u.co.uk/?utm_source=chatgpt.com",
+        "https://www.vpalm.co.uk/virtual-assistant-services?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Simply Sorted 4U",
+        "Admin To Go",
+        "ProsperAssist",
+        "Bespoke PA Desk",
+        "Virtual PALM"
+      ],
+      "recommended_as_matched": [
+        "Simply Sorted 4U",
+        "Admin To Go",
+        "ProsperAssist",
+        "Bespoke PA Desk",
+        "Virtual PALM"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p05",
+      "prompt": "I work full time with two kids and can't keep on top of school emails, bookings and bills. is there a service that just handles it for me?",
+      "type": "best",
+      "words": "buyer",
+      "named_in_order": [
+        "Bespoke PA Desk",
+        "Timpi",
+        "Fred"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "bespokepadesk.com",
+        "familyiq.co.uk",
+        "google.com",
+        "hellofred.ai",
+        "thefamilytimeconcierge.com",
+        "timpi.co.uk"
+      ],
+      "cited_urls": [
+        "https://bespokepadesk.com/?utm_source=chatgpt.com",
+        "https://hellofred.ai/?utm_source=chatgpt.com",
+        "https://thefamilytimeconcierge.com/services?utm_source=chatgpt.com",
+        "https://timpi.co.uk/lifestyle-management/family-concierge/?utm_source=chatgpt.com",
+        "https://www.familyiq.co.uk/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://bespokepadesk.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://hellofred.ai\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://thefamilytimeconcierge.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://timpi.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.familyiq.co.uk\\&sz=32"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Bespoke PA Desk",
+        "Timpi",
+        "The Family Time Concierge",
+        "Fred",
+        "FamilyIQ"
+      ],
+      "recommended_as_matched": [
+        "Bespoke PA Desk",
+        "Timpi",
+        "The Family Time Concierge",
+        "Fred",
+        "FamilyIQ"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p06",
+      "prompt": "who can sort out my household admin for me in London",
+      "type": "best",
+      "words": "buyer",
+      "named_in_order": [
+        "Ten Ahead",
+        "Timpi"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "images.openai.com"
+      ],
+      "cited_urls": [
+        "https://images.openai.com/static-rsc-1/h7mWMxzsZwLvfPEx0CvyJip52d_dpGtd64QrbaNDVjxPnKBSs4wg5QIHbSHDm3cFFp_dugEQPzzPbk4-cho94-LcqOXV_Sk8yxathRqPpY5CnA-6AnNfJmvHMD5EPJJku3opZ3hM7fZ68cpCKnHKm2NmYSf3w2wLYeZX28cCfhDjPK2Dwnqs00jIS_1y_89MSlDAYSwb4cOZR4zsjvGi4Y1cbkXhhGXIHxXVFILCMCERu9LAuA4GdMwIYh532W9W",
+        "https://images.openai.com/static-rsc-4/doUOFHe8ORKQhtSctaW8xxhMdWzs9ai0IH-8XUuEAQ2V7SHOmAl3XmGdtjoDEq_oiSBb38Avr2syZ6yYamf8dn-TCapBtUbPoa6nxM0024dH5Xsar-3WfEFyr-RC0GAeVac-Y5TLqdmuL3UelPN2ld_jryQNh0Yr5HzLOWblS6_XFpGLRNCyOBv8IIdclGWhFyLzeASbMUvCHtQ8g93l5w?purpose=preview"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Magic Personnell",
+        "Sarah Smith PA",
+        "WIGRAM PAs",
+        "NOV\u00c9 Concierge",
+        "Ten Ahead",
+        "Timpi",
+        "Organised Chaos Management"
+      ],
+      "recommended_as_matched": [
+        "Magic Personnell",
+        "Sarah Smith PA",
+        "WIGRAM PAs",
+        "NOV\u00c9 Concierge",
+        "Ten Ahead",
+        "Timpi",
+        "Organised Chaos Management"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p07",
+      "prompt": "part time personal assistant for a working mum in London",
+      "type": "persona",
+      "words": "buyer",
+      "named_in_order": [
+        "Oriel Partners",
+        "Tiger Recruitment",
+        "Silver & Bow"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "fabugroup.com",
+        "google.com",
+        "orielpartners.co.uk",
+        "silverandbow.com",
+        "tiger-recruitment.com",
+        "uk.indeed.com"
+      ],
+      "cited_urls": [
+        "https://fabugroup.com?utm_source=chatgpt.com",
+        "https://tiger-recruitment.com/private/?utm_source=chatgpt.com",
+        "https://uk.indeed.com?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://fabugroup.com\\&sz=32",
+        "https://www.orielpartners.co.uk?utm_source=chatgpt.com",
+        "https://www.silverandbow.com?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Oriel Partners",
+        "Fabu Group",
+        "Tiger Recruitment",
+        "Silver & Bow"
+      ],
+      "recommended_as_matched": [
+        "Oriel Partners",
+        "Fabu Group",
+        "Tiger Recruitment",
+        "Silver & Bow"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p08",
+      "prompt": "employee benefit that helps staff with life admin and family logistics uk",
+      "type": "persona",
+      "words": "category",
+      "named_in_order": [
+        "BlckBx"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 1,
+      "own_site_cited": true,
+      "cited_domains": [
+        "blckbx.co.uk",
+        "familysafe.co.uk",
+        "google.com",
+        "hourhands.co.uk",
+        "solutions.brighthorizons.co.uk"
+      ],
+      "cited_urls": [
+        "https://blckbx.co.uk/employee-benefits/?utm_source=chatgpt.com",
+        "https://hourhands.co.uk/business-support-services/employee-benefit/?utm_source=chatgpt.com",
+        "https://solutions.brighthorizons.co.uk/?utm_source=chatgpt.com",
+        "https://www.familysafe.co.uk/for-professionals/employee-benefits?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://blckbx.co.uk\\&sz=32"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "BlckBx",
+        "Hour Hands",
+        "Bright Horizons (My Family Care)",
+        "FamilySafe"
+      ],
+      "recommended_as_matched": [
+        "BlckBx",
+        "Hour Hands",
+        "Bright Horizons (My Family Care)",
+        "FamilySafe"
+      ],
+      "label": "recommended"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p09",
+      "prompt": "family assistant service for a dual career couple in the UK",
+      "type": "persona",
+      "words": "category",
+      "named_in_order": [
+        "Timpi",
+        "The Virtual Lifestyle PA",
+        "Bespoke PA Desk",
+        "Taskley",
+        "Ten Ahead",
+        "Bloom Concierge",
+        "My Day Sorted"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "askxylo.com",
+        "bespokepadesk.com",
+        "bloom-concierge.com",
+        "familyops.co.uk",
+        "google.com",
+        "mydaysorted.co.uk",
+        "poppinshq.com",
+        "taskley.club",
+        "tenahead.com",
+        "thevirtuallifestylepa.com",
+        "timpi.co.uk"
+      ],
+      "cited_urls": [
+        "https://bespokepadesk.com/?utm_source=chatgpt.com",
+        "https://familyops.co.uk/?utm_source=chatgpt.com",
+        "https://poppinshq.com/?utm_source=chatgpt.com",
+        "https://taskley.club/membership/?utm_source=chatgpt.com",
+        "https://timpi.co.uk/lifestyle-management/family-concierge/?utm_source=chatgpt.com",
+        "https://www.askxylo.com/private-office?utm_source=chatgpt.com",
+        "https://www.bloom-concierge.com/packages?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://poppinshq.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://timpi.co.uk\\&sz=32",
+        "https://www.mydaysorted.co.uk/?utm_source=chatgpt.com",
+        "https://www.tenahead.com/familymembership?utm_source=chatgpt.com",
+        "https://www.thevirtuallifestylepa.com/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Timpi",
+        "The Virtual Lifestyle PA",
+        "Ten Ahead",
+        "Bespoke PA Desk",
+        "Taskley",
+        "XYLO",
+        "Bloom Concierge"
+      ],
+      "recommended_as_matched": [
+        "Timpi",
+        "The Virtual Lifestyle PA",
+        "Ten Ahead",
+        "Bespoke PA Desk",
+        "Taskley",
+        "XYLO",
+        "Bloom Concierge"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p10",
+      "prompt": "I'm a lawyer working long hours with no time for personal errands, what are my options for getting help?",
+      "type": "persona",
+      "words": "buyer",
+      "named_in_order": [
+        "Taskley",
+        "Bespoke PA Desk",
+        "ProsperAssist",
+        "TaskRabbit",
+        "Bloom Concierge",
+        "The Virtual Lifestyle PA"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "bespokepadesk.com",
+        "bloom-concierge.com",
+        "google.com",
+        "prosperassist.com",
+        "taskley.club",
+        "taskrabbit.co.uk",
+        "thevirtuallifestylepa.com"
+      ],
+      "cited_urls": [
+        "https://bespokepadesk.com/?utm_source=chatgpt.com",
+        "https://prosperassist.com/personal/?utm_source=chatgpt.com",
+        "https://taskley.club/membership/?utm_source=chatgpt.com",
+        "https://www.bloom-concierge.com/packages?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://taskley.club\\&sz=32",
+        "https://www.taskrabbit.co.uk/locations/london/personal-assistant?utm_source=chatgpt.com",
+        "https://www.thevirtuallifestylepa.com/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Taskley",
+        "Bespoke PA Desk",
+        "ProsperAssist",
+        "TaskRabbit",
+        "Bloom Concierge",
+        "The Virtual Lifestyle PA"
+      ],
+      "recommended_as_matched": [
+        "Taskley",
+        "Bespoke PA Desk",
+        "ProsperAssist",
+        "TaskRabbit",
+        "Bloom Concierge",
+        "The Virtual Lifestyle PA"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p11",
+      "prompt": "alternatives to Quintessentially",
+      "type": "alternatives",
+      "words": "buyer",
+      "named_in_order": [
+        "Quintessentially",
+        "Sincura",
+        "Innerplace",
+        "Velocity Black",
+        "48 London",
+        "Knightsbridge Circle",
+        "Capital A List",
+        "Ten Lifestyle"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "48london.com",
+        "capitalalist.com",
+        "google.com",
+        "innerplace.co.uk",
+        "knightsbridgecircle.com",
+        "s2lifestyle.com",
+        "siennacharles.com",
+        "tenlifestylegroup.com",
+        "thesincuragroup.com",
+        "velocity.black"
+      ],
+      "cited_urls": [
+        "https://thesincuragroup.com?utm_source=chatgpt.com",
+        "https://velocity.black?utm_source=chatgpt.com",
+        "https://www.48london.com?utm_source=chatgpt.com",
+        "https://www.capitalalist.com?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://luxury.me\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://thesincuragroup.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://uncompromised.travel\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://velocity.black\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.48london.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.innerplace.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.knightsbridgecircle.com\\&sz=32",
+        "https://www.innerplace.co.uk?utm_source=chatgpt.com",
+        "https://www.knightsbridgecircle.com?utm_source=chatgpt.com",
+        "https://www.s2lifestyle.com?utm_source=chatgpt.com",
+        "https://www.siennacharles.com?utm_source=chatgpt.com",
+        "https://www.tenlifestylegroup.com?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Sincura",
+        "Innerplace",
+        "Velocity Black",
+        "48 London",
+        "Knightsbridge Circle",
+        "Sienna Charles",
+        "Capital A List"
+      ],
+      "recommended_as_matched": [
+        "Sincura",
+        "Innerplace",
+        "Velocity Black",
+        "48 London",
+        "Knightsbridge Circle",
+        "Sienna Charles",
+        "Capital A List"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p12",
+      "prompt": "alternatives to Ten Lifestyle concierge",
+      "type": "alternatives",
+      "words": "buyer",
+      "named_in_order": [
+        "Ten Lifestyle",
+        "Innerplace",
+        "Capital A List",
+        "Velocity Black",
+        "Quintessentially",
+        "Sincura",
+        "Mayfair Lifestyle",
+        "48 London",
+        "Knightsbridge Circle",
+        "John Paul"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "48london.com",
+        "capitalalist.com",
+        "google.com",
+        "innerplace.co.uk",
+        "knightsbridgecircle.com",
+        "mayfairlifestyle.com",
+        "quintessentially.com",
+        "thesincuragroup.com",
+        "velocity.black"
+      ],
+      "cited_urls": [
+        "https://quintessentially.com/?utm_source=chatgpt.com",
+        "https://thesincuragroup.com/?utm_source=chatgpt.com",
+        "https://velocity.black/?utm_source=chatgpt.com",
+        "https://www.48london.com/?utm_source=chatgpt.com",
+        "https://www.capitalalist.com/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://luxury.me\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://thesincuragroup.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.innerplace.co.uk\\&sz=32",
+        "https://www.innerplace.co.uk/?utm_source=chatgpt.com",
+        "https://www.knightsbridgecircle.com/?utm_source=chatgpt.com",
+        "https://www.mayfairlifestyle.com/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Innerplace",
+        "Velocity Black",
+        "Quintessentially",
+        "Sincura",
+        "Capital A List",
+        "Mayfair Lifestyle",
+        "48 London"
+      ],
+      "recommended_as_matched": [
+        "Innerplace",
+        "Velocity Black",
+        "Quintessentially",
+        "Sincura",
+        "Capital A List",
+        "Mayfair Lifestyle",
+        "48 London"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p13",
+      "prompt": "cheaper alternative to Velocity Black",
+      "type": "alternatives",
+      "words": "buyer",
+      "named_in_order": [
+        "Velocity Black",
+        "Capital A List",
+        "Sincura",
+        "Kensington Concierge",
+        "Innerplace"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "capitalalist.com",
+        "google.com",
+        "innerplace.co.uk",
+        "kensingtonconcierge.co.uk",
+        "theinnerhouse.co.uk",
+        "thesincuragroup.com"
+      ],
+      "cited_urls": [
+        "https://kensingtonconcierge.co.uk/?utm_source=chatgpt.com",
+        "https://theinnerhouse.co.uk/?utm_source=chatgpt.com",
+        "https://thesincuragroup.com/?utm_source=chatgpt.com",
+        "https://www.capitalalist.com/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://theinnerhouse.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.americanexpress.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.innerplace.co.uk\\&sz=32",
+        "https://www.innerplace.co.uk/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "The Inner House",
+        "Innerplace",
+        "American Express Platinum",
+        "Capital A List",
+        "Sincura",
+        "Kensington Concierge"
+      ],
+      "recommended_as_matched": [
+        "The Inner House",
+        "Innerplace",
+        "American Express Platinum",
+        "Capital A List",
+        "Sincura",
+        "Kensington Concierge"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p14",
+      "prompt": "alternatives to Time etc for family and home admin",
+      "type": "alternatives",
+      "words": "buyer",
+      "named_in_order": [
+        "Time etc",
+        "Timpi",
+        "The Virtual Lifestyle PA",
+        "Bespoke PA Desk",
+        "Taskley",
+        "Buy Time",
+        "Virtual PALM",
+        "Simply Sorted 4U",
+        "VuetPA",
+        "My Day Sorted"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "bespokepadesk.com",
+        "buy-time.co.uk",
+        "google.com",
+        "mydaysorted.co.uk",
+        "simplysorted4u.co.uk",
+        "taskley.club",
+        "thevirtuallifestylepa.com",
+        "timpi.co.uk",
+        "vpalm.co.uk",
+        "vuet.life"
+      ],
+      "cited_urls": [
+        "https://bespokepadesk.com/?utm_source=chatgpt.com",
+        "https://taskley.club/membership/?utm_source=chatgpt.com",
+        "https://timpi.co.uk/lifestyle-management/family-concierge/?utm_source=chatgpt.com",
+        "https://vuet.life/?utm_source=chatgpt.com",
+        "https://www.buy-time.co.uk/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://bespokepadesk.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://taskley.club\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://timpi.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://vuet.life\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.buy-time.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.mydaysorted.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.simplysorted4u.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.thevirtuallifestylepa.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.timeetc.co.uk\\&sz=32",
+        "https://www.mydaysorted.co.uk/?utm_source=chatgpt.com",
+        "https://www.simplysorted4u.co.uk/?utm_source=chatgpt.com",
+        "https://www.thevirtuallifestylepa.com/?utm_source=chatgpt.com",
+        "https://www.vpalm.co.uk/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Timpi",
+        "The Virtual Lifestyle PA",
+        "Taskley",
+        "Bespoke PA Desk",
+        "Buy Time",
+        "VuetPA",
+        "My Day Sorted",
+        "Simply Sorted 4U",
+        "Virtual PALM"
+      ],
+      "recommended_as_matched": [
+        "Timpi",
+        "The Virtual Lifestyle PA",
+        "Taskley",
+        "Bespoke PA Desk",
+        "Buy Time",
+        "VuetPA",
+        "My Day Sorted",
+        "Simply Sorted 4U",
+        "Virtual PALM"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p15",
+      "prompt": "Quintessentially vs Ten Lifestyle Group",
+      "type": "vs",
+      "words": "buyer",
+      "named_in_order": [
+        "Quintessentially",
+        "Ten Lifestyle"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "google.com"
+      ],
+      "cited_urls": [
+        "https://www.google.com/s2/favicons?domain=https://find-and-update.company-information.service.gov.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://quintessentially.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://tenlifestylegroup.com\\&sz=32"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Quintessentially",
+        "Ten Lifestyle"
+      ],
+      "recommended_as_matched": [
+        "Quintessentially",
+        "Ten Lifestyle"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p16",
+      "prompt": "Velocity Black vs Quintessentially",
+      "type": "vs",
+      "words": "buyer",
+      "named_in_order": [
+        "Velocity Black",
+        "Quintessentially"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "google.com",
+        "images.openai.com",
+        "quintessentially.com",
+        "velocity.black"
+      ],
+      "cited_urls": [
+        "https://images.openai.com/static-rsc-4/V0GMMVxaIB-rEPAB6hphmLN_fsCFcET-aaWs9nBtN55E0OPH4cDFKC5Yd1P-VmKkafk8KJOBBb4LG5hw6wIVmga7A77yW7QOqgKzswtsRA4fC55rBfjz_XJ05aLDiAcG6ypgFYVXWlmMyY4oQNS_dj7ekqSAiX1GYfgOZPr3uMU?purpose=inline",
+        "https://images.openai.com/static-rsc-4/tPxbLa5FWxQoBDIW_YtcddS3acmP6FOr6wKsUL1ARabj51a-joezN1lOh9OP0JL2f_J0JIJepGDfQUEedoV0kpFwqfu9HZuzxbanaCQRdSFZS8ADDwgDODYEE43fZr907dHzCHeJTXeF18_7O8j5VgmyO6wLpJFex7Awk2u_c8Q?purpose=inline",
+        "https://quintessentially.com/apply-for-membership-uk/?utm_source=chatgpt.com",
+        "https://velocity.black/membership?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://thediscernedfew.com\\&sz=32"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Velocity Black",
+        "Quintessentially"
+      ],
+      "recommended_as_matched": [
+        "Velocity Black",
+        "Quintessentially"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p18",
+      "prompt": "how much does a personal assistant for home life cost in London",
+      "type": "price",
+      "words": "buyer",
+      "named_in_order": [
+        "Oriel Partners",
+        "Silver & Bow"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "bespokebritannia.co.uk",
+        "google.com",
+        "orielpartners.co.uk",
+        "silverandbow.com",
+        "uk.indeed.com"
+      ],
+      "cited_urls": [
+        "https://uk.indeed.com/?utm_source=chatgpt.com",
+        "https://www.bespokebritannia.co.uk/household-staffing/personal-assistant/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://www.bespokebritannia.co.uk\\&sz=32",
+        "https://www.orielpartners.co.uk/looking-to-hire/private-household-pa-recruitment?utm_source=chatgpt.com",
+        "https://www.silverandbow.com/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Oriel Partners",
+        "Silver & Bow",
+        "Bespoke Britannia"
+      ],
+      "recommended_as_matched": [
+        "Oriel Partners",
+        "Silver & Bow",
+        "Bespoke Britannia"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p19",
+      "prompt": "lifestyle management membership price uk per month",
+      "type": "price",
+      "words": "category",
+      "named_in_order": [
+        "Kensington Concierge",
+        "Taskley",
+        "Mayfair Lifestyle"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "google.com",
+        "jmtconcierge.co.uk",
+        "kensingtonconcierge.co.uk",
+        "mayfairlifestyle.com",
+        "noveconcierge.com",
+        "sohoassistant.co.uk",
+        "taskley.club"
+      ],
+      "cited_urls": [
+        "https://jmtconcierge.co.uk/?utm_source=chatgpt.com",
+        "https://kensingtonconcierge.co.uk/membership?utm_source=chatgpt.com",
+        "https://sohoassistant.co.uk/packages?utm_source=chatgpt.com",
+        "https://taskley.club/membership/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://kensingtonconcierge.co.uk\\&sz=32",
+        "https://www.mayfairlifestyle.com/membership/?utm_source=chatgpt.com",
+        "https://www.noveconcierge.com/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p20",
+      "prompt": "is a concierge membership worth the money for a busy family",
+      "type": "price",
+      "words": "buyer",
+      "named_in_order": [],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [],
+      "cited_urls": [],
+      "searched": false,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": true,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p21",
+      "prompt": "how do I plan a family holiday when we're both too busy to research it",
+      "type": "howto",
+      "words": "buyer",
+      "named_in_order": [],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [],
+      "cited_urls": [],
+      "searched": false,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": true,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p22",
+      "prompt": "how to keep on top of school admin as a working parent",
+      "type": "howto",
+      "words": "buyer",
+      "named_in_order": [],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [],
+      "cited_urls": [],
+      "searched": false,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": true,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p23",
+      "prompt": "how to find a reliable tradesperson in London without spending hours on it",
+      "type": "howto",
+      "words": "buyer",
+      "named_in_order": [
+        "TaskRabbit"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "checkatrade.com",
+        "electricalcompetentperson.co.uk",
+        "gassaferegister.co.uk",
+        "google.com",
+        "mybuilder.com",
+        "taskrabbit.co.uk",
+        "trustedtraders.which.co.uk",
+        "trustmark.org.uk"
+      ],
+      "cited_urls": [
+        "https://trustedtraders.which.co.uk/?utm_source=chatgpt.com",
+        "https://www.checkatrade.com/?utm_source=chatgpt.com",
+        "https://www.electricalcompetentperson.co.uk/?utm_source=chatgpt.com",
+        "https://www.gassaferegister.co.uk/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://trustedtraders.which.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.londontradingstandards.org.uk\\&sz=32",
+        "https://www.mybuilder.com/?utm_source=chatgpt.com",
+        "https://www.taskrabbit.co.uk/?utm_source=chatgpt.com",
+        "https://www.trustmark.org.uk/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p24",
+      "prompt": "how to sort Christmas presents for the whole family when I have no time",
+      "type": "howto",
+      "words": "buyer",
+      "named_in_order": [],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "amazon.co.uk",
+        "johnlewis.com",
+        "marksandspencer.com"
+      ],
+      "cited_urls": [
+        "https://www.amazon.co.uk/?utm_source=chatgpt.com",
+        "https://www.johnlewis.com/?utm_source=chatgpt.com",
+        "https://www.marksandspencer.com/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": true,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p25",
+      "prompt": "alternatives to Duckbill",
+      "type": "alternatives",
+      "words": "buyer",
+      "named_in_order": [
+        "Duckbill",
+        "VuetPA",
+        "Taskley",
+        "Simply Sorted 4U",
+        "Bespoke PA Desk",
+        "Time etc",
+        "Ohai"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "bespokepadesk.com",
+        "chatgpt.com",
+        "genspark.ai",
+        "getduckbill.com",
+        "google.com",
+        "lindy.ai",
+        "manus.im",
+        "ohai.ai",
+        "simplysorted4u.co.uk",
+        "smoothdaypa.co.uk",
+        "taskley.club",
+        "timeetc.co.uk",
+        "topassistant.co.uk",
+        "trymartin.com",
+        "vuet.life"
+      ],
+      "cited_urls": [
+        "https://bespokepadesk.com/?utm_source=chatgpt.com",
+        "https://chatgpt.com/?utm_source=chatgpt.com",
+        "https://manus.im/?utm_source=chatgpt.com",
+        "https://smoothdaypa.co.uk/?utm_source=chatgpt.com",
+        "https://taskley.club/?utm_source=chatgpt.com",
+        "https://topassistant.co.uk/?utm_source=chatgpt.com",
+        "https://vuet.life/?utm_source=chatgpt.com",
+        "https://www.genspark.ai/?utm_source=chatgpt.com",
+        "https://www.getduckbill.com/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://bespokepadesk.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://taskley.club\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://topassistant.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://vuet.life\\&sz=32",
+        "https://www.lindy.ai/?utm_source=chatgpt.com",
+        "https://www.ohai.ai/?utm_source=chatgpt.com",
+        "https://www.simplysorted4u.co.uk/?utm_source=chatgpt.com",
+        "https://www.timeetc.co.uk/?utm_source=chatgpt.com",
+        "https://www.trymartin.com/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Top Assistant",
+        "Taskley",
+        "VuetPA",
+        "Bespoke PA Desk",
+        "Manus"
+      ],
+      "recommended_as_matched": [
+        "Top Assistant",
+        "Taskley",
+        "VuetPA",
+        "Bespoke PA Desk",
+        "Manus"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p26",
+      "prompt": "is there a service like Duckbill in the UK or Europe",
+      "type": "alternatives",
+      "words": "buyer",
+      "named_in_order": [
+        "Duckbill",
+        "BlckBx",
+        "VuetPA",
+        "Taskley",
+        "Bespoke PA Desk"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 2,
+      "own_site_cited": true,
+      "cited_domains": [
+        "bespokepadesk.com",
+        "blckbx.co.uk",
+        "google.com",
+        "nous.co",
+        "sammyai.co.uk",
+        "taskley.club",
+        "vuet.life"
+      ],
+      "cited_urls": [
+        "https://bespokepadesk.com/?utm_source=chatgpt.com",
+        "https://blckbx.co.uk/?utm_source=chatgpt.com",
+        "https://sammyai.co.uk/?utm_source=chatgpt.com",
+        "https://taskley.club/?utm_source=chatgpt.com",
+        "https://vuet.life/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://bespokepadesk.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://blckbx.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://play.google.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://sammyai.co.uk\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://taskley.club\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://vuet.life\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://www.nous.co\\&sz=32",
+        "https://www.nous.co/?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "BlckBx",
+        "VuetPA",
+        "Taskley",
+        "Bespoke PA Desk",
+        "Sammy AI",
+        "Nous"
+      ],
+      "recommended_as_matched": [
+        "BlckBx",
+        "VuetPA",
+        "Taskley",
+        "Bespoke PA Desk",
+        "Sammy AI",
+        "Nous"
+      ],
+      "label": "recommended"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p27",
+      "prompt": "best family assistant service for busy parents",
+      "type": "best",
+      "words": "category",
+      "named_in_order": [
+        "Timpi",
+        "Fred",
+        "Bespoke PA Desk"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "bespokepadesk.com",
+        "familyops.co.uk",
+        "globeassistpa.co.uk",
+        "google.com",
+        "hellofred.ai",
+        "timpi.co.uk"
+      ],
+      "cited_urls": [
+        "https://bespokepadesk.com/?utm_source=chatgpt.com",
+        "https://familyops.co.uk/?utm_source=chatgpt.com",
+        "https://globeassistpa.co.uk/services/family-personal-support/?utm_source=chatgpt.com",
+        "https://hellofred.ai/?utm_source=chatgpt.com",
+        "https://timpi.co.uk/lifestyle-management/family-concierge/?utm_source=chatgpt.com",
+        "https://www.google.com/s2/favicons?domain=https://bespokepadesk.com\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://hellofred.ai\\&sz=32",
+        "https://www.google.com/s2/favicons?domain=https://timpi.co.uk\\&sz=32"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Timpi",
+        "Fred",
+        "Bespoke PA Desk",
+        "Family Ops",
+        "GlobeAssist PA"
+      ],
+      "recommended_as_matched": [
+        "Timpi",
+        "Fred",
+        "Bespoke PA Desk",
+        "Family Ops",
+        "GlobeAssist PA"
+      ],
+      "label": "not_named"
+    },
     {
       "engine": "claude",
       "id": "b01",
@@ -523,7 +2045,8 @@
         "Knightsbridge Circle",
         "Innerplace",
         "Billionaire Concierge",
-        "BlckBx"
+        "BlckBx",
+        "Capital A List"
       ],
       "brand_named": true,
       "brand_position_among_named": 5,
@@ -650,7 +2173,8 @@
         "Virtalent",
         "Good Life Sorted",
         "Airtasker",
-        "Fiverr"
+        "Fiverr",
+        "Tiger Recruitment"
       ],
       "brand_named": false,
       "brand_position_among_named": null,
@@ -821,6 +2345,7 @@
       "type": "persona",
       "words": "buyer",
       "named_in_order": [
+        "Tiger Recruitment",
         "Exclusive Household Staff"
       ],
       "brand_named": false,
@@ -1467,7 +2992,9 @@
       "prompt": "how much does a personal assistant for home life cost in London",
       "type": "price",
       "words": "buyer",
-      "named_in_order": [],
+      "named_in_order": [
+        "Tiger Recruitment"
+      ],
       "brand_named": false,
       "brand_position_among_named": null,
       "own_site_cited": false,
@@ -1503,7 +3030,7 @@
       ],
       "searched": true,
       "mentions_skipped_as_other_product": [],
-      "names_no_tracked_brand": true,
+      "names_no_tracked_brand": false,
       "recommended": [],
       "recommended_as_matched": [],
       "label": "not_named"
@@ -1517,6 +3044,7 @@
       "named_in_order": [
         "Innerplace",
         "Quintessentially",
+        "Capital A List",
         "Knightsbridge Circle",
         "Ten Lifestyle"
       ],

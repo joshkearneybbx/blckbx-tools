@@ -124,8 +124,70 @@
         "Ohai.ai"
       ]
     },
-    "Carly": "usecarly.com"
+    "Carly": "usecarly.com",
+    "Bespoke PA Desk": "bespokepadesk.com",
+    "Taskley": "taskley.club",
+    "Timpi": {
+      "domain": "timpi.co.uk",
+      "aliases": [
+        "Timpi Family Concierge",
+        "Timpi Lifestyle Management"
+      ]
+    },
+    "The Virtual Lifestyle PA": {
+      "domain": "thevirtuallifestylepa.com",
+      "aliases": [
+        "Virtual Lifestyle PA"
+      ]
+    },
+    "Sincura": {
+      "domain": "thesincuragroup.com",
+      "aliases": [
+        "The Sincura Group",
+        "Sincura Group"
+      ]
+    },
+    "Simply Sorted 4U": "simplysorted4u.co.uk",
+    "VuetPA": {
+      "domain": "vuet.life",
+      "aliases": [
+        "Vuet"
+      ]
+    },
+    "Capital A List": "capitalalist.com",
+    "Kensington Concierge": "kensingtonconcierge.co.uk",
+    "Mayfair Lifestyle": {
+      "domain": "mayfairlifestyle.com",
+      "aliases": [
+        "Mayfair Lifestyle Management"
+      ]
+    },
+    "Bloom Concierge": "bloom-concierge.com",
+    "Virtual PALM": {
+      "domain": "vpalm.co.uk",
+      "aliases": [
+        "Surrey Virtual PALM"
+      ]
+    },
+    "Buy Time": "buy-time.co.uk",
+    "48 London": "48london.com",
+    "Fred": {
+      "domain": "hellofred.ai",
+      "aliases": [
+        "hellofred"
+      ]
+    },
+    "Oriel Partners": "orielpartners.co.uk",
+    "Silver & Bow": "silverandbow.com",
+    "ProsperAssist": "prosperassist.com",
+    "My Day Sorted": "mydaysorted.co.uk",
+    "Tiger Recruitment": {
+      "domain": "tiger-recruitment.com",
+      "aliases": [
+        "Tiger Private"
+      ]
+    }
   },
   "markets_note": "Primary market UK; serves clients internationally. Most prompts are UK-framed; p04, p05, p10, p25 to p27 have no location.",
-  "competitors_note": "The first seven were chosen before the audit; the rest were added because Claude recommended them in 2 or more answers. '.invalid' domains are unknown (name matching only)."
+  "competitors_note": "The first seven were chosen before the audit; the rest were added because an engine recommended them in 2 or more answers. '.invalid' domains are unknown (name matching only)."
 }

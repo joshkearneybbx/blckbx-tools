@@ -1,141 +1,135 @@
 # How AI answers about BlckBx: baseline audit
 
-**1 December 2026. Interim report: Claude only.** ChatGPT, Gemini and Perplexity answers are being collected by hand (`aeo/paste-pack.md`); this report is updated when they arrive. Every number below is **one engine, one sample per question, directional only**.
+**1 December 2026. Claude and ChatGPT so far.** Gemini and Perplexity are still to come (`aeo/paste-pack.md`). One sample per question per engine, so every number is directional.
 
 ## 1. The verdict
 
-Asked 27 questions a buyer might put to an AI assistant, Claude recommended BlckBx in **2** and never cited blckbx.co.uk. When people describe their problem in their own words ("I work full time with two kids and can't keep on top of school emails…"), BlckBx was named in **1 of 20** answers. Nobody owns this space either: the most recommended brand, Quintessentially, has only 6.6% of recommendations, and 7 of the 27 questions got no vendor recommendation at all.
+Across 53 answers from two engines, BlckBx was recommended in **5**. When it was recommended, it was usually **first**: ChatGPT put it top all 3 times. But the two engines never recommended it for the same question, and each has a different set of rivals. **ChatGPT recommends services that publish their prices on their own website** (Bespoke PA Desk in 10 answers, Taskley in 7). BlckBx's prices are invisible to both engines, and ChatGPT warned buyers 4 times that BlckBx's website and terms "differ on task allowances".
 
 ## 2. Where BlckBx stands
 
-| | BlckBx |
-|---|---|
-| Recommended | 2 of 27 answers (p02 "best lifestyle management membership in London", 5th of 6; p14 "alternatives to Time etc for family and home admin", **1st of 9**) |
-| Named at all | 3 of 27 (also p01, in a list of "names you'll often see", not recommended) |
-| blckbx.co.uk cited as a source | 0 of 27 |
-| Share of voice | 1.9% (Quintessentially 6.6%; Ten Lifestyle, Time etc and Airtasker 3.8% each) |
+| | Claude | ChatGPT | Both |
+|---|---|---|---|
+| Recommended | 2 of 27 | 3 of 26 | 5 of 53 |
+| Recommended first | 1 | 3 | 4 |
+| Named at all | 3 | 3 | 6 |
+| blckbx.co.uk cited as a source | 0 | 3 | 3 |
+| Share of voice (all recommendations) | | | 2.3% (Quintessentially 5.1%, Bespoke PA Desk 4.7%, Taskley 3.3%, Innerplace 3.3%) |
 
-Jam's case studies report mention rates for other brands, but those are examples from other categories, not targets, and with one engine and one sample a comparison would mean little. The useful baseline is this run itself: rerun the same questions the same way in about four weeks.
+Where BlckBx was recommended:
+- **Claude:** p02 "best lifestyle management membership in London" (5th of 6) and p14 "alternatives to Time etc for family and home admin" (1st of 9).
+- **ChatGPT:** p01 "best personal assistant service for busy families in the UK" (1st, "Top pick for mental load"); p08 "employee benefit that helps staff with life admin" (1st, "probably the closest match", citing `/employee-benefits/`); p26 "a service like Duckbill in the UK or Europe" (1st, "closest overall").
+
+The useful baseline is this run itself: rerun the same questions the same way in about four weeks.
 
 ## 3. Assumptions
 
-- **Brand:** BlckBx (blckbx.co.uk). A membership giving a dedicated, named personal assistant for life admin outside work. Core £99 a month + VAT (up to 5 tasks), Black £299 + VAT (unlimited), Bespoke on enquiry, 12-month commitment. Also sold to employers as a staff benefit.
+- **Brand:** BlckBx (blckbx.co.uk). A membership giving a dedicated, named personal assistant for life admin outside work. Core £99 a month + VAT (up to 5 tasks), Black £299 + VAT (unlimited), Bespoke on enquiry, 12-month commitment. Also sold to employers. The terms also list **Flex, £300 a year for 15 tasks**, which the website doesn't show.
 - **Buyers:** busy working professionals, often dual-career parents, and employers. Strongest in the UK, with clients around the world.
-- **Competitors chosen beforehand:** Ten Ahead, Velocity Black, Quintessentially, Ten Lifestyle, John Paul, Time etc, Duckbill. **Added after the answers** (recommended in 2+ answers): Airtasker, TaskRabbit, Fiverr, Exclusive Household Staff, Maxwell Virtual Solutions, Innerplace, Billionaire Concierge, Good Life Sorted, Virtalent, Mummy PA, Chapters Concierge Bureau, Knightsbridge Circle, Fambot, Otium On-Demand, Perfect.live, Fancy Hands, Faye, Ohai, Carly.
-- **Engine:** Claude (Claude Code with web search, run from an empty folder per question, so nothing on this computer influenced it). Close to, but not the same as, claude.ai. Run from the UK.
-- **Questions:** 27 discovery questions that never name BlckBx (`aeo/prompts.md`), plus 5 about BlckBx for the accuracy check.
+- **Competitors chosen beforehand:** Ten Ahead, Velocity Black, Quintessentially, Ten Lifestyle, John Paul, Time etc, Duckbill. Every other brand recommended in 2+ answers was added afterwards (see `brand.json`).
+- **Engines:** Claude (Claude Code with web search, a clean empty folder per question; close to but not the same as claude.ai) and ChatGPT (the app, temporary chats, collected by the team). Both from the UK, 1 December 2026.
+- **Questions:** 27 discovery questions that never name BlckBx (`aeo/prompts.md`), plus 5 about BlckBx. **ChatGPT's p17 (Time etc vs Ten Ahead) is missing** from the paste, so ChatGPT has 26.
 
 ## 4. Scoreboard
 
-| Split | Recommended | Named |
+| Split | Claude recommended | ChatGPT recommended |
 |---|---|---|
-| All discovery questions | 2/27 | 3/27 |
-| "Best" questions | 1/7 | 2/7 |
+| All discovery questions | 2/27 | 3/26 |
+| "Best" questions | 1/7 | 1/7 |
+| Who it's for (persona) | 0/4 | 1/4 |
 | Alternatives | 1/6 | 1/6 |
-| Who it's for (persona) | 0/4 | 0/4 |
-| Comparisons (vs) | 0/3 | 0/3 |
+| Comparisons (vs) | 0/3 | 0/2 |
 | Price | 0/3 | 0/3 |
 | How-to | 0/4 | 0/4 |
-| **Industry words** ("lifestyle management membership") | **1/7** | 2/7 |
-| **Buyer words** ("can I pay someone to do all my life admin") | **1/20** | 1/20 |
+| **Industry words** | **1/7** | **2/7** |
+| **Buyer words** | **1/20** | **1/19** |
 
-**The words gap:** BlckBx appears a little when people use the industry's words and almost never when they describe their own situation. That is how most buyers ask.
+**The words gap holds on both engines:** BlckBx appears for 3 of 14 industry-worded questions but 2 of 39 questions in a buyer's own words, which is how most people ask.
 
 ## 5. Why BlckBx lost each question
 
-| Reason | Count | Example |
-|---|---|---|
-| **Not in the running** (other brands recommended, BlckBx not named) | 17 | p05 "…two kids, can't keep on top of school emails, bookings and bills. is there a service that just handles it?": Claude suggested school-email apps (Cyril, Fambot) and freelance VAs |
-| **Open ground** (no vendor recommended) | 7 | p18 "how much does a personal assistant for home life cost in London": Claude priced an employed PA at about **£870 a month for one day a week** and named no service |
-| **Named, not picked** | 1 | p01 "best personal assistant service for busy families in the UK": BlckBx listed among "names you'll often see", with "my searches didn't bring up independent reviews" |
-| Cited, not picked | 0 | |
-| Wrong facts | 0 in discovery answers | (see section 9 for the BlckBx questions) |
+| Reason | Claude | ChatGPT | Example |
+|---|---|---|---|
+| **Not in the running** (others recommended, BlckBx not named) | 17 | 17 | p05 "…two kids, can't keep on top of school emails, bookings and bills": ChatGPT picked Bespoke PA Desk ("Best match for what you've described", £140 a month), Claude picked school-email apps |
+| **Open ground** (no vendor recommended) | 7 | 6 | p20 "is a concierge membership worth the money for a busy family": both engines answered in general terms and named nobody |
+| **Named, not picked** | 1 | 0 | Claude p01: "names you'll often see… didn't bring up independent reviews" |
+| Cited, not picked | 0 | 0 | |
 
 ## 6. Who AI recommends instead
 
-Brands recommended ahead of BlckBx in 2 or more answers, with the number of answers recommending them:
+The engines largely disagree on everyday life-admin questions and agree on luxury concierge ones.
 
-- **Luxury concierges:** Quintessentially (7), Ten Lifestyle (4), Innerplace (3), Billionaire Concierge (3), Knightsbridge Circle (2), Velocity Black (2), John Paul (2), Perfect.live (2)
-- **Life-admin and virtual-assistant services:** Time etc (4), Exclusive Household Staff (3), Maxwell Virtual Solutions (3), Good Life Sorted (3), Virtalent (3), Mummy PA (2), Otium On-Demand (2), Chapters Concierge Bureau (2)
-- **Marketplaces:** Airtasker (4), TaskRabbit (3), Fiverr (2)
-- **US family-assistant and AI apps:** Faye, Ohai, Carly, Fancy Hands, Fambot (2 each); Duckbill (1)
+| | Claude's picks | ChatGPT's picks |
+|---|---|---|
+| **Everyday PA and life admin** | Time etc (4), Exclusive Household Staff, Maxwell Virtual Solutions, Good Life Sorted, Virtalent (3 each) | **Bespoke PA Desk (10)**, **Taskley (7)**, Timpi (5), The Virtual Lifestyle PA (4), Simply Sorted 4U, Virtual PALM, Bloom Concierge (3 each) |
+| **Luxury concierge** | Quintessentially (7), Ten Lifestyle (4), Innerplace, Billionaire Concierge (3) | Quintessentially, Innerplace, Sincura (4 each), Knightsbridge Circle, Capital A List (3) |
+| **Marketplaces, agencies, apps** | Airtasker (4), TaskRabbit (3) | Oriel Partners, Silver & Bow (2 each), VuetPA (3), Fred (2) |
 
-Claude splits the field in two: **luxury concierges** for "lifestyle management" questions, and **cheap virtual assistants or marketplaces** for everyday admin. BlckBx sits between the two, and Claude rarely puts it in either group.
+**Bespoke PA Desk is the one to study.** It's ChatGPT's default answer for anything about everyday life admin: 10 of 26 answers, cited from its own website each time. Its home page states the offer in plain words: a dedicated assistant, £35 an hour, packages from £140 a month for 4 hours, unused hours roll over, no contract.
 
 ## 7. Up for grabs
 
-No vendor was recommended for: p18 home PA cost in London; p19 lifestyle membership price per month; p20 is a concierge membership worth the money for a busy family; p21 planning a family holiday when both too busy; p22 school admin as a working parent; p23 finding a reliable tradesperson in London; p24 Christmas presents with no time.
-
-BlckBx already has blog posts on p22, p23 and p24 (school holidays when you both work; how to find a reliable tradesperson; Christmas gifting without the scramble), but Claude cited none of them.
-
-Also: asked "is there a service like Duckbill in the UK or Europe" (p26), Claude said **"I couldn't find a direct UK or European equivalent of Duckbill"**. That is a description of BlckBx.
+No vendor was recommended by **either** engine for: p19 lifestyle membership price per month, p20 is a concierge membership worth the money for a busy family, p21 planning a family holiday, p22 school admin as a working parent, p23 finding a reliable tradesperson, p24 Christmas presents with no time. Both engines tell people to delegate these jobs, then don't name anyone to delegate them to. BlckBx has blog posts on p22 to p24, but neither engine cited them.
 
 ## 8. Engines compared
 
-Only Claude so far. ChatGPT, Gemini and Perplexity to follow. The claude.ai-versus-agent and second-country spot checks were not run.
+- **Same questions, different winners.** BlckBx's 5 wins came from 5 different questions; the engines never agreed. With one sample each, treat any single win or loss as noise and look at the patterns.
+- **ChatGPT reads company websites; Claude reads lists.** ChatGPT cited competitors' own sites dozens of times (bespokepadesk.com 10, taskley.club 8) and blckbx.co.uk 3 times. Claude cited "best of" articles (resident.com, luxe.digital, Which?) and never blckbx.co.uk. So the website matters most for ChatGPT, and third-party lists matter most for Claude.
+- **Both engines struggle to find BlckBx's price.** See section 9.
 
 ## 9. Wrong or missing facts (questions about BlckBx)
 
-| Claim | What's true | Where it came from |
-|---|---|---|
-| "I couldn't find BlckBx's actual prices… my tools saw 'Loading price…'" (b02; also p02, b03) | Core £99, Black £299 a month + VAT | The prices only appear after JavaScript runs. No page, and not `llms.txt`, states them in plain text |
-| BlckBx "mixes AI with human assistants", "a broader, tech-led service" (b01, b03, b04) | The site says "Your assistant is a person, not a chatbot" | Third-party profiles (CB Insights; press); not the BlckBx site |
-| "Download the app and sign up. Anyone can join" (b04) | You join on the website (12-month commitment) or book a call first | The App Store listing, "BlckBx Lite": "anyone can sign up!" |
-| Founder "Kath Clarke"; "founded in 2020" (b01, b05) | Founder is Kath Rosier Clarke. The founding year isn't on the site, **to confirm** | Press and company profiles |
-| "a London personal assistant service… for busy people and families in the UK" (b03) | Clients around the world | No page says BlckBx serves clients outside the UK |
-| "very little independent evidence", "couldn't find any independent reviews" (b03, b05, p01) | The App Store shows 4.8 from 21 ratings; no other reviews were found | No Trustpilot or Google reviews were found in the sources it used |
+| Claim | Engine | What's true | Where it came from |
+|---|---|---|---|
+| "I couldn't find BlckBx's actual prices… 'Loading price…'"; "Membership pricing on enquiry"; "Core price not confirmed" | Both | Core £99, Black £299 a month + VAT | Prices only appear after JavaScript runs; nothing states them in plain text |
+| **"Its website advertises unlimited tasks on Black, but its terms specify 15 tasks per month. I'd confirm this before subscribing"** | ChatGPT, in b02, b04, b05 and p01 | Today's terms (updated April 2026) say Black is unlimited | Probably a mix-up with Flex (15 tasks a **year**) or an older copy of the terms. Either way, ChatGPT tells buyers to be wary |
+| "From £300/year"; "Flex membership £300 annually for 15 tasks" | ChatGPT (p26, b02) | Flex is in the terms but not on the website | The terms page |
+| "Mixes AI with human assistants", "tech-led", "behind-the-scenes AI" | Both | The site says "Your assistant is a person, not a chatbot" | CB Insights, press, App Store |
+| "Download the app and sign up. Anyone can join" | Claude | Join on the website (12-month commitment) or book a call | App Store "BlckBx Lite": "anyone can sign up!" |
+| "a UK service" | Both | Clients around the world | No page says otherwise |
+| "Founded in 2020" | Both | **To confirm** | Press and company profiles |
+| "Very little independent evidence", "small number of reviews" | Both | App Store 4.8 from 21 ratings; nothing else found | No Trustpilot or Google reviews |
 
-Correct: the three memberships and what they include, the 12-month commitment and the free month for paying yearly, prices excluding VAT, employers offering it (Oliver Wyman named), family holiday planning, sharing tasks with a partner.
-
-**Where Claude learns about BlckBx:** the App Store listing (6 citations), CB Insights (4), BlckBx job adverts (5) and an NZ Herald article (2). blckbx.co.uk itself was barely used.
+Correct on both: the three memberships, the 12-month commitment, a free month for paying yearly, employers offering it, BlckBx Travel (ChatGPT also noted ATOL), the 9am to 5:30pm weekday hours (ChatGPT lists this as a drawback against Ten Ahead).
 
 ## 10. Why competitors win
 
-- **They're on the lists AI reads; BlckBx isn't.** The 8 most-cited third-party pages are listed below. None mentions BlckBx. Two resident.com "best luxury concierge" guides are cited in 10 answers and name Quintessentially and Ten dozens of times.
-
-  | Page | Cited in | Names |
-  |---|---|---|
-  | resident.com: best luxury concierge services 2026 | 6 | Quintessentially, Ten |
-  | which.co.uk: life admin services for older people | 6 | Good Life Sorted, Extra Help and others |
-  | luxe.digital: best luxury concierge | 5 | Quintessentially, Ten |
-  | springwise.com: concierge service for busy mums | 4 | Mummy PA |
-  | resident.com: best luxury concierge and lifestyle management platforms 2026 | 4 | Quintessentially, Ten |
-  | luxurylondon.co.uk: luxury concierge companies London | 3 | Quintessentially |
-  | thesybarite.co: best luxury concierge companies London | 3 | Velocity Black, Quintessentially, Knightsbridge Circle |
-  | usecarly.com: Duckbill alternatives | 2 | Carly, Ohai, Fambot, Duckbill |
-
-- **Competitors publish prices and comparisons.** Innerplace (£100 a month) and Quintessentially (about £100 a month entry) are quoted in price answers. Ten Ahead's membership pages are cited directly in p17 and b04. BlckBx has no page an AI can quote a price from, and no comparison pages.
-- **No page answers the buyer's question directly.** For "employee benefit that helps staff with life admin" (p08), Claude cited Bright Horizons, Everywhen and Personnel Today. BlckBx's `/employee-benefits/` page wasn't used, even though BlckBx is offered at PwC, McKinsey and Clifford Chance.
-- Not checked: Google rankings for the same questions, YouTube and Reddit (search quota ran out), and directory profiles (Trustpilot, Google Business, LinkedIn, Crunchbase).
+- **They publish prices and plain offers on their own sites.** Every ChatGPT winner for everyday admin (Bespoke PA Desk, Taskley, Simply Sorted 4U, Virtual PALM, The Virtual Lifestyle PA) shows an hourly rate or a monthly package as text. ChatGPT builds price tables from them; BlckBx appears as "on enquiry".
+- **They're on the lists Claude reads; BlckBx isn't.** None of the 8 most-cited third-party pages mentions BlckBx: the two resident.com concierge guides (cited 10 times), Which?'s life-admin article (6), luxe.digital (5), springwise, luxurylondon.co.uk, The Sybarite and usecarly.com's Duckbill alternatives.
+- **They have comparison and package pages.** Ten Ahead's membership pages are cited directly; BlckBx has none.
+- **Where BlckBx has a clear page, it wins.** ChatGPT recommended BlckBx first for the employer-benefit question, citing `/employee-benefits/`. Claude, which didn't read that page, didn't.
+- Not checked: Google rankings, YouTube and Reddit, and directory profiles (the web search quota ran out).
 
 ## 11. Site problems
 
-1. **Membership prices are invisible to AI and search crawlers.** They load by JavaScript, and no page or `llms.txt` states them. The kit's automatic site check missed this because it found other £ figures on the home page.
-2. Otherwise clean: every AI crawler is allowed and can fetch the site, `llms.txt` and the sitemap are present, and the home page text is readable without JavaScript.
+1. **Membership prices are invisible to AI.** They load by JavaScript, and no page or `llms.txt` states them.
+2. **The terms and the website don't match.** Flex (£300 a year) is in the terms only, and ChatGPT reads the terms as limiting Black to 15 tasks a month.
+3. Otherwise clean: AI crawlers allowed, `llms.txt` and sitemap present, home page readable without JavaScript.
 
 ## 12. Agent check
 
-Not applicable (not a developer tool).
+Not applicable.
 
 ## 13. Fix list
 
-Ranked by how many buyer questions each could move, with questions close to buying (price, alternatives, vs) weighted up.
+Ranked by how many buyer questions each could move on both engines, with price, alternatives and vs questions weighted up.
 
-1. **Put the prices in the page itself, and in `llms.txt`.** Render "Core £99 a month + VAT, up to 5 tasks; Black £299 + VAT, unlimited" in the HTML, not by JavaScript, and add a short "Memberships and prices" section to `llms.txt`. *Moves:* p18, p19, p20 (open ground) and b02. *Evidence:* sections 9 and 11. Claude priced an employed London PA at about £870 a month; BlckBx is the cheaper answer and can't be seen.
-2. **Publish "A UK alternative to Duckbill" and honest comparison pages:** BlckBx vs Time etc, vs a part-time PA, vs a luxury concierge. Each should say who each option suits. *Moves:* p11 to p17, p25, p26 (9 questions). *Evidence:* p26 says no UK equivalent exists, and p14 already puts BlckBx first against Time etc.
-3. **Get onto the cited lists.** In order: the two resident.com concierge guides (10 citations), luxe.digital (5), the Which? life-admin article (6, contact Which? for any update), luxurylondon.co.uk, The Sybarite and the usecarly.com Duckbill-alternatives list. *Moves:* the 17 "Not in the running" questions. *Evidence:* section 10.
-4. **Fix the descriptions AI copies.** Update the App Store "BlckBx Lite" description, CB Insights and press boilerplate to say a dedicated human assistant (not AI-led), how to join, and that BlckBx works with clients outside the UK. *Moves:* b01, b03, b04 and how every answer describes BlckBx. *Evidence:* section 9.
-5. **Answer the buyer's own question on the site.** Add a page or a home-page section that answers "can I pay someone to handle my school emails, bookings and bills?" in the first paragraph, for working parents, with the price. *Moves:* p04, p05, p06, p07, p09, p10 (buyer-words questions). *Evidence:* section 5, the words gap.
-6. **Make `/employee-benefits/` quotable:** what's included, typical cost per employee, uptake, and the firms using it (if they agree). *Moves:* p08. *Evidence:* section 10.
-7. **Collect independent reviews** (Trustpilot or Google) and say how many there are. Claude marked BlckBx down three times for "no independent reviews". *Moves:* p01, b03, b05.
-8. **Get the existing how-to posts found.** The school holidays, tradesperson and Christmas posts match open-ground questions p22 to p24 but weren't cited. Check they're indexed and that each ends with a clear "a BlckBx assistant can do this for you" line. *Moves:* p21 to p24.
+1. **Put the prices in the page itself and in `llms.txt`.** For example "Core £99 a month + VAT, up to 5 tasks; Black £299 + VAT, unlimited", in the HTML rather than loaded by JavaScript. *Moves:* p18 to p20, b02, and every ChatGPT answer that compares prices. *Evidence:* sections 9 to 11. ChatGPT builds price tables from competitors' sites and lists BlckBx as "on enquiry".
+2. **Make the terms and the website say the same thing.** Either show Flex on the website or remove it from the terms. Word the Black allowance so it can't be read as 15 a month, for example "Black: unlimited tasks (Flex, a separate plan, includes 15 tasks a year)". *Moves:* the "confirm before subscribing" warning ChatGPT gave in 4 of 5 answers about BlckBx. *Evidence:* section 9.
+3. **Publish plain offer and comparison pages:** a UK alternative to Duckbill; BlckBx vs an hourly PA service (for example Bespoke PA Desk-style hours) vs a luxury concierge; and who each suits. *Moves:* p11 to p17, p25, p26 and the everyday-PA questions ChatGPT gives to Bespoke PA Desk and Taskley. *Evidence:* sections 6 and 10.
+4. **Answer the buyer's own question on the site.** Add a page or section opening with "Can I pay someone to handle my school emails, bookings and bills? Yes…", for working parents, with the price. *Moves:* p04 to p07, p09, p10. *Evidence:* the words gap, section 4.
+5. **Get onto the lists Claude cites:** the resident.com guides, luxe.digital, Which?'s life-admin article, luxurylondon.co.uk, The Sybarite, usecarly.com. *Moves:* Claude's 17 "Not in the running" questions.
+6. **Fix the descriptions AI copies:** the App Store "BlckBx Lite" listing, CB Insights and press boilerplate. Say it's a dedicated human assistant, how to join, and that BlckBx works with clients outside the UK. *Moves:* b01, b03, b04 and how every answer describes BlckBx.
+7. **Build on `/employee-benefits/`,** the page that won ChatGPT p08: add what's included, cost per employee, uptake and named clients if they agree. *Moves:* p08 on Claude too.
+8. **Collect independent reviews** (Trustpilot or Google). Both engines mark BlckBx down for having few.
+9. **Get the existing how-to posts found,** each ending with a clear "a BlckBx assistant can do this for you". *Moves:* the open-ground questions p21 to p24 on both engines.
 
 ## 14. Limits
 
-- **One engine (Claude, agent with web search), one sample per question, one day (1 December 2026), from the UK.** Answers change from run to run. ChatGPT, Gemini and Perplexity are still to come, and buyers also use Google AI Mode and Copilot, which aren't measured.
-- 27 questions is a small set. A difference of one or two answers between brands is noise.
-- The new website went live on 27 November; AI search indexes may not have caught up yet. Rerun in about four weeks with the same questions, asked the same way.
+- **Two engines, one sample per question, one day, from the UK.** ChatGPT's p17 is missing, and the repeat samples for the buying questions weren't collected. Gemini and Perplexity are still to come; Google AI Mode and Copilot aren't measured.
+- 53 answers is small. A difference of one or two answers between brands is noise; the patterns in sections 6, 8 and 10 matter more.
+- The new website went live on 27 November, so AI indexes may not have caught up. Rerun in about four weeks with the same questions, asked the same way.
 
 ## From the makers of this skill
 
-This is an ad. This audit is a free skill made by Jam (spreadjam.com). It is one snapshot, from Claude only. Jam asks AI engines the same kind of questions on a schedule and keeps the history. Nothing in this report depends on it. https://www.spreadjam.com/start?utm_source=openaeo&utm_content=report
+This is an ad. This audit is a free skill made by Jam (spreadjam.com). It is one snapshot, from Claude and ChatGPT. Jam asks AI engines the same kind of questions on a schedule and keeps the history. Nothing in this report depends on it. https://www.spreadjam.com/start?utm_source=openaeo&utm_content=report
