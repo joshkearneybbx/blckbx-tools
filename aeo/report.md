@@ -4,17 +4,17 @@
 
 ## 1. The verdict
 
-Across 53 answers from two engines, BlckBx was recommended in **5**. When it was recommended, it was usually **first**: ChatGPT put it top all 3 times. But the two engines never recommended it for the same question, and each has a different set of rivals. **ChatGPT recommends services that publish their prices on their own website** (Bespoke PA Desk in 10 answers, Taskley in 7). BlckBx's prices are invisible to both engines, and ChatGPT warned buyers 4 times that BlckBx's website and terms "differ on task allowances".
+Across 54 answers from two engines, BlckBx was recommended in **5**. When it was recommended, it was usually **first**: ChatGPT put it top all 3 times. But the two engines never recommended it for the same question, and each has a different set of rivals. **ChatGPT recommends services that publish their prices on their own website** (Bespoke PA Desk in 10 answers, Taskley in 7, and Time etc's published price table in p17). BlckBx's prices are invisible to both engines, and ChatGPT warned buyers 4 times that BlckBx's website and terms "differ on task allowances".
 
 ## 2. Where BlckBx stands
 
 | | Claude | ChatGPT | Both |
 |---|---|---|---|
-| Recommended | 2 of 27 | 3 of 26 | 5 of 53 |
+| Recommended | 2 of 27 | 3 of 27 | 5 of 54 |
 | Recommended first | 1 | 3 | 4 |
 | Named at all | 3 | 3 | 6 |
 | blckbx.co.uk cited as a source | 0 | 3 | 3 |
-| Share of voice (all recommendations) | | | 2.3% (Quintessentially 5.1%, Bespoke PA Desk 4.7%, Taskley 3.3%, Innerplace 3.3%) |
+| Share of voice (all recommendations) | | | 2.3% (Quintessentially 5.1%, Bespoke PA Desk 4.6%, Taskley 3.2%, Innerplace 3.2%) |
 
 Where BlckBx was recommended:
 - **Claude:** p02 "best lifestyle management membership in London" (5th of 6) and p14 "alternatives to Time etc for family and home admin" (1st of 9).
@@ -28,29 +28,29 @@ The useful baseline is this run itself: rerun the same questions the same way in
 - **Buyers:** busy working professionals, often dual-career parents, and employers. Strongest in the UK, with clients around the world.
 - **Competitors chosen beforehand:** Ten Ahead, Velocity Black, Quintessentially, Ten Lifestyle, John Paul, Time etc, Duckbill. Every other brand recommended in 2+ answers was added afterwards (see `brand.json`).
 - **Engines:** Claude (Claude Code with web search, a clean empty folder per question; close to but not the same as claude.ai) and ChatGPT (the app, temporary chats, collected by the team). Both from the UK, 1 December 2026.
-- **Questions:** 27 discovery questions that never name BlckBx (`aeo/prompts.md`), plus 5 about BlckBx. **ChatGPT's p17 (Time etc vs Ten Ahead) is missing** from the paste, so ChatGPT has 26.
+- **Questions:** 27 discovery questions that never name BlckBx (`aeo/prompts.md`), plus 5 about BlckBx.
 
 ## 4. Scoreboard
 
 | Split | Claude recommended | ChatGPT recommended |
 |---|---|---|
-| All discovery questions | 2/27 | 3/26 |
+| All discovery questions | 2/27 | 3/27 |
 | "Best" questions | 1/7 | 1/7 |
 | Who it's for (persona) | 0/4 | 1/4 |
 | Alternatives | 1/6 | 1/6 |
-| Comparisons (vs) | 0/3 | 0/2 |
+| Comparisons (vs) | 0/3 | 0/3 |
 | Price | 0/3 | 0/3 |
 | How-to | 0/4 | 0/4 |
 | **Industry words** | **1/7** | **2/7** |
-| **Buyer words** | **1/20** | **1/19** |
+| **Buyer words** | **1/20** | **1/20** |
 
-**The words gap holds on both engines:** BlckBx appears for 3 of 14 industry-worded questions but 2 of 39 questions in a buyer's own words, which is how most people ask.
+**The words gap holds on both engines:** BlckBx appears for 3 of 14 industry-worded questions but 2 of 40 questions in a buyer's own words, which is how most people ask.
 
 ## 5. Why BlckBx lost each question
 
 | Reason | Claude | ChatGPT | Example |
 |---|---|---|---|
-| **Not in the running** (others recommended, BlckBx not named) | 17 | 17 | p05 "…two kids, can't keep on top of school emails, bookings and bills": ChatGPT picked Bespoke PA Desk ("Best match for what you've described", £140 a month), Claude picked school-email apps |
+| **Not in the running** (others recommended, BlckBx not named) | 17 | 18 | p05 "…two kids, can't keep on top of school emails, bookings and bills": ChatGPT picked Bespoke PA Desk ("Best match for what you've described", £140 a month), Claude picked school-email apps |
 | **Open ground** (no vendor recommended) | 7 | 6 | p20 "is a concierge membership worth the money for a busy family": both engines answered in general terms and named nobody |
 | **Named, not picked** | 1 | 0 | Claude p01: "names you'll often see… didn't bring up independent reviews" |
 | Cited, not picked | 0 | 0 | |
@@ -61,11 +61,11 @@ The engines largely disagree on everyday life-admin questions and agree on luxur
 
 | | Claude's picks | ChatGPT's picks |
 |---|---|---|
-| **Everyday PA and life admin** | Time etc (4), Exclusive Household Staff, Maxwell Virtual Solutions, Good Life Sorted, Virtalent (3 each) | **Bespoke PA Desk (10)**, **Taskley (7)**, Timpi (5), The Virtual Lifestyle PA (4), Simply Sorted 4U, Virtual PALM, Bloom Concierge (3 each) |
+| **Everyday PA and life admin** | Time etc (4), Exclusive Household Staff, Maxwell Virtual Solutions, Good Life Sorted, Virtalent (3 each) | **Bespoke PA Desk (10)**, Time etc and Ten Ahead (p17), **Taskley (7)**, Timpi (5), The Virtual Lifestyle PA (4), Simply Sorted 4U, Virtual PALM, Bloom Concierge (3 each) |
 | **Luxury concierge** | Quintessentially (7), Ten Lifestyle (4), Innerplace, Billionaire Concierge (3) | Quintessentially, Innerplace, Sincura (4 each), Knightsbridge Circle, Capital A List (3) |
 | **Marketplaces, agencies, apps** | Airtasker (4), TaskRabbit (3) | Oriel Partners, Silver & Bow (2 each), VuetPA (3), Fred (2) |
 
-**Bespoke PA Desk is the one to study.** It's ChatGPT's default answer for anything about everyday life admin: 10 of 26 answers, cited from its own website each time. Its home page states the offer in plain words: a dedicated assistant, £35 an hour, packages from £140 a month for 4 hours, unused hours roll over, no contract.
+**Bespoke PA Desk is the one to study.** It's ChatGPT's default answer for anything about everyday life admin: 10 of 27 answers, cited from its own website each time. Its home page states the offer in plain words: a dedicated assistant, £35 an hour, packages from £140 a month for 4 hours, unused hours roll over, no contract.
 
 ## 7. Up for grabs
 
@@ -126,7 +126,7 @@ Ranked by how many buyer questions each could move on both engines, with price, 
 
 ## 14. Limits
 
-- **Two engines, one sample per question, one day, from the UK.** ChatGPT's p17 is missing, and the repeat samples for the buying questions weren't collected. Gemini and Perplexity are still to come; Google AI Mode and Copilot aren't measured.
+- **Two engines, one sample per question, one day, from the UK.** The repeat samples for the buying questions weren't collected. Gemini and Perplexity are still to come; Google AI Mode and Copilot aren't measured.
 - 53 answers is small. A difference of one or two answers between brands is noise; the patterns in sections 6, 8 and 10 matter more.
 - The new website went live on 27 November, so AI indexes may not have caught up. Rerun in about four weeks with the same questions, asked the same way.
 

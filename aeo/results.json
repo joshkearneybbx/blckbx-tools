@@ -1,15 +1,15 @@
 {
   "brand": "BlckBx",
   "summary": {
-    "answers": 53,
-    "brand_named": "6/53",
-    "own_site_cited": "3/53",
-    "named_first": "2/53",
+    "answers": 54,
+    "brand_named": "6/54",
+    "own_site_cited": "3/54",
+    "named_first": "2/54",
     "by_engine": {
       "chatgpt": {
-        "named": "3/26",
-        "own_site_cited": "3/26",
-        "recommended": "3/26"
+        "named": "3/27",
+        "own_site_cited": "3/27",
+        "recommended": "3/27"
       },
       "claude": {
         "named": "3/27",
@@ -44,16 +44,16 @@
         "recommended": "0/6"
       },
       "vs": {
-        "named": "0/5",
-        "own_site_cited": "0/5",
-        "recommended": "0/5"
+        "named": "0/6",
+        "own_site_cited": "0/6",
+        "recommended": "0/6"
       }
     },
     "by_words": {
       "buyer": {
-        "named": "2/39",
-        "own_site_cited": "1/39",
-        "recommended": "2/39"
+        "named": "2/40",
+        "own_site_cited": "1/40",
+        "recommended": "2/40"
       },
       "category": {
         "named": "4/14",
@@ -67,12 +67,13 @@
       "Ten Lifestyle": 10,
       "Taskley": 8,
       "Innerplace": 8,
+      "Time etc": 8,
       "Knightsbridge Circle": 7,
       "TaskRabbit": 7,
       "Velocity Black": 7,
-      "Time etc": 7,
       "Fiverr": 7,
       "BlckBx": 6,
+      "Ten Ahead": 5,
       "Timpi": 5,
       "Capital A List": 5,
       "Duckbill": 5,
@@ -80,7 +81,6 @@
       "The Virtual Lifestyle PA": 4,
       "Sincura": 4,
       "Simply Sorted 4U": 4,
-      "Ten Ahead": 4,
       "Tiger Recruitment": 4,
       "Virtual PALM": 3,
       "Bloom Concierge": 3,
@@ -113,7 +113,7 @@
     "top_cited_third_party_domains": [
       [
         "google.com",
-        21
+        22
       ],
       [
         "resident.com",
@@ -242,10 +242,10 @@
       "Yohana": 1,
       "Cozi": 1
     },
-    "recommended_lists_filled": "53/53",
-    "brand_recommended": "5/53",
-    "brand_mentioned_not_recommended": "1/53",
-    "brand_recommended_first": "4/53",
+    "recommended_lists_filled": "54/54",
+    "brand_recommended": "5/54",
+    "brand_mentioned_not_recommended": "1/54",
+    "brand_recommended_first": "4/54",
     "brand_positions_when_recommended": [
       "1 of 6",
       "1 of 4",
@@ -255,21 +255,21 @@
     ],
     "share_of_voice": {
       "Quintessentially": "5.1%",
-      "Bespoke PA Desk": "4.7%",
-      "Taskley": "3.3%",
-      "Innerplace": "3.3%",
+      "Bespoke PA Desk": "4.6%",
+      "Taskley": "3.2%",
+      "Innerplace": "3.2%",
       "BlckBx": "2.3%",
+      "Ten Ahead": "2.3%",
       "Timpi": "2.3%",
       "Velocity Black": "2.3%",
       "Ten Lifestyle": "2.3%",
-      "The Virtual Lifestyle PA": "1.9%",
-      "Knightsbridge Circle": "1.9%",
-      "Sincura": "1.9%",
-      "Ten Ahead": "1.9%",
-      "TaskRabbit": "1.9%",
-      "Capital A List": "1.9%",
-      "Airtasker": "1.9%",
-      "Time etc": "1.9%",
+      "Time etc": "2.3%",
+      "The Virtual Lifestyle PA": "1.8%",
+      "Knightsbridge Circle": "1.8%",
+      "Sincura": "1.8%",
+      "TaskRabbit": "1.8%",
+      "Capital A List": "1.8%",
+      "Airtasker": "1.8%",
       "Virtual PALM": "1.4%",
       "Bloom Concierge": "1.4%",
       "Simply Sorted 4U": "1.4%",
@@ -1406,6 +1406,42 @@
       "recommended_as_matched": [
         "Velocity Black",
         "Quintessentially"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "chatgpt",
+      "id": "p17",
+      "prompt": "Time etc vs Ten Ahead for a personal assistant",
+      "type": "vs",
+      "words": "buyer",
+      "named_in_order": [
+        "Time etc",
+        "Ten Ahead"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "google.com",
+        "tenahead.com",
+        "timeetc.co.uk"
+      ],
+      "cited_urls": [
+        "https://www.google.com/s2/favicons?domain=https://www.timeetc.co.uk\\&sz=32",
+        "https://www.tenahead.com/memberships?utm_source=chatgpt.com",
+        "https://www.timeetc.co.uk/plans-and-pricing?utm_source=chatgpt.com"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Time etc",
+        "Ten Ahead"
+      ],
+      "recommended_as_matched": [
+        "Time etc",
+        "Ten Ahead"
       ],
       "label": "not_named"
     },
