@@ -154,6 +154,23 @@ Ranked by how many questions each could move across engines, with price, alterna
 8. **Collect independent reviews** (Trustpilot or Google). All engines note there are few.
 9. **Get the existing how-to posts found,** each ending with a clear "a BlckBx assistant can do this for you". *Moves:* the open-ground questions p21 to p24 on every engine.
 
+## Rerun 1: Claude, 1 December 2026 (after prices went live)
+
+Same 27 + 5 questions, asked the same way, a few hours after the home page started showing Core £99 and Black £299 as text and `llms.txt` gained a Memberships section. Answers in `answers-2026-12-01-rerun/claude/`. The terms still listed Flex at the time.
+
+| | Baseline | Rerun |
+|---|---|---|
+| Discovery: BlckBx recommended | 2 of 27 (p02 5th, p14 1st) | 1 of 27 (**p08 employee benefit, 1st**) |
+| blckbx.co.uk cited (discovery) | 0 | 0 |
+| **b02 \"how much does BlckBx cost\"** | \"couldn't find… my tools saw 'Loading price…'\" | **Core £99 / Black £299 + VAT, unlimited tasks on Black, VAT-inclusive figures, citing blckbx.co.uk** |
+| b03, b05 | no prices found | still \"couldn't find published pricing\" (they read the App Store, not the website) |
+| b04 vs Ten Ahead | no prices | **wrong old prices: \"Unlimited £249/month\", \"Flexible £250/year for 20 tasks\"** from `voucher.blckbx.co.uk` |
+
+- **The price fix works** wherever Claude reads the website. The discovery score moving from 2 to 1 is one-sample noise (different questions each time), not a result of the change.
+- **`voucher.blckbx.co.uk` is a new problem.** The subdomain no longer resolves, but search indexes still hold its old prices and a 20-task plan. Point the subdomain at the home page with a 301 redirect (so crawlers see it has moved), and ask Google Search Console and Bing Webmaster Tools to remove the old URL.
+- Engines that didn't open the website still fall back to the App Store listing, which has no prices. Adding the prices and \"a dedicated human assistant\" to the App Store and Google Play descriptions reaches those answers.
+- ChatGPT, Gemini and Perplexity weren't rerun: their search indexes take days to weeks to pick up the change. Rerun all four in about four weeks.
+
 ## 14. Limits
 
 - **Four engines, one sample per question, one day, from the UK.** Perplexity covers p01 to p11 only and none of the BlckBx questions. The repeat samples for the buying questions weren't collected. Google AI Mode and Copilot aren't measured.
