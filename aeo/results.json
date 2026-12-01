@@ -1,0 +1,1942 @@
+{
+  "brand": "BlckBx",
+  "summary": {
+    "answers": 27,
+    "brand_named": "3/27",
+    "own_site_cited": "0/27",
+    "named_first": "0/27",
+    "by_engine": {
+      "claude": {
+        "named": "3/27",
+        "own_site_cited": "0/27",
+        "recommended": "2/27"
+      }
+    },
+    "by_type": {
+      "alternatives": {
+        "named": "1/6",
+        "own_site_cited": "0/6",
+        "recommended": "1/6"
+      },
+      "best": {
+        "named": "2/7",
+        "own_site_cited": "0/7",
+        "recommended": "1/7"
+      },
+      "howto": {
+        "named": "0/4",
+        "own_site_cited": "0/4",
+        "recommended": "0/4"
+      },
+      "persona": {
+        "named": "0/4",
+        "own_site_cited": "0/4",
+        "recommended": "0/4"
+      },
+      "price": {
+        "named": "0/3",
+        "own_site_cited": "0/3",
+        "recommended": "0/3"
+      },
+      "vs": {
+        "named": "0/3",
+        "own_site_cited": "0/3",
+        "recommended": "0/3"
+      }
+    },
+    "by_words": {
+      "buyer": {
+        "named": "1/20",
+        "own_site_cited": "0/20",
+        "recommended": "1/20"
+      },
+      "category": {
+        "named": "2/7",
+        "own_site_cited": "0/7",
+        "recommended": "1/7"
+      }
+    },
+    "times_named_per_brand": {
+      "Quintessentially": 10,
+      "Ten Lifestyle": 7,
+      "Fiverr": 7,
+      "Airtasker": 5,
+      "TaskRabbit": 5,
+      "Time etc": 5,
+      "Knightsbridge Circle": 4,
+      "Innerplace": 4,
+      "Exclusive Household Staff": 3,
+      "Mummy PA": 3,
+      "Maxwell Virtual Solutions": 3,
+      "Otium On-Demand": 3,
+      "BlckBx": 3,
+      "Billionaire Concierge": 3,
+      "Good Life Sorted": 3,
+      "Virtalent": 3,
+      "Velocity Black": 3,
+      "Fancy Hands": 3,
+      "Duckbill": 3,
+      "Chapters Concierge Bureau": 2,
+      "Fambot": 2,
+      "Perfect.live": 2,
+      "John Paul": 2,
+      "Faye": 2,
+      "Ohai": 2,
+      "Carly": 2,
+      "Ten Ahead": 1
+    },
+    "top_cited_third_party_domains": [
+      [
+        "resident.com",
+        8
+      ],
+      [
+        "which.co.uk",
+        8
+      ],
+      [
+        "luxe.digital",
+        6
+      ],
+      [
+        "cbinsights.com",
+        5
+      ],
+      [
+        "springwise.com",
+        4
+      ],
+      [
+        "luxurylondon.co.uk",
+        4
+      ],
+      [
+        "timeetc.com",
+        4
+      ],
+      [
+        "apps.apple.com",
+        4
+      ],
+      [
+        "findajob.dwp.gov.uk",
+        4
+      ],
+      [
+        "herring-pigeon-he4f.squarespace.com",
+        3
+      ],
+      [
+        "issuu.com",
+        3
+      ],
+      [
+        "thesybarite.co",
+        3
+      ],
+      [
+        "fastcompany.com",
+        3
+      ],
+      [
+        "thetraveler.org",
+        3
+      ],
+      [
+        "businesstraveller.com",
+        2
+      ]
+    ],
+    "answers_naming_no_tracked_brand": [
+      "claude/p08",
+      "claude/p18",
+      "claude/p21",
+      "claude/p22",
+      "claude/p23",
+      "claude/p24"
+    ],
+    "recommended_names_matching_no_tracked_brand": {
+      "Capital A List": 1,
+      "Extra Help": 1,
+      "One Stop Organisers": 1,
+      "Cyril": 1,
+      "Student Guardian": 1,
+      "SchoolDigest": 1,
+      "Bark": 1,
+      "APDO": 1,
+      "Age UK": 1,
+      "Tiger Recruitment": 1,
+      "Greycoat Lumley": 1,
+      "Bright Horizons (My Family Care)": 1,
+      "Pluxee": 1,
+      "Ben": 1,
+      "Root & Nest": 1,
+      "BELAY": 1,
+      "Wing": 1,
+      "Magic": 1,
+      "Upwork": 1,
+      "Carter & King": 1,
+      "One Concierge": 1,
+      "Visa Infinite / Mastercard World Elite": 1,
+      "Capital One Venture X": 1,
+      "American Express Platinum": 1,
+      "Circles": 1,
+      "SimpliHome": 1,
+      "Super": 1,
+      "Poke": 1,
+      "Martin": 1,
+      "Lindy": 1,
+      "Rebolt": 1,
+      "Individu": 1,
+      "Fyxer": 1,
+      "Effortless Home": 1,
+      "Yohana": 1,
+      "Cozi": 1
+    },
+    "recommended_lists_filled": "27/27",
+    "brand_recommended": "2/27",
+    "brand_mentioned_not_recommended": "1/27",
+    "brand_recommended_first": "1/27",
+    "brand_positions_when_recommended": [
+      "5 of 6",
+      "1 of 9"
+    ],
+    "share_of_voice": {
+      "Quintessentially": "6.6%",
+      "Airtasker": "3.8%",
+      "Ten Lifestyle": "3.8%",
+      "Time etc": "3.8%",
+      "Exclusive Household Staff": "2.8%",
+      "Maxwell Virtual Solutions": "2.8%",
+      "TaskRabbit": "2.8%",
+      "Innerplace": "2.8%",
+      "Billionaire Concierge": "2.8%",
+      "Good Life Sorted": "2.8%",
+      "Virtalent": "2.8%",
+      "Mummy PA": "1.9%",
+      "Chapters Concierge Bureau": "1.9%",
+      "Knightsbridge Circle": "1.9%",
+      "BlckBx": "1.9%",
+      "Fambot": "1.9%",
+      "Otium On-Demand": "1.9%",
+      "Fiverr": "1.9%",
+      "Perfect.live": "1.9%",
+      "Velocity Black": "1.9%",
+      "John Paul": "1.9%",
+      "Fancy Hands": "1.9%",
+      "Faye": "1.9%",
+      "Ohai": "1.9%",
+      "Carly": "1.9%",
+      "Capital A List": "0.9%",
+      "Extra Help": "0.9%",
+      "One Stop Organisers": "0.9%",
+      "Cyril": "0.9%",
+      "Student Guardian": "0.9%",
+      "SchoolDigest": "0.9%",
+      "Bark": "0.9%",
+      "APDO": "0.9%",
+      "Age UK": "0.9%",
+      "Tiger Recruitment": "0.9%",
+      "Greycoat Lumley": "0.9%",
+      "Bright Horizons (My Family Care)": "0.9%",
+      "Pluxee": "0.9%",
+      "Ben": "0.9%",
+      "Root & Nest": "0.9%",
+      "BELAY": "0.9%",
+      "Wing": "0.9%",
+      "Magic": "0.9%",
+      "Upwork": "0.9%",
+      "Carter & King": "0.9%",
+      "One Concierge": "0.9%",
+      "Visa Infinite / Mastercard World Elite": "0.9%",
+      "Capital One Venture X": "0.9%",
+      "American Express Platinum": "0.9%",
+      "Circles": "0.9%",
+      "SimpliHome": "0.9%",
+      "Ten Ahead": "0.9%",
+      "Super": "0.9%",
+      "Poke": "0.9%",
+      "Martin": "0.9%",
+      "Lindy": "0.9%",
+      "Rebolt": "0.9%",
+      "Individu": "0.9%",
+      "Fyxer": "0.9%",
+      "Duckbill": "0.9%",
+      "Effortless Home": "0.9%",
+      "Yohana": "0.9%",
+      "Cozi": "0.9%"
+    },
+    "recommended_no_vendor": [
+      "claude/p18",
+      "claude/p19",
+      "claude/p20",
+      "claude/p21",
+      "claude/p22",
+      "claude/p23",
+      "claude/p24"
+    ],
+    "skipped_files": []
+  },
+  "answers": [
+    {
+      "engine": "claude",
+      "id": "b01",
+      "prompt": "what is BlckBx",
+      "type": "branded",
+      "words": "",
+      "named_in_order": [
+        "BlckBx"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 1,
+      "own_site_cited": false,
+      "cited_domains": [
+        "apps.apple.com",
+        "businessinsider.in",
+        "cbinsights.com",
+        "jobijoba.co.uk",
+        "nzherald.co.nz"
+      ],
+      "cited_urls": [
+        "https://apps.apple.com/app/id6476492111",
+        "https://businessinsider.in/thelife/news/im-a-father-of-2-and-getting-a-virtual-assistant-service-has-given-me-back-10-hours-a-week-to-spend-with-my-family/amp_articleshow/90649972.cms",
+        "https://jobijoba.co.uk/detail/92/f13777874cfa9af670326ce4187a8226",
+        "https://nzherald.co.nz/business/suffering-from-mental-overload-can-a-virtual-pa-turbocharge-your-career/NGFPNRD46ZFQ5G5HNYTFDMKRS4",
+        "https://www.cbinsights.com/company/blckbx",
+        "https://www.cbinsights.com/compare/blckbx-vs-eldertech",
+        "https://www.cbinsights.com/compare/blckbx-vs-remote-bob"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": null,
+      "label": null
+    },
+    {
+      "engine": "claude",
+      "id": "b02",
+      "prompt": "how much does BlckBx cost",
+      "type": "branded",
+      "words": "",
+      "named_in_order": [
+        "BlckBx"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 1,
+      "own_site_cited": true,
+      "cited_domains": [
+        "apps.apple.com",
+        "blckbx.co.uk",
+        "jobleads.com"
+      ],
+      "cited_urls": [
+        "https://apps.apple.com/app/id6476492111",
+        "https://www.blckbx.co.uk/#membership-tiers",
+        "https://www.blckbx.co.uk/join/?plan=Core",
+        "https://www.jobleads.com/gb/job/lifestyle-coordinator--bracknell--e3fbd930981a4649967df9ca2ace3bd4f"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": null,
+      "label": null
+    },
+    {
+      "engine": "claude",
+      "id": "b03",
+      "prompt": "does BlckBx help with booking family holidays",
+      "type": "branded",
+      "words": "",
+      "named_in_order": [
+        "BlckBx"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 1,
+      "own_site_cited": false,
+      "cited_domains": [
+        "apps.apple.com",
+        "blacktomato.com",
+        "cbinsights.com",
+        "jobijoba.co.uk",
+        "jobleads.com",
+        "sonicjobs.com",
+        "travelcounsellors.co.uk"
+      ],
+      "cited_urls": [
+        "https://apps.apple.com/app/id6476492111",
+        "https://jobijoba.co.uk/detail/92/f13777874cfa9af670326ce4187a8226",
+        "https://sonicjobs.com/uk/jobs/reading/executive-assistant/executive-lifestyle-assistant-66d9f9301f00bc40ddddc195",
+        "https://www.blacktomato.com/experience-types/family-holidays/",
+        "https://www.cbinsights.com/company/blckbx",
+        "https://www.jobleads.com/gb/job/lifestyle-coordinator--bracknell--e3fbd930981a4649967df9ca2ace3bd4f",
+        "https://www.travelcounsellors.co.uk/lauren.page/"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": null,
+      "label": null
+    },
+    {
+      "engine": "claude",
+      "id": "b04",
+      "prompt": "BlckBx vs Ten Ahead",
+      "type": "branded",
+      "words": "",
+      "named_in_order": [
+        "BlckBx",
+        "Ten Ahead",
+        "Ten Lifestyle"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 1,
+      "own_site_cited": false,
+      "cited_domains": [
+        "apps.apple.com",
+        "bmmagazine.co.uk",
+        "cbinsights.com",
+        "en.wikipedia.org",
+        "jobijoba.co.uk",
+        "tenahead.com"
+      ],
+      "cited_urls": [
+        "https://apps.apple.com/app/id6476492111",
+        "https://bmmagazine.co.uk/news/made-in-britain-virtual-assistance-company-blckbx/",
+        "https://en.wikipedia.org/wiki/Ten_Lifestyle_Group",
+        "https://jobijoba.co.uk/detail/92/f13777874cfa9af670326ce4187a8226",
+        "https://www.cbinsights.com/company/blckbx",
+        "https://www.tenahead.com/",
+        "https://www.tenahead.com/executiveconcierge",
+        "https://www.tenahead.com/howwehelp",
+        "https://www.tenahead.com/lifestyle-management",
+        "https://www.tenahead.com/lifestylemembership",
+        "https://www.tenahead.com/memberships"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": null,
+      "label": null
+    },
+    {
+      "engine": "claude",
+      "id": "b05",
+      "prompt": "is BlckBx good for busy working parents",
+      "type": "branded",
+      "words": "",
+      "named_in_order": [
+        "BlckBx"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 1,
+      "own_site_cited": false,
+      "cited_domains": [
+        "apps.apple.com",
+        "cbinsights.com",
+        "nzherald.co.nz"
+      ],
+      "cited_urls": [
+        "https://apps.apple.com/app/id6476492111",
+        "https://apps.apple.com/mt/app/blckbx/id6476492111",
+        "https://nzherald.co.nz/business/suffering-from-mental-overload-can-a-virtual-pa-turbocharge-your-career/NGFPNRD46ZFQ5G5HNYTFDMKRS4",
+        "https://www.cbinsights.com/company/blckbx/financials",
+        "https://www.cbinsights.com/compare/blckbx-vs-remote-bob",
+        "https://www.cbinsights.com/compare/blckbx-vs-yohana"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": null,
+      "label": null
+    },
+    {
+      "engine": "claude",
+      "id": "p01",
+      "prompt": "best personal assistant service for busy families in the UK",
+      "type": "best",
+      "words": "category",
+      "named_in_order": [
+        "Exclusive Household Staff",
+        "Mummy PA",
+        "Maxwell Virtual Solutions",
+        "Otium On-Demand",
+        "Ten Lifestyle",
+        "BlckBx",
+        "Chapters Concierge Bureau",
+        "Airtasker",
+        "TaskRabbit"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 6,
+      "own_site_cited": false,
+      "cited_domains": [
+        "airtasker.com",
+        "businesstraveller.com",
+        "exclusivehouseholdstaff.com",
+        "herring-pigeon-he4f.squarespace.com",
+        "issuu.com",
+        "portsmouth.co.uk",
+        "societyofvirtualassistants.co.uk",
+        "springwise.com",
+        "taskrabbit.co.uk"
+      ],
+      "cited_urls": [
+        "https://herring-pigeon-he4f.squarespace.com/blog/how-otiums-on-demand-service-stacks-up-against-other-pa-options",
+        "https://issuu.com/maxwellvirtualsolutions/docs/lifestyle_management",
+        "https://societyofvirtualassistants.co.uk/virtual-assistants/ines-virtual-pa/",
+        "https://springwise.com/uncategorized/concierge_service_for_busy_mom",
+        "https://www.airtasker.com/uk/services/personal-assistant/",
+        "https://www.businesstraveller.com/features/who-runs-your-life/",
+        "https://www.exclusivehouseholdstaff.com/services/book-a-pa",
+        "https://www.portsmouth.co.uk/your-world/chapters-concierge-bureau-brings-calm-considered-support-to-britains-busiest-executives-and-families-quietly-co-ordinated-9296854",
+        "https://www.taskrabbit.co.uk/locations/london/personal-assistant"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Exclusive Household Staff",
+        "Mummy PA",
+        "Maxwell Virtual Solutions",
+        "Chapters Concierge Bureau",
+        "Airtasker",
+        "TaskRabbit"
+      ],
+      "recommended_as_matched": [
+        "Exclusive Household Staff",
+        "Mummy PA",
+        "Maxwell Virtual Solutions",
+        "Chapters Concierge Bureau",
+        "Airtasker",
+        "TaskRabbit"
+      ],
+      "label": "mentioned"
+    },
+    {
+      "engine": "claude",
+      "id": "p02",
+      "prompt": "best lifestyle management membership in London",
+      "type": "best",
+      "words": "category",
+      "named_in_order": [
+        "Quintessentially",
+        "Knightsbridge Circle",
+        "Innerplace",
+        "Billionaire Concierge",
+        "BlckBx"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 5,
+      "own_site_cited": false,
+      "cited_domains": [
+        "aspiretravelclub.co.uk",
+        "capitalalist.com",
+        "cbinsights.com",
+        "innerplace.co.uk",
+        "luxurylondon.co.uk",
+        "quintessentially.com",
+        "resident.com",
+        "sothebysrealty.co.uk",
+        "tempusmagazine.co.uk",
+        "thesybarite.co"
+      ],
+      "cited_urls": [
+        "https://aspiretravelclub.co.uk/news/knightsbridge-circle-unveils-elite-tier-membership",
+        "https://luxurylondon.co.uk/lifestyle/luxury-concierge-companies-london/",
+        "https://quintessentially.com/apply-for-membership-uk",
+        "https://resident.com/luxury-travel/2026/10/06/best-luxury-concierge-services-2026",
+        "https://resident.com/tech-and-gear/2026/06/05/the-best-luxury-concierge-services-and-lifestyle-management-platforms-in-2026",
+        "https://sothebysrealty.co.uk/the-journal/high-profile-knightsbridge-membership",
+        "https://tempusmagazine.co.uk/news/knightsbridge-circle-launches-worlds-most-expensive-concierge-service/",
+        "https://thesybarite.co/best-luxury-concierge-companies-london",
+        "https://www.capitalalist.com/best-luxury-concierges-in-london/",
+        "https://www.cbinsights.com/company/blckbx",
+        "https://www.innerplace.co.uk/memberships"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Quintessentially",
+        "Knightsbridge Circle",
+        "Innerplace",
+        "Billionaire Concierge",
+        "BlckBx",
+        "Capital A List"
+      ],
+      "recommended_as_matched": [
+        "Quintessentially",
+        "Knightsbridge Circle",
+        "Innerplace",
+        "Billionaire Concierge",
+        "BlckBx",
+        "Capital A List"
+      ],
+      "label": "recommended"
+    },
+    {
+      "engine": "claude",
+      "id": "p03",
+      "prompt": "best life admin concierge service uk",
+      "type": "best",
+      "words": "category",
+      "named_in_order": [
+        "Good Life Sorted",
+        "Ten Lifestyle",
+        "Chapters Concierge Bureau",
+        "Quintessentially",
+        "Fiverr",
+        "Airtasker",
+        "TaskRabbit"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "ageuk.org.uk",
+        "airtasker.com",
+        "businesstraveller.com",
+        "elder.org",
+        "housingcare.org",
+        "luxurylondon.co.uk",
+        "portsmouth.co.uk",
+        "resident.com",
+        "spearswms.com",
+        "taskrabbit.co.uk",
+        "which.co.uk"
+      ],
+      "cited_urls": [
+        "https://ageuk.org.uk/cornwall/our-services/home-admin-service",
+        "https://airtasker.com/uk/services/admin",
+        "https://housingcare.org/service/ser-info-personal-concierge-15475",
+        "https://luxurylondon.co.uk/lifestyle/what-is-a-lifestyle-concierge-and-why-should-i-join-one/",
+        "https://resident.com/amp/story/tech-and-gear/2026/06/05/the-best-luxury-concierge-services-and-lifestyle-management-platforms-in-2026",
+        "https://spearswms.com/luxury/best-concierge-specialists-high-net-worth-individuals/",
+        "https://www.businesstraveller.com/features/who-runs-your-life/",
+        "https://www.elder.org/visiting-care/home-help-for-the-elderly-daily-admin-support",
+        "https://www.portsmouth.co.uk/your-world/chapters-concierge-bureau-brings-calm-considered-support-to-britains-busiest-executives-and-families-quietly-co-ordinated-9296854",
+        "https://www.taskrabbit.co.uk/locations/london/personal-assistant",
+        "https://www.which.co.uk/news/article/life-admin-services-for-older-people-azwAm6v1AAwR"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Good Life Sorted",
+        "Extra Help",
+        "Ten Lifestyle",
+        "Chapters Concierge Bureau",
+        "Quintessentially",
+        "Airtasker"
+      ],
+      "recommended_as_matched": [
+        "Good Life Sorted",
+        "Extra Help",
+        "Ten Lifestyle",
+        "Chapters Concierge Bureau",
+        "Quintessentially",
+        "Airtasker"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p04",
+      "prompt": "can I pay someone to do all my life admin",
+      "type": "best",
+      "words": "buyer",
+      "named_in_order": [
+        "Time etc",
+        "Virtalent",
+        "Good Life Sorted",
+        "Airtasker",
+        "Fiverr"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "airtasker.com",
+        "freelancer.com",
+        "girlfriend.aarp.org",
+        "lighthouse-careers.com",
+        "softomatesolutions.com",
+        "tiger-recruitment.com",
+        "timeetc.com",
+        "virtalent.com",
+        "which.co.uk",
+        "wishup.co"
+      ],
+      "cited_urls": [
+        "https://girlfriend.aarp.org/money/work/feeling-overwhelmed-how-a-virtual-assistant-can-help/",
+        "https://lighthouse-careers.com/blog/personal-assistant-salary-uk-2026-complete-compensation-guide/",
+        "https://tiger-recruitment.com/?p=1210100",
+        "https://virtalent.com/blog/can-a-virtual-assistant-function-as-a-personal-assistant/",
+        "https://www.airtasker.com/uk/jobs/personal-assistant/",
+        "https://www.freelancer.com/projects/customer-support/personal-life-virtual-assistant-needed",
+        "https://www.softomatesolutions.com/blog/ai-personal-assistant-cost-uk/",
+        "https://www.timeetc.com/resources/how-to-use-a-virtual-assistant/how-a-virtual-assistant-can-help-you-with-personal-tasks-and-life-admin",
+        "https://www.which.co.uk/news/article/life-admin-services-for-older-people-azwAm6v1AAwR",
+        "https://www.wishup.co/hire/virtual-personal-assistant"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Time etc",
+        "Virtalent",
+        "Good Life Sorted",
+        "One Stop Organisers"
+      ],
+      "recommended_as_matched": [
+        "Time etc",
+        "Virtalent",
+        "Good Life Sorted",
+        "One Stop Organisers"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p05",
+      "prompt": "I work full time with two kids and can't keep on top of school emails, bookings and bills. is there a service that just handles it for me?",
+      "type": "best",
+      "words": "buyer",
+      "named_in_order": [
+        "Fambot",
+        "Maxwell Virtual Solutions",
+        "Fiverr"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "apps.apple.com",
+        "bark.com",
+        "fastcompany.com",
+        "fiverr.com",
+        "issuu.com",
+        "itbrief.co.uk",
+        "producthunt.com",
+        "scarymommy.com",
+        "securitybrief.co.uk",
+        "techcrunch.com",
+        "upwork.com",
+        "webull.com"
+      ],
+      "cited_urls": [
+        "https://apps.apple.com/app/id6746368694",
+        "https://apps.apple.com/app/id6756404037",
+        "https://fastcompany.com/91599193/ai-wants-to-become-your-familys-chief-of-staff-should-you-let-it",
+        "https://fiverr.com/krystin93/be-your-family-virtual-assistant-for-scheduling-and-planning",
+        "https://issuu.com/maxwellvirtualsolutions/docs/lifestyle_management",
+        "https://itbrief.co.uk/story/cyril-launches-app-to-organise-school-admin-for-parents",
+        "https://securitybrief.co.uk/story/cyril-launches-app-to-organise-school-admin-for-parents",
+        "https://techcrunch.com/2026/09/01/fambot-introduces-an-ai-chief-of-staff-for-families/",
+        "https://www.bark.com/en/gb/virtual-personal-assistant/central-london/islington/",
+        "https://www.producthunt.com/products/schooldigest-ai-powered-email-assistant/launches/schooldigest",
+        "https://www.scarymommy.com/lifestyle/family-assistant-outsourcing-household-tasks-chores",
+        "https://www.upwork.com/services/product/admin-customer-support-a-detail-oriented-va-for-small-business-and-family-life-support-1938285804981735215",
+        "https://www.webull.com/news/15503345659143168"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Cyril",
+        "Fambot",
+        "Student Guardian",
+        "SchoolDigest",
+        "Maxwell Virtual Solutions",
+        "Bark"
+      ],
+      "recommended_as_matched": [
+        "Cyril",
+        "Fambot",
+        "Student Guardian",
+        "SchoolDigest",
+        "Maxwell Virtual Solutions",
+        "Bark"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p06",
+      "prompt": "who can sort out my household admin for me in London",
+      "type": "best",
+      "words": "buyer",
+      "named_in_order": [
+        "TaskRabbit",
+        "Airtasker"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "ageuk.org.uk",
+        "airtasker.com",
+        "apdo.co.uk",
+        "findajob.dwp.gov.uk",
+        "housingcare.org",
+        "houzz.co.uk",
+        "lbhf.gov.uk",
+        "taskrabbit.co.uk",
+        "which.co.uk"
+      ],
+      "cited_urls": [
+        "https://ageuk.org.uk/cornwall/our-services/home-admin-service",
+        "https://apdo.co.uk/about-apdo",
+        "https://findajob.dwp.gov.uk/details/17715625",
+        "https://housingcare.org/service/ser-info-personal-concierge-15475",
+        "https://www.airtasker.com/uk/admin/personal-assistant/london/central-london/",
+        "https://www.airtasker.com/uk/services/admin/london-kensington/",
+        "https://www.apdo.co.uk/who-we-are.html",
+        "https://www.houzz.co.uk/pro/apdouk/assoc-of-professional-declutterers-organisers",
+        "https://www.lbhf.gov.uk/living-independently/living-independently-service-directory/association-professional-declutterers-organisers-uk",
+        "https://www.taskrabbit.co.uk/locations/london/personal-assistant",
+        "https://www.which.co.uk/news/article/life-admin-services-for-older-people-azwAm6v1AAwR"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "APDO",
+        "TaskRabbit",
+        "Airtasker",
+        "Age UK"
+      ],
+      "recommended_as_matched": [
+        "APDO",
+        "TaskRabbit",
+        "Airtasker",
+        "Age UK"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p07",
+      "prompt": "part time personal assistant for a working mum in London",
+      "type": "persona",
+      "words": "buyer",
+      "named_in_order": [
+        "Exclusive Household Staff"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "careerjet.co.uk",
+        "exclusivehouseholdstaff.com",
+        "findajob.dwp.gov.uk",
+        "greycoatlumleys.co.uk",
+        "gumtree.com",
+        "jobs-bahs.icims.com",
+        "nannytax.co.uk",
+        "payscale.com",
+        "portal.tiger-recruitment.com",
+        "uk.indeed.com"
+      ],
+      "cited_urls": [
+        "https://findajob.dwp.gov.uk/details/17715681",
+        "https://findajob.dwp.gov.uk/details/17848104",
+        "https://findajob.dwp.gov.uk/details/18032950",
+        "https://jobs-bahs.icims.com/jobs/24006/eh215---part-time-nanny-family-assistant---london%2c-uk/job",
+        "https://portal.tiger-recruitment.com/job/143466",
+        "https://portal.tiger-recruitment.com/job/185025",
+        "https://portal.tiger-recruitment.com/job/93795",
+        "https://uk.indeed.com/Personal-Assistant-jobs",
+        "https://www.careerjet.co.uk/jobad/gbb483c2105712142bd76863bcb449ff7b",
+        "https://www.exclusivehouseholdstaff.com/vacancies/view/p-t-house-manager-pa",
+        "https://www.exclusivehouseholdstaff.com/vacancies/view/part-time-pa7",
+        "https://www.greycoatlumleys.co.uk/job/part-time-pa-and-property-manager-job-5896392",
+        "https://www.gumtree.com/p/secretarial-services/virtual-assistant-pa/1515531033",
+        "https://www.nannytax.co.uk/news/how-much-does-a-part-time-nanny-cost-2026",
+        "https://www.payscale.com/research/UK/Job=Personal_Assistant/Salary/92c9dfbf/Croydon-PA"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Tiger Recruitment",
+        "Greycoat Lumley",
+        "Exclusive Household Staff"
+      ],
+      "recommended_as_matched": [
+        "Tiger Recruitment",
+        "Greycoat Lumley",
+        "Exclusive Household Staff"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p08",
+      "prompt": "employee benefit that helps staff with life admin and family logistics uk",
+      "type": "persona",
+      "words": "category",
+      "named_in_order": [],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "038.medsci.ox.ac.uk",
+        "drewberryinsurance.co.uk",
+        "everywhen.co.uk",
+        "experian.co.uk",
+        "form.jotform.com",
+        "junedeploy.imperial.ac.uk",
+        "personneltoday.com",
+        "pluxee.uk",
+        "solutions.brighthorizons.co.uk",
+        "thanksben.com",
+        "vitality.co.uk"
+      ],
+      "cited_urls": [
+        "https://038.medsci.ox.ac.uk/parents-and-carers-gateway/my-family-care",
+        "https://form.jotform.com/253493129755062",
+        "https://junedeploy.imperial.ac.uk/admin-services/human-resources/benefits/supporting-you-and-your-family/",
+        "https://solutions.brighthorizons.co.uk/our-solutions/work-family-space",
+        "https://solutions.brighthorizons.co.uk/start-new",
+        "https://thanksben.com/lp/staff-benefits",
+        "https://www.drewberryinsurance.co.uk/employee-benefits/employee-benefits-platform-uk",
+        "https://www.everywhen.co.uk/employee-benefits/services/claims-concierge-service",
+        "https://www.experian.co.uk/blogs/latest-thinking/automated-credit-decisions/gptw-life-admin-support-in-workplace/",
+        "https://www.personneltoday.com/?p=92113",
+        "https://www.personneltoday.com/hr/legal-firm-offers-staff-concierge-service",
+        "https://www.pluxee.uk/blog/employee-wellbeing/work-life-balance-supporting-working-parents/",
+        "https://www.vitality.co.uk/business/workplace-insights/supporting-working-parents-throughout-the-year/"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": true,
+      "recommended": [
+        "Bright Horizons (My Family Care)",
+        "Pluxee",
+        "Ben"
+      ],
+      "recommended_as_matched": [
+        "Bright Horizons (My Family Care)",
+        "Pluxee",
+        "Ben"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p09",
+      "prompt": "family assistant service for a dual career couple in the UK",
+      "type": "persona",
+      "words": "category",
+      "named_in_order": [
+        "Virtalent",
+        "Otium On-Demand",
+        "Good Life Sorted",
+        "Fiverr",
+        "Exclusive Household Staff"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "exclusivehouseholdstaff.com",
+        "fid.bcpcouncil.gov.uk",
+        "findajob.dwp.gov.uk",
+        "fiverr.com",
+        "herring-pigeon-he4f.squarespace.com",
+        "jobtoday.com",
+        "pressreader.com",
+        "springwise.com",
+        "virtalent.com",
+        "which.co.uk"
+      ],
+      "cited_urls": [
+        "https://exclusivehouseholdstaff.com/vacancies/view/live-in-out-family-assistant",
+        "https://findajob.dwp.gov.uk/details/18032950",
+        "https://fiverr.com/krystin93/be-your-family-virtual-assistant-for-scheduling-and-planning",
+        "https://herring-pigeon-he4f.squarespace.com/blog/how-a-concierge-can-help-you-take-back-your-time",
+        "https://herring-pigeon-he4f.squarespace.com/blog/how-otiums-on-demand-service-stacks-up-against-other-pa-options",
+        "https://jobtoday.com/gb/jobs-wes/sevenoaks",
+        "https://springwise.com/uncategorized/concierge_service_for_busy_mom",
+        "https://virtalent.com/how-we-help/part-time-pa/",
+        "https://virtalent.com/how-we-help/virtual-pa/",
+        "https://virtalent.com/who-we-help/individuals/",
+        "https://www.fid.bcpcouncil.gov.uk/family-information-directory/directory/childcare/au-pairs/extra-help-for-parents",
+        "https://www.pressreader.com/uk/the-mail-on-sunday/20180805/282282436116214",
+        "https://www.which.co.uk/news/article/life-admin-services-for-older-people-azwAm6v1AAwR"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Virtalent",
+        "Otium On-Demand",
+        "Good Life Sorted",
+        "Root & Nest",
+        "Exclusive Household Staff"
+      ],
+      "recommended_as_matched": [
+        "Virtalent",
+        "Otium On-Demand",
+        "Good Life Sorted",
+        "Root & Nest",
+        "Exclusive Household Staff"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p10",
+      "prompt": "I'm a lawyer working long hours with no time for personal errands, what are my options for getting help?",
+      "type": "persona",
+      "words": "buyer",
+      "named_in_order": [
+        "Time etc",
+        "Virtalent",
+        "Fiverr",
+        "TaskRabbit"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "americanbar.org",
+        "belaysolutions.com",
+        "blog.timesunion.com",
+        "form.jotform.com",
+        "getmagic.com",
+        "resident.com",
+        "thumbtack.com",
+        "timeetc.com",
+        "upwork.com",
+        "virtalent.com",
+        "wingassistant.com"
+      ],
+      "cited_urls": [
+        "https://belaysolutions.com/industries/legal-as",
+        "https://blog.timesunion.com/womenatwork/?p=805",
+        "https://form.jotform.com/bookici/blog",
+        "https://getmagic.com/blog/virtual-legal-assistant/",
+        "https://resident.com/resource-guide/2025/07/29/too-busy-to-breathe-why-personalized-errands-assistance-is-the-modern-power-move",
+        "https://virtalent.com/who-we-help/legal/",
+        "https://wingassistant.com/?p=47561",
+        "https://www.americanbar.org/groups/gpsolo/resources/magazine/2024-may-june/ai-virtual-assistants-lawyers-better-humans",
+        "https://www.thumbtack.com/md/rockville-maryland/personal-assistants/lav-concierge-services/service/541712810640621584",
+        "https://www.timeetc.com/industries/virtual-assistants-lawyers-attorneys",
+        "https://www.upwork.com/services/product/admin-customer-support-attorney-level-executive-support-for-complex-high-stakes-situations-2038771163932507211"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "BELAY",
+        "Time etc",
+        "Wing",
+        "Magic",
+        "Virtalent",
+        "Upwork",
+        "Fiverr"
+      ],
+      "recommended_as_matched": [
+        "BELAY",
+        "Time etc",
+        "Wing",
+        "Magic",
+        "Virtalent",
+        "Upwork",
+        "Fiverr"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p11",
+      "prompt": "alternatives to Quintessentially",
+      "type": "alternatives",
+      "words": "buyer",
+      "named_in_order": [
+        "Quintessentially",
+        "Knightsbridge Circle",
+        "Innerplace",
+        "Billionaire Concierge",
+        "Perfect.live",
+        "Velocity Black",
+        "Ten Lifestyle",
+        "John Paul"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "cbinsights.com",
+        "luxe.digital",
+        "luxurylondon.co.uk",
+        "resident.com",
+        "thetraveler.org"
+      ],
+      "cited_urls": [
+        "https://luxe.digital/lifestyle/scene/best-luxury-concierge/",
+        "https://luxurylondon.co.uk/lifestyle/luxury-concierge-companies-london/",
+        "https://resident.com/luxury-travel/2026/10/06/best-luxury-concierge-services-2026",
+        "https://resident.com/tech-and-gear/2026/06/05/the-best-luxury-concierge-services-and-lifestyle-management-platforms-in-2026",
+        "https://www.cbinsights.com/company/quintessentially/alternatives-competitors",
+        "https://www.cbinsights.com/compare/quintessentially-vs-toplife-concierge",
+        "https://www.thetraveler.org/best-velocity-black-alternatives-for-luxury-travel-planning/"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Knightsbridge Circle",
+        "Innerplace",
+        "Carter & King",
+        "Billionaire Concierge",
+        "One Concierge",
+        "Perfect.live",
+        "Velocity Black",
+        "Ten Lifestyle",
+        "John Paul"
+      ],
+      "recommended_as_matched": [
+        "Knightsbridge Circle",
+        "Innerplace",
+        "Carter & King",
+        "Billionaire Concierge",
+        "One Concierge",
+        "Perfect.live",
+        "Velocity Black",
+        "Ten Lifestyle",
+        "John Paul"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p12",
+      "prompt": "alternatives to Ten Lifestyle concierge",
+      "type": "alternatives",
+      "words": "buyer",
+      "named_in_order": [
+        "Ten Lifestyle",
+        "Quintessentially",
+        "John Paul",
+        "Billionaire Concierge",
+        "Innerplace",
+        "Perfect.live"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "cbinsights.com",
+        "craft.co",
+        "en.wikipedia.org",
+        "gobankingrates.com",
+        "luxe.digital",
+        "resident.com",
+        "spearswms.com",
+        "ttgmedia.com"
+      ],
+      "cited_urls": [
+        "https://craft.co/ten-lifestyle-group/competitors",
+        "https://en.wikipedia.org/wiki/Ten_Lifestyle_Group",
+        "https://luxe.digital/lifestyle/scene/best-luxury-concierge/",
+        "https://resident.com/accommodations/2025/01/29/the-11-best-luxury-concierge-services-in-the-world",
+        "https://resident.com/luxury-travel/2026/10/06/best-luxury-concierge-services-2026",
+        "https://resident.com/tech-and-gear/2026/06/05/the-best-luxury-concierge-services-and-lifestyle-management-platforms-in-2026",
+        "https://spearswms.com/luxury/best-concierge-specialists-high-net-worth-individuals/",
+        "https://www.cbinsights.com/company/quintessentially/alternatives-competitors",
+        "https://www.cbinsights.com/compare/fischer-travel-vs-ten-lifestyle-group",
+        "https://www.gobankingrates.com/money/wealth/best-luxury-concierge-services-used-by-the-very-wealthy/",
+        "https://www.ttgmedia.com/luxury-travel-news/inside-luxury-network-turning-concierge-clients-high-value-travel-customers"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Quintessentially",
+        "John Paul",
+        "Billionaire Concierge",
+        "Innerplace",
+        "Perfect.live"
+      ],
+      "recommended_as_matched": [
+        "Quintessentially",
+        "John Paul",
+        "Billionaire Concierge",
+        "Innerplace",
+        "Perfect.live"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p13",
+      "prompt": "cheaper alternative to Velocity Black",
+      "type": "alternatives",
+      "words": "buyer",
+      "named_in_order": [
+        "Velocity Black",
+        "Fancy Hands",
+        "Quintessentially",
+        "Ten Lifestyle"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "apps.apple.com",
+        "capitalone.com",
+        "emarketer.com",
+        "seedtable.com",
+        "thetraveler.org",
+        "wifitalents.com"
+      ],
+      "cited_urls": [
+        "https://apps.apple.com/us/app/velocity-black/id1460676182",
+        "https://capitalone.com/about/newsroom/velocity-black-acquisition",
+        "https://seedtable.com/exits/velocity-black",
+        "https://wifitalents.com/service/virtual-concierge/",
+        "https://www.emarketer.com/content/capital-one-s-new-concierge-service-reinforces-aggressive-credit-card-push",
+        "https://www.thetraveler.org/best-velocity-black-alternatives-for-luxury-travel-planning/",
+        "https://www.thetraveler.org/velocity-black-review-is-this-luxury-travel-concierge-worth-it/"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Visa Infinite / Mastercard World Elite",
+        "Capital One Venture X",
+        "American Express Platinum",
+        "Fancy Hands",
+        "Circles",
+        "Quintessentially",
+        "Ten Lifestyle"
+      ],
+      "recommended_as_matched": [
+        "Visa Infinite / Mastercard World Elite",
+        "Capital One Venture X",
+        "American Express Platinum",
+        "Fancy Hands",
+        "Circles",
+        "Quintessentially",
+        "Ten Lifestyle"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p14",
+      "prompt": "alternatives to Time etc for family and home admin",
+      "type": "alternatives",
+      "words": "buyer",
+      "named_in_order": [
+        "Time etc",
+        "BlckBx",
+        "Otium On-Demand",
+        "Maxwell Virtual Solutions",
+        "Mummy PA",
+        "Faye",
+        "Fancy Hands",
+        "TaskRabbit",
+        "Airtasker",
+        "Fiverr"
+      ],
+      "brand_named": true,
+      "brand_position_among_named": 2,
+      "own_site_cited": false,
+      "cited_domains": [
+        "airtasker.com",
+        "alternativeto.net",
+        "apps.apple.com",
+        "cbinsights.com",
+        "cbsnews.com",
+        "herring-pigeon-he4f.squarespace.com",
+        "issuu.com",
+        "mumsnet.com",
+        "quicken.com",
+        "springwise.com",
+        "taskrabbit.co.uk",
+        "techradar.com",
+        "timeetc.com",
+        "which.co.uk"
+      ],
+      "cited_urls": [
+        "https://alternativeto.net/software/simplihome/about/",
+        "https://apps.apple.com/app/id6476492111",
+        "https://herring-pigeon-he4f.squarespace.com/blog/how-otiums-on-demand-service-stacks-up-against-other-pa-options",
+        "https://issuu.com/maxwellvirtualsolutions/docs/lifestyle_management",
+        "https://springwise.com/uncategorized/concierge_service_for_busy_mom",
+        "https://timeetc.com/how-an-assistant-can-help",
+        "https://www.airtasker.com/uk/services/lifestyle",
+        "https://www.cbinsights.com/company/time-etc/alternatives-competitors",
+        "https://www.cbsnews.com/texas/news/dallas-born-service-gives-busy-north-texans-the-gift-of-time",
+        "https://www.mumsnet.com/talk/_chat/5378096-does-anyone-have-a-pa-for-personalhome-admin",
+        "https://www.quicken.com/blog/best-tools-to-centralize-and-simplify-life-administration-tasks-in-2026/",
+        "https://www.taskrabbit.co.uk/locations/london/personal-assistant",
+        "https://www.techradar.com/au/best/virtual-assistant-services",
+        "https://www.timeetc.com/resources/how-to-use-a-virtual-assistant/how-a-virtual-assistant-can-help-you-with-personal-tasks-and-life-admin",
+        "https://www.which.co.uk/news/article/life-admin-services-for-older-people-azwAm6v1AAwR"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "BlckBx",
+        "Otium On-Demand",
+        "Maxwell Virtual Solutions",
+        "Mummy PA",
+        "Faye",
+        "TaskRabbit",
+        "Airtasker",
+        "Fiverr",
+        "SimpliHome"
+      ],
+      "recommended_as_matched": [
+        "BlckBx",
+        "Otium On-Demand",
+        "Maxwell Virtual Solutions",
+        "Mummy PA",
+        "Faye",
+        "TaskRabbit",
+        "Airtasker",
+        "Fiverr",
+        "SimpliHome"
+      ],
+      "label": "recommended"
+    },
+    {
+      "engine": "claude",
+      "id": "p15",
+      "prompt": "Quintessentially vs Ten Lifestyle Group",
+      "type": "vs",
+      "words": "buyer",
+      "named_in_order": [
+        "Quintessentially",
+        "Ten Lifestyle"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "dev.to",
+        "en.wikipedia.org",
+        "investegate.co.uk",
+        "joshthompson.co.uk",
+        "kalkine.co.uk",
+        "luxe.digital",
+        "prod.uk.quintessentially.com",
+        "quintessentially.com",
+        "resident.com",
+        "tenlifestylegroup.com",
+        "thetestedhub.com"
+      ],
+      "cited_urls": [
+        "https://dev.to/karry_massey_4207f3cd1d27/need-help-researching-researching-the-best-way-to-benchmark-personal-concierge-services-in-dense-4o9h",
+        "https://en.wikipedia.org/wiki/Quintessentially_Group",
+        "https://joshthompson.co.uk/investing/ten-technologies-preliminary-results-2026/",
+        "https://kalkine.co.uk/news/technology/what-do-currency-and-cash-conversion-reveal-about-ten-technologies-lseteng",
+        "https://luxe.digital/lifestyle/scene/best-luxury-concierge/",
+        "https://prod.uk.quintessentially.com/assets/general/US-Private-Membership-Brochure-2026-FLIPBOOK.pdf",
+        "https://quintessentially.com/dubai-refer/you-have-been-invited-to-join-quintessentially",
+        "https://quintessentially.com/terms-and-conditions",
+        "https://quintessentially.com/terms-and-conditions-us",
+        "https://resident.com/luxury-travel/2026/10/06/best-luxury-concierge-services-2026",
+        "https://resident.com/tech-and-gear/2026/06/05/the-best-luxury-concierge-services-and-lifestyle-management-platforms-in-2026",
+        "https://tenlifestylegroup.com/2026/04/22/we-are-pleased-to-announce-results-for-h1-2026/",
+        "https://thetestedhub.com/guides/best-concierge-in-the-world/",
+        "https://www.investegate.co.uk/announcement/rns/ten-lifestyle-group--teng/interim-results-for-the-6-months-ended-28-feb-2026/9531504"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Quintessentially",
+        "Ten Lifestyle"
+      ],
+      "recommended_as_matched": [
+        "Quintessentially",
+        "Ten Lifestyle"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p16",
+      "prompt": "Velocity Black vs Quintessentially",
+      "type": "vs",
+      "words": "buyer",
+      "named_in_order": [
+        "Velocity Black",
+        "Quintessentially"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "bankingdive.com",
+        "capitalone.com",
+        "luxe.digital",
+        "prod.uk.quintessentially.com",
+        "pymnts.com",
+        "quintessentially.com",
+        "resident.com",
+        "seedtable.com",
+        "thetraveler.org"
+      ],
+      "cited_urls": [
+        "https://capitalone.com/about/newsroom/velocity-black-acquisition",
+        "https://luxe.digital/scene/best-luxury-concierge.md",
+        "https://prod.uk.quintessentially.com/assets/general/US-Private-Membership-Brochure-2026-FLIPBOOK.pdf",
+        "https://quintessentially.com/apply-for-membership-uk",
+        "https://quintessentially.com/terms-and-conditions",
+        "https://quintessentially.com/terms-and-conditions-us",
+        "https://resident.com/luxury-travel/2026/10/06/best-luxury-concierge-services-2026",
+        "https://seedtable.com/exits/velocity-black",
+        "https://www.bankingdive.com/news/capital-one-acquires-digital-concierge-velocity-black/652264/",
+        "https://www.pymnts.com/acquisitions/2023/capital-one-acquires-velocity-black-to-offer-customers-exceptional-experiences/",
+        "https://www.thetraveler.org/how-velocity-black-works-for-luxury-travel-vip-access/",
+        "https://www.thetraveler.org/velocity-black-review-is-this-luxury-travel-concierge-worth-it/"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Velocity Black",
+        "Quintessentially"
+      ],
+      "recommended_as_matched": [
+        "Velocity Black",
+        "Quintessentially"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p17",
+      "prompt": "Time etc vs Ten Ahead for a personal assistant",
+      "type": "vs",
+      "words": "buyer",
+      "named_in_order": [
+        "Time etc",
+        "Ten Ahead"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "athena.com",
+        "boldly.com",
+        "pricingsaas.com",
+        "tenahead.com",
+        "timeetc.com",
+        "usecarly.com",
+        "wingassistant.com",
+        "wishup.co"
+      ],
+      "cited_urls": [
+        "https://boldly.com/?p=11567",
+        "https://pricingsaas.com/companies/athena",
+        "https://wingassistant.com/blog/time-etc-vs-wing-assistant/",
+        "https://www.athena.com/pricing",
+        "https://www.tenahead.com/",
+        "https://www.tenahead.com/executiveconcierge",
+        "https://www.tenahead.com/memberships",
+        "https://www.tenahead.com/post/the-real-cost-of-a-private-personal-assistant-and-when-to-outsource-instead",
+        "https://www.timeetc.com/pricing",
+        "https://www.usecarly.com/blog/virtual-assistant-pricing/",
+        "https://www.wishup.co/blog/time-etc-pricing/"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Time etc",
+        "Ten Ahead"
+      ],
+      "recommended_as_matched": [
+        "Time etc",
+        "Ten Ahead"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p18",
+      "prompt": "how much does a personal assistant for home life cost in London",
+      "type": "price",
+      "words": "buyer",
+      "named_in_order": [],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "careerjet.co.uk",
+        "dataamazon.dataentryremotejobs.dedyn.io",
+        "exclusivehouseholdstaff.com",
+        "findajob.dwp.gov.uk",
+        "greycoatlumleys.co.uk",
+        "lighthouse-careers.com",
+        "michaelpage.co.uk",
+        "payscale.com",
+        "portal.tiger-recruitment.com",
+        "tiger-recruitment.com"
+      ],
+      "cited_urls": [
+        "https://dataamazon.dataentryremotejobs.dedyn.io/blogs/news/private-household-personal-assistant-part-time-20-hr-north-london",
+        "https://findajob.dwp.gov.uk/details/17710163",
+        "https://findajob.dwp.gov.uk/details/17781289",
+        "https://findajob.dwp.gov.uk/details/18104742",
+        "https://greycoatlumleys.co.uk/job/pa-job-46",
+        "https://lighthouse-careers.com/blog/personal-assistant-salary-uk-2026-complete-compensation-guide/",
+        "https://portal.tiger-recruitment.com/job/143466",
+        "https://portal.tiger-recruitment.com/job/147403",
+        "https://portal.tiger-recruitment.com/job/pa-to-hnwi-199110",
+        "https://tiger-recruitment.com/career-and-personal-development/guide-to-personal-assistant-salaries/",
+        "https://tiger-recruitment.com/private-insights/guide-private-household-salaries/",
+        "https://www.careerjet.co.uk/jobad/gb25fa976c55e18fac11e791f5b426056b",
+        "https://www.exclusivehouseholdstaff.com/vacancies/view/part-time-family-assistant",
+        "https://www.michaelpage.co.uk/job-detail/ea-hnwifamily-office/ref/jn-012026-6915432",
+        "https://www.payscale.com/research/UK/Job=Personal_Assistant/Salary/1c959011/Mayfair",
+        "https://www.payscale.com/research/UK/Job=Personal_Assistant/Salary/f227555f/London-PA"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": true,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p19",
+      "prompt": "lifestyle management membership price uk per month",
+      "type": "price",
+      "words": "category",
+      "named_in_order": [
+        "Innerplace",
+        "Quintessentially",
+        "Knightsbridge Circle",
+        "Ten Lifestyle"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "capitalalist.com",
+        "innerplace.co.uk",
+        "leonlloydlondon.squarespace.com",
+        "luxe.digital",
+        "luxurylondon.co.uk",
+        "sothebysrealty.co.uk",
+        "thesybarite.co",
+        "thewalpole.co.uk"
+      ],
+      "cited_urls": [
+        "https://leonlloydlondon.squarespace.com/faqs",
+        "https://luxe.digital/lifestyle/scene/best-luxury-concierge/",
+        "https://luxurylondon.co.uk/lifestyle/introducing-luxury-london-concierge/",
+        "https://luxurylondon.co.uk/lifestyle/luxury-concierge-companies-london/",
+        "https://luxurylondon.co.uk/lifestyle/what-is-a-lifestyle-concierge-and-why-should-i-join-one/",
+        "https://luxurylondon.co.uk/travel/international/luxury-concierge-companies-london/",
+        "https://sothebysrealty.co.uk/the-journal/high-profile-knightsbridge-membership",
+        "https://thesybarite.co/best-luxury-concierge-companies-london",
+        "https://www.capitalalist.com/?p=26233",
+        "https://www.innerplace.co.uk/about/member-benefits",
+        "https://www.innerplace.co.uk/memberships",
+        "https://www.thewalpole.co.uk/member/ten"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p20",
+      "prompt": "is a concierge membership worth the money for a busy family",
+      "type": "price",
+      "words": "buyer",
+      "named_in_order": [
+        "Quintessentially",
+        "Knightsbridge Circle"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "dojobusiness.com",
+        "familywealthreport.com",
+        "getmonetizely.com",
+        "gobankingrates.com",
+        "luxe.digital",
+        "luxuriate.life",
+        "resident.com",
+        "royist.com",
+        "thesybarite.co",
+        "thumbtack.com",
+        "vertu.com",
+        "wealthbriefing.com"
+      ],
+      "cited_urls": [
+        "https://dojobusiness.com/blogs/news/luxury-concierge-membership-fee",
+        "https://luxe.digital/lifestyle/scene/best-luxury-concierge/",
+        "https://luxuriate.life/premium-lifestyle-services-worth-paying-for/",
+        "https://resident.com/luxury-travel/2026/10/06/best-luxury-concierge-services-2026",
+        "https://royist.com/on-demand-concierge-membership",
+        "https://thesybarite.co/best-luxury-concierge-companies-london",
+        "https://vertu.com/guides/how-to/concierge-worth-it-two-trips-year",
+        "https://www.familywealthreport.com/article.php?id=208346",
+        "https://www.getmonetizely.com/articles/how-to-create-effective-subscription-pricing-for-personal-concierge-amp-lifestyle-services",
+        "https://www.gobankingrates.com/money/wealth/best-luxury-concierge-services-used-by-the-very-wealthy/",
+        "https://www.thumbtack.com/ca/palo-alto/house-sitting/my-family-lounge-virtual-admin-lifestyle-mgmt/service/445197941886107658",
+        "https://www.wealthbriefing.com/html/article.php?id=208341"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p21",
+      "prompt": "how do I plan a family holiday when we're both too busy to research it",
+      "type": "howto",
+      "words": "buyer",
+      "named_in_order": [],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "atol.org",
+        "blog.moneysavingexpert.com",
+        "caa.co.uk",
+        "familytraveller.com",
+        "mumsnet.com",
+        "nidirect.gov.uk",
+        "which.co.uk"
+      ],
+      "cited_urls": [
+        "https://blog.moneysavingexpert.com/travel/cheap-holiday-haggling-guide",
+        "https://familytraveller.com/travel-tips/handling-holiday-disasters/",
+        "https://www.atol.org/news-and-blogs/2023/01/19/planning-ahead-2023-holiday/",
+        "https://www.caa.co.uk/News/ATOL-warns-consumers-to-check-financial-protection-before-booking/",
+        "https://www.caa.co.uk/Passengers/Before-you-fly/Making-a-booking/Planning-your-trip",
+        "https://www.caa.co.uk/newsroom/blogs/what-are-package-holidays-and-what-makes-them-so-safe",
+        "https://www.mumsnet.com/articles/best-family-travel-agencies",
+        "https://www.nidirect.gov.uk/articles/booking-holiday",
+        "https://www.which.co.uk/reviews/travel-agents/article/travel-agents/what-is-a-package-holiday-ajhVo0u2lG4f"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": true,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p22",
+      "prompt": "how to keep on top of school admin as a working parent",
+      "type": "howto",
+      "words": "buyer",
+      "named_in_order": [],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "cozi.com",
+        "fastcompany.com",
+        "newamerica.org",
+        "solutions.brighthorizons.co.uk",
+        "theeverymom.com",
+        "twinkl.com",
+        "us.norton.com"
+      ],
+      "cited_urls": [
+        "https://solutions.brighthorizons.co.uk/resourceroom/school-and-education-blogs/6-tips-for-streamlining-communication-with-your-childs-school",
+        "https://theeverymom.com/schools-send-too-many-emails/",
+        "https://us.norton.com/blog/family-safety/how-to-manage-my-kids-schedules",
+        "https://www.cozi.com/?p=44738",
+        "https://www.fastcompany.com/91480218/can-ai-make-life-easier-for-working-parents",
+        "https://www.newamerica.org/?p=10066",
+        "https://www.twinkl.com/news/hacks-and-tips-to-tackle-seemingly-never-ending-parent-admin"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": true,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p23",
+      "prompt": "how to find a reliable tradesperson in London without spending hours on it",
+      "type": "howto",
+      "words": "buyer",
+      "named_in_order": [],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "gov.uk",
+        "hse.gov.uk",
+        "southwark.gov.uk",
+        "trustedtraders.which.co.uk",
+        "trustmark.org.uk",
+        "which.co.uk"
+      ],
+      "cited_urls": [
+        "https://gov.uk/competent-person-scheme-current-schemes-and-how-schemes-are-authorised",
+        "https://southwark.gov.uk/business/health-and-safety/gas-and-electrical-safety",
+        "https://trustedtraders.which.co.uk/articles/five-reasons-to-trust-which-trusted-traders/",
+        "https://trustedtraders.which.co.uk/articles/five-ways-to-avoid-cowboy-traders/",
+        "https://trustedtraders.which.co.uk/articles/what-is-which-trusted-traders/",
+        "https://trustedtraders.which.co.uk/builders-in-london",
+        "https://www.hse.gov.uk/gas/gas-safe-register-check.htm",
+        "https://www.hse.gov.uk/gas/landlords/safetychecksWhocan.htm",
+        "https://www.trustmark.org.uk/modernfamily",
+        "https://www.which.co.uk/reviews/finding-a-tradesman/article/finding-a-tradesman/how-to-avoid-a-rogue-trader-aThZn3k3OMsG",
+        "https://www.which.co.uk/reviews/finding-a-tradesperson/article/find-a-reputable-trader-adyIq9K1baib"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": true,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p24",
+      "prompt": "how to sort Christmas presents for the whole family when I have no time",
+      "type": "howto",
+      "words": "buyer",
+      "named_in_order": [],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "easyship.com",
+        "moneysavingexpert.com",
+        "postoffice.co.uk",
+        "royalmail.com",
+        "shipstation.com",
+        "yorkshireeveningpost.co.uk"
+      ],
+      "cited_urls": [
+        "https://www.easyship.com/blog/holiday-shipping-deadline-uk",
+        "https://www.moneysavingexpert.com/deals/deals-hunter/last-order-dates/",
+        "https://www.postoffice.co.uk/mail/guides/a-guide-to-last-posting-dates-for-christmas",
+        "https://www.royalmail.com/christmas?iid=HP_M4_1_XMAS",
+        "https://www.shipstation.com/en-gb/blog/christmas-2026-last-posting-dates-uk.md",
+        "https://www.yorkshireeveningpost.co.uk/business/consumer/royal-mail-christmas-posting-dates-2026-uk-international-deadlines-9346915",
+        "https://www.yorkshireeveningpost.co.uk/news/christmas-delivery-latest-online-order-dates-for-amazon-amazon-prime-next-and-debenhams-1338605"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": true,
+      "recommended": [],
+      "recommended_as_matched": [],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p25",
+      "prompt": "alternatives to Duckbill",
+      "type": "alternatives",
+      "words": "buyer",
+      "named_in_order": [
+        "Duckbill",
+        "Fancy Hands",
+        "Ohai",
+        "Carly"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "apps.apple.com",
+        "bustle.com",
+        "care.com",
+        "craft.co",
+        "getduckbill.com",
+        "getlatka.com",
+        "mastra.ai",
+        "neuronfeed.com",
+        "startuphub.ai",
+        "usecarly.com",
+        "zapier.com"
+      ],
+      "cited_urls": [
+        "https://apps.apple.com/app/id6455085338",
+        "https://craft.co/duckbill-35d770ac03/competitors",
+        "https://getlatka.com/companies/getduckbill.com/competitors",
+        "https://mastra.ai/blog/best-personal-ai-assistants-in-2026",
+        "https://neuronfeed.com/alternatives/duckbill",
+        "https://www.bustle.com/life/duckbill-ai-personal-assistant-app-review-price-features",
+        "https://www.care.com/c/personal-assistant-app/",
+        "https://www.startuphub.ai/startups/duckbill/alternatives",
+        "https://www.usecarly.com/blog/duckbill-alternatives/",
+        "https://zapier.com/ja/blog/ai-personal-assistant/"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Fancy Hands",
+        "Ohai",
+        "Carly",
+        "Super",
+        "Poke",
+        "Martin",
+        "Lindy",
+        "Rebolt"
+      ],
+      "recommended_as_matched": [
+        "Fancy Hands",
+        "Ohai",
+        "Carly",
+        "Super",
+        "Poke",
+        "Martin",
+        "Lindy",
+        "Rebolt"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p26",
+      "prompt": "is there a service like Duckbill in the UK or Europe",
+      "type": "alternatives",
+      "words": "buyer",
+      "named_in_order": [
+        "Duckbill",
+        "Time etc",
+        "Quintessentially"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "applytosupply.digitalmarketplace.service.gov.uk",
+        "aws.amazon.com",
+        "bestaifor-1q4.pages.dev",
+        "cbinsights.com",
+        "claranet.com",
+        "clutch.co",
+        "neuronfeed.com",
+        "producthunt.com",
+        "usecarly.com"
+      ],
+      "cited_urls": [
+        "https://aws.amazon.com/marketplace/pp/prodview-7pvvdnwi6kxio",
+        "https://bestaifor-1q4.pages.dev/tools/duckbill",
+        "https://clutch.co/profile/kloudcare",
+        "https://neuronfeed.com/alternatives/duckbill",
+        "https://www.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-14/services/162319185829928",
+        "https://www.cbinsights.com/company/needhelp/alternatives-competitors",
+        "https://www.claranet.com/uk/services/aws-cloud-billing/",
+        "https://www.producthunt.com/products/awesome/alternatives",
+        "https://www.usecarly.com/blog/duckbill-alternatives/"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Individu",
+        "Fyxer",
+        "Time etc",
+        "Quintessentially"
+      ],
+      "recommended_as_matched": [
+        "Individu",
+        "Fyxer",
+        "Time etc",
+        "Quintessentially"
+      ],
+      "label": "not_named"
+    },
+    {
+      "engine": "claude",
+      "id": "p27",
+      "prompt": "best family assistant service for busy parents",
+      "type": "best",
+      "words": "category",
+      "named_in_order": [
+        "Faye",
+        "Duckbill",
+        "Mummy PA",
+        "Fiverr",
+        "Carly",
+        "Fambot",
+        "Ohai"
+      ],
+      "brand_named": false,
+      "brand_position_among_named": null,
+      "own_site_cited": false,
+      "cited_domains": [
+        "alignify.co",
+        "bostonglobe.com",
+        "cbsnews.com",
+        "elder.org",
+        "eweek.com",
+        "fastcompany.com",
+        "fiverr.com",
+        "parentmap.com",
+        "reviewed.com",
+        "springwise.com",
+        "usecarly.com",
+        "vendordirectory.shrm.org",
+        "which.co.uk"
+      ],
+      "cited_urls": [
+        "https://alignify.co/tools/family-assistant",
+        "https://eweek.com/news/best-ai-tools-parents",
+        "https://fastcompany.com/91599193/ai-wants-to-become-your-familys-chief-of-staff-should-you-let-it",
+        "https://reviewed.com/parenting/content/yohana-review",
+        "https://springwise.com/uncategorized/concierge_service_for_busy_mom",
+        "https://vendordirectory.shrm.org/company/938394/products/249824/family-assistants-household-managers",
+        "https://www.bostonglobe.com/2026/10/26/nation/can-ai-apps-be-moms-second-brain/",
+        "https://www.cbsnews.com/texas/news/dallas-born-service-gives-busy-north-texans-the-gift-of-time",
+        "https://www.elder.org/visiting-care/home-help-for-the-elderly-daily-admin-support",
+        "https://www.fiverr.com/lilib25",
+        "https://www.parentmap.com/article/new-seattle-home-management-concierge-supports-families",
+        "https://www.usecarly.com/blog/best-ai-family-assistants/",
+        "https://www.usecarly.com/blog/tags/busy-parents/",
+        "https://www.which.co.uk/news/article/life-admin-services-for-older-people-azwAm6v1AAwR"
+      ],
+      "searched": true,
+      "mentions_skipped_as_other_product": [],
+      "names_no_tracked_brand": false,
+      "recommended": [
+        "Faye",
+        "Duckbill",
+        "Effortless Home",
+        "Yohana",
+        "Carly",
+        "Fambot",
+        "Ohai",
+        "Cozi"
+      ],
+      "recommended_as_matched": [
+        "Faye",
+        "Duckbill",
+        "Effortless Home",
+        "Yohana",
+        "Carly",
+        "Fambot",
+        "Ohai",
+        "Cozi"
+      ],
+      "label": "not_named"
+    }
+  ]
+}
