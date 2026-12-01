@@ -9,7 +9,7 @@ export function SearchHeader() {
   return (
     <PageHeader
       title="Search & social"
-      subtitle={<PeriodSubtitle p={period} />}
+      subtitle={<PeriodSubtitle p={period} blckbookLaunch={false} />}
       controls={
         <>
           <PeriodPicker key={period.key + (period.range?.from ?? '')} choice={choice} onChange={setPeriod} />

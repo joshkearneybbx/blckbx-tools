@@ -447,11 +447,12 @@ export function PeriodPicker({
 }
 
 /** "Since launch: 7–25 November 2026 · Running totals" or "… · Compared with …" */
-export function PeriodSubtitle({ p }: { p: MarketingPeriod }) {
+/** blckbook: "Since launch" means BlckBook's launch, so say so; elsewhere it is just a date range. */
+export function PeriodSubtitle({ p, blckbookLaunch = true }: { p: MarketingPeriod; blckbookLaunch?: boolean }) {
   return (
     <p>
       <span className="sm:whitespace-nowrap">
-        {p.key === 'since_launch' && 'Since BlckBook launched: '}
+        {p.key === 'since_launch' && blckbookLaunch && 'Since BlckBook launched: '}
         {p.key === 'last_week' && 'Last week: '}
         {p.rangeText}
         {p.partial && ' (so far)'}

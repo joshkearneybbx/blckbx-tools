@@ -9,7 +9,7 @@ import { launchText, WEBSITE_LAUNCH_AT } from '@/lib/marketing/launch';
 import { formatRange } from '@/lib/marketing/period';
 import { usePeriod } from '../hooks';
 import { StackedTable } from '../StackedTable';
-import { Card, ErrorState, LoadingState, PeriodPicker, PeriodSubtitle } from '../ui';
+import { Card, ErrorState, LoadingState, PeriodPicker } from '../ui';
 
 interface BlogResponse {
   rows: BlogRowData[];
@@ -67,10 +67,8 @@ export function PerformancePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="text-[15px] leading-6 text-grey-800">
-          <PeriodSubtitle p={period} />
-        </div>
+      {/* The card below says exactly which days the figures cover, so no period line here. */}
+      <div className="flex justify-end">
         <PeriodPicker key={period.key + (period.range?.from ?? '')} choice={choice} onChange={setPeriod} />
       </div>
 
