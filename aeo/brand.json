@@ -59,7 +59,9 @@
       "aliases": [
         "Ten Lifestyle Group",
         "Ten Group",
-        "Ten Concierge"
+        "Ten Concierge",
+        "Ten Technologies",
+        "tenconcierge.com"
       ]
     },
     "John Paul": {
@@ -188,7 +190,7 @@
       ]
     },
     "Vi-VA": {
-      "domain": "vi-va.invalid",
+      "domain": "vi-va.co.uk",
       "aliases": [
         "ViVA"
       ]
@@ -210,8 +212,50 @@
       "aliases": [
         "Amex Platinum"
       ]
+    },
+    "Aurora": {
+      "domain": "joinaurora.co",
+      "aliases": [
+        "Join Aurora"
+      ]
+    },
+    "Your Family PA": "yourfamilypa.uk",
+    "Lifemin Assistant": {
+      "domain": "lifeminassistant.co.uk",
+      "aliases": [
+        "Lifemin"
+      ]
+    },
+    "LS Assist": "lsassist.co.uk",
+    "AskChenai": {
+      "domain": "askchenai.com",
+      "aliases": [
+        "Ask Chenai"
+      ]
+    },
+    "annabel": "annabel.co.uk",
+    "Hidden Gem": {
+      "domain": "hiddengempa.co.uk",
+      "aliases": [
+        "Hidden Gem PA"
+      ]
     }
   },
   "markets_note": "Primary market UK; serves clients internationally. Most prompts are UK-framed; p04, p05, p10, p25 to p27 have no location.",
-  "competitors_note": "The first seven were chosen before the audit; the rest were added because an engine recommended them in 2 or more answers. '.invalid' domains are unknown (name matching only)."
+  "competitors_note": "The first seven were chosen before the audit; the rest were added because an engine recommended them in 2 or more answers. '.invalid' domains are unknown (name matching only).",
+  "targets": [
+    "Aurora",
+    "Quintessentially",
+    "Velocity Black",
+    "Ten Lifestyle",
+    "Timpi",
+    "Your Family PA",
+    "Vi-VA",
+    "Lifemin Assistant",
+    "LS Assist",
+    "AskChenai",
+    "annabel",
+    "Hidden Gem"
+  ],
+  "targets_note": "Companies BlckBx wants to appear above (owner, 1 December 2026)."
 }

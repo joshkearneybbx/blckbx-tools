@@ -32,7 +32,7 @@ These four (p01, p08, p14, p26) are BlckBx's strongest ground: more than one eng
 
 ## 3. Assumptions
 
-- **Brand:** BlckBx (blckbx.co.uk). A membership giving a dedicated, named personal assistant for life admin outside work. Core £99 a month + VAT (up to 5 tasks), Black £299 + VAT (unlimited), Bespoke on enquiry, 12-month commitment. Also sold to employers. The terms also list **Flex, £300 a year for 15 tasks**, which the website doesn't show.
+- **Brand:** BlckBx (blckbx.co.uk). A membership giving a dedicated, named personal assistant for life admin outside work. Core £99 a month + VAT (up to 5 tasks), Black £299 + VAT (unlimited), Bespoke on enquiry, 12-month commitment. Also sold to employers. **Flex (£300 a year, 15 tasks) is no longer offered** but is still in the terms.
 - **Buyers:** busy working professionals, often dual-career parents, and employers. Strongest in the UK, with clients around the world.
 - **Competitors chosen beforehand:** Ten Ahead, Velocity Black, Quintessentially, Ten Lifestyle, John Paul, Time etc, Duckbill. Every brand recommended in 2+ answers was added afterwards (`brand.json`).
 - **Engines:** Claude (Claude Code with web search, a clean empty folder per question; close to but not the same as claude.ai). ChatGPT, Gemini and Perplexity (their apps, temporary or incognito chats, collected by the team). All from the UK on 1 December 2026.
@@ -73,6 +73,28 @@ These four (p01, p08, p14, p26) are BlckBx's strongest ground: more than one eng
 - **Timpi** is the only everyday-PA rival recommended by three engines. Its "family concierge" page is written for dual-career couples, with school admin, childcare research and holiday and sick cover listed plainly.
 - **Bespoke PA Desk** is ChatGPT's default (10 of 27 answers). Its home page states the offer as text: a dedicated assistant, £35 an hour, from £140 a month for 4 hours, unused hours roll over, no contract.
 
+## 6b. Against the companies BlckBx wants to beat
+
+Of the 92 answers, BlckBx was recommended in 13. How the 12 target companies did in the same answers, and which came higher when both were recommended:
+
+| Company | Recommended in | BlckBx higher / lower when both appear | Recommended without BlckBx | Engines |
+|---|---|---|---|---|
+| Quintessentially | **20** | 1 / 1 | 18 | all four |
+| Timpi | **11** | **2 / 1** | 8 | ChatGPT, Gemini, Perplexity |
+| Velocity Black | **10** | never together | 10 | all four |
+| Ten (Ten Lifestyle / Ten Concierge) | **10** | never together | 10 | all four |
+| Vi-VA | 4 | **2 / 0** | 2 | Gemini |
+| Hidden Gem | 1 | **1 / 0** | 0 | Perplexity |
+| AskChenai | 1 | **1 / 0** | 0 | Gemini |
+| annabel | 1 | never together | 1 | Gemini |
+| Aurora, Your Family PA, Lifemin Assistant, LS Assist | **0** | | | none of the four |
+
+**What this means:**
+- **BlckBx already beats the smaller PA services.** Aurora, Your Family PA, Lifemin Assistant and LS Assist never appeared in any answer. Vi-VA, Hidden Gem, AskChenai and annabel appeared 1 to 4 times, and when they shared an answer with BlckBx, BlckBx was higher every time.
+- **Timpi is the close race.** BlckBx is ahead when they meet (2 of 3), but Timpi appears in 8 answers without BlckBx (p03, p05, p06, p27 among them), the everyday "who can do my family admin" questions.
+- **Quintessentially, Velocity Black and Ten win a different set of questions.** They dominate "lifestyle management", "concierge", "alternatives to…" and "X vs Y" questions, where BlckBx has never been named. To appear above them, BlckBx has to enter that category: be on the concierge lists the engines cite (resident.com, luxe.digital, The Sybarite, luxurylondon.co.uk) and answer price questions. At £299 a month it's the obvious answer to p13 "cheaper alternative to Velocity Black", but no engine knows the price.
+- Several targets' sites block automated readers (Quintessentially, Velocity Black, Vi-VA, Lifemin Assistant), so their pages couldn't be compared. Of those that could be read, LS Assist and annabel state prices as text; Timpi, AskChenai and Hidden Gem don't.
+
 ## 7. Up for grabs
 
 No engine recommended any vendor for **p19 to p24**: lifestyle membership price per month, whether a concierge membership is worth it for a busy family, planning a family holiday, school admin as a working parent, finding a reliable tradesperson, and Christmas presents with no time (Perplexity didn't reach these). Every engine tells people to delegate these jobs, then names nobody to delegate them to. BlckBx has blog posts on p22 to p24; no engine cited them.
@@ -89,7 +111,7 @@ No engine recommended any vendor for **p19 to p24**: lifestyle membership price 
 | Claim | Engines | What's true | Likely source |
 |---|---|---|---|
 | Prices not found: "Loading price…", "on enquiry", "Core and Black not publicly listed" | Claude, ChatGPT, Gemini | Core £99, Black £299 a month + VAT | Prices only appear after JavaScript runs |
-| **"Black: up to 15 tasks a month"**; "website and terms differ… confirm before subscribing" | ChatGPT (4 answers), Gemini (b02) | Black is unlimited on the website and in today's terms | No live page says this. Probably Flex (15 tasks a **year**) blended into Black, or an older copy of the terms |
+| **"Black: up to 15 tasks a month"**; "website and terms differ… confirm before subscribing" | ChatGPT (4 answers), Gemini (b02) | Black is unlimited on the website and in today's terms | **The terms before April 2026 said this** (the website's own tests now check it's gone). Engines are still reading the old version, and blending in Flex (15 tasks a year) |
 | "Core is listed at £299 a month" | Perplexity | Core £99, Black £299 | Prices read without the plan names |
 | "From £300 a year" (Flex) | ChatGPT, Gemini | Flex is in the terms only | The terms page |
 | "Mixes AI with human assistants", "tech-led" | Claude, ChatGPT | "Your assistant is a person, not a chatbot" | CB Insights, press, App Store |
@@ -111,7 +133,7 @@ Correct on all engines: the three memberships and what they include, the 12-mont
 ## 11. Site problems
 
 1. **Membership prices are invisible to AI.** They load by JavaScript, and no page or `llms.txt` states them.
-2. **Flex is in the terms but not on the website**, and engines blend it into Black.
+2. **Flex is discontinued but still in the terms**, and engines blend it into Black.
 3. Otherwise clean: AI crawlers allowed, `llms.txt` and sitemap present, home page readable without JavaScript.
 
 ## 12. Agent check
@@ -123,7 +145,7 @@ Not applicable.
 Ranked by how many questions each could move across engines, with price, alternatives and vs questions weighted up.
 
 1. **Put the prices in the page itself and in `llms.txt`,** each next to its plan name: "Core £99 a month + VAT, up to 5 tasks; Black £299 + VAT, unlimited tasks". *Moves:* the 9 price answers, b02 on every engine, and every comparison table. *Evidence:* sections 9 to 11.
-2. **Settle Flex.** Show it on the website, or take it out of the terms. Word Black as "unlimited tasks" wherever it appears. If an older version of the terms ever said 15 a month, that's what engines are still reading, and the clear current wording will replace it over time. *Moves:* the "confirm before subscribing" warning on ChatGPT and Gemini.
+2. **Remove Flex from the terms** (discontinued) and keep Black worded as "unlimited tasks" everywhere. The old "15 tasks a month" wording is gone from the site; engines will drop it as they re-read the current terms. *Moves:* the "confirm before subscribing" warning on ChatGPT and Gemini. Spec: `blckbx-website/docs/flex-removal-and-plain-prices-spec-2026-12-01.md`, which also covers fix 1.
 3. **Answer the buyer's own question on the site.** A page or section that opens "Can I pay someone to handle my school emails, bookings and bills? Yes…", for working parents and busy professionals, with the price. Model it on Timpi's family-concierge page. *Moves:* the 66 buyer-worded answers, where BlckBx gets 8%.
 4. **Publish plain comparison pages:** a UK alternative to Duckbill; BlckBx vs an hourly PA (Time etc, Bespoke PA Desk) vs a luxury concierge; and "delegating tasks vs delegating responsibility", the distinction ChatGPT draws in p17. *Moves:* the alternatives and vs questions (0 of 9 vs answers today), building on the wins in p14 and p26.
 5. **Get onto the lists Claude cites:** the resident.com guides, luxe.digital, Which?'s life-admin article, luxurylondon.co.uk, The Sybarite, usecarly.com. *Moves:* Claude's 17 "Not in the running" questions.
