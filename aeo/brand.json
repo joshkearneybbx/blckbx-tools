@@ -186,6 +186,30 @@
       "aliases": [
         "Tiger Private"
       ]
+    },
+    "Vi-VA": {
+      "domain": "vi-va.invalid",
+      "aliases": [
+        "ViVA"
+      ]
+    },
+    "Little Ones London": "littleoneslondon.invalid",
+    "Nota Bene Global": "notabeneglobal.invalid",
+    "Pure Entertainment Group": "pureentertainmentgroup.invalid",
+    "Lindy": "lindy.ai",
+    "Cozi": "cozi.com",
+    "Perfect Household Staff": "perfecthouseholdstaff.invalid",
+    "Greycoat Lumley": {
+      "domain": "greycoatlumleys.invalid",
+      "aliases": [
+        "Greycoat Lumleys"
+      ]
+    },
+    "American Express Platinum": {
+      "domain": "americanexpress.invalid",
+      "aliases": [
+        "Amex Platinum"
+      ]
     }
   },
   "markets_note": "Primary market UK; serves clients internationally. Most prompts are UK-framed; p04, p05, p10, p25 to p27 have no location.",
