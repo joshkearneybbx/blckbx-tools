@@ -267,10 +267,20 @@ this server; the browser only sends the user's BlckBx Tools (PocketBase) sign-in
 
 `period` is `30d` (default), `this_month` or `last_month`; each is compared with the matching earlier window.
 
-**Access.** `proxy.ts` checks every `/api/marketing/*` request: it asks PocketBase (`TOOLS_POCKETBASE_URL`,
-`auth-refresh`) whether the token is valid and the user's `allowed_tools` contains `marketing` or `all`
-(cached 60 s; outages are not cached). CORS is allowed only for `TOOLS_ORIGINS`.
+**Where it lives.** The dashboard is served inside BlckBx Tools at `tools.blckbx.co.uk/marketing`.
+It is built with `basePath: '/marketing'` (`lib/basePath.ts`), so all paths in this README sit under
+`/marketing` (e.g. `/marketing/api/health`). `<Link>`, router calls and `redirect()` add it automatically;
+`fetch`, `EventSource` and plain `<img>`/`<a>` paths must use `withBase()`. Tools' nginx forwards
+`/marketing` to this app (`MARKETING_UPSTREAM` in blckbx-tools).
+
+**Access.** When `TOOLS_POCKETBASE_URL` is set, `proxy.ts` requires a Tools sign-in on every page and API.
+Tools keeps its PocketBase sign-in in the browser, so `/signin` sends that token once to `/api/session`;
+the proxy asks PocketBase (`auth-refresh`) whether it is valid and the user's `allowed_tools` contains
+`marketing` or `all`, then sets a signed `mk_session` cookie for 8 hours (`MARKETING_SESSION_SECRET`).
+Not signed in to Tools: off to the Tools login, which returns to the same page. API calls may also send
+the Tools token as a Bearer header. `/api/seo-changes` and `/api/cron/*` keep their own tokens.
 `MARKETING_AUTH_DISABLED=1` skips the check for local development and is ignored in production.
+Locally, run Tools (`npm run dev`, which forwards `/marketing` to port 3100) and this app on port 3100.
 
 **Sign-ups on the website** use pages the site already has, so no new tracking is needed:
 `/join/` → "Continue to checkout" (Stripe) → `/payment-successful/` (new member); `/thank-you/` (enquiry).
@@ -279,17 +289,16 @@ excluding `source = existing_verification` (a returning member signing in again)
 
 ### Going live on Coolify
 
-1. Push this repo to GitHub and create a Coolify app from it (Dockerfile build), e.g.
-   `marketing-api.blckbx.co.uk`.
-2. Set `TOOLS_POCKETBASE_URL`, `TOOLS_ORIGINS` (the Tools URL), `BREVO_API_KEY`, `BLCKBOOK_POSTHOG_API_KEY`, and
-   the website PostHog settings (`POSTHOG_PROJECT_ID`, `POSTHOG_PERSONAL_API_KEY`,
-   `POSTHOG_MARKETING_SITE_CONFIRMED=1`) once a read key for the website project exists.
-3. If Cloudflare Zero Trust covers this domain, add a **Bypass** policy for the path `/api/marketing/*`.
-   Otherwise the Tools browser requests are redirected to the Access login. That path checks sign-in itself.
-4. Brevo may refuse an unknown server IP: approve it in Brevo → Security → Authorised IPs.
-5. In BlckBx Tools on Coolify, set the build variable `VITE_MARKETING_API_URL` to this app's URL and redeploy.
-6. In PocketBase, give the right people `marketing` in `allowed_tools`. If that field is a select, first add
-   `marketing` as an option.
+1. Push this repo to GitHub and create a Coolify app from it (Dockerfile build). It needs no public
+   domain of its own: Tools reaches it over Coolify's shared Docker network. Health check:
+   `/marketing/api/health` on port 3000.
+2. Set `TOOLS_POCKETBASE_URL`, `MARKETING_SESSION_SECRET` (any long random string), `BREVO_API_KEY`,
+   `BLCKBOOK_POSTHOG_API_KEY`, and the website PostHog settings (`POSTHOG_PROJECT_ID`,
+   `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_MARKETING_SITE_CONFIRMED=1`).
+3. Brevo may refuse an unknown server IP: approve it in Brevo → Security → Authorised IPs.
+4. In BlckBx Tools on Coolify, set `MARKETING_UPSTREAM` to this app's internal address (for example
+   `http://<container name>:3000`; both apps need "Connect to predefined network" on) and redeploy Tools.
+5. In PocketBase, give the right people `marketing` in `allowed_tools` (already an option in Tools).
 
 ---
 

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { withBase } from '@/lib/basePath';
 
 export default function LoginPage() {
   const [password, setPassword] = useState('');
@@ -13,7 +14,7 @@ export default function LoginPage() {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const res = await fetch('/api/login', {
+    const res = await fetch(withBase('/api/login'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password }),

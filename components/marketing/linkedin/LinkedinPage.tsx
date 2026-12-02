@@ -15,6 +15,7 @@ import { formatRange, type MarketingPeriod } from '@/lib/marketing/period';
 import { DailyChart } from '../DailyChart';
 import { useMarketing, usePeriod } from '../hooks';
 import { AboutNumbers, Card, DataState, ErrorState, MetricSelect, RankedBarList, Skeleton, StatCard } from '../ui';
+import { withBase } from '@/lib/basePath';
 
 type Data = LinkedinReport & { period: MarketingPeriod };
 type Response = Data | { connected: false; reason: string; period: MarketingPeriod };
@@ -58,7 +59,7 @@ function UploadPanel({ open: startOpen, onDone }: { open: boolean; onDone: () =>
     setBusy(true);
     setResponse(null);
     try {
-      const res = await fetch('/api/marketing/linkedin/upload', { method: 'POST', body: form });
+      const res = await fetch(withBase('/api/marketing/linkedin/upload'), { method: 'POST', body: form });
       const body = (await res.json().catch(() => ({}))) as UploadResponse;
       setResponse(res.ok ? body : { ...body, error: body.error ?? `The upload didn't work (${res.status}).` });
       if (res.ok && (body.results?.some((r) => r.ok) || body.totalSaved)) {

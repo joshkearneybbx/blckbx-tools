@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
+import { BASE_PATH } from "./lib/basePath";
 
 const nextConfig: NextConfig = {
+  // Served inside BlckBx Tools at tools.blckbx.co.uk/marketing (lib/basePath.ts).
+  basePath: BASE_PATH,
   // Route segments use `export const revalidate` for panel caching (spec 4),
   // which cacheComponents does not allow.
   cacheComponents: false,

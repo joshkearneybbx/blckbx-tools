@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { withBase } from '@/lib/basePath';
 
 export interface PanelState<T> {
   data: T | undefined;
@@ -23,7 +24,7 @@ export function usePanel<T>(path: string, range: number | string, channel?: stri
 
   useEffect(() => {
     let cancelled = false;
-    fetch(key)
+    fetch(withBase(key))
       .then(async (res) => {
         const json = await res.json();
         if (!res.ok) throw new Error(json.detail ?? json.error ?? `Request failed (${res.status})`);

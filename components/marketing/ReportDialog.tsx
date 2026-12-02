@@ -5,6 +5,7 @@ import { Download, Loader2, X } from 'lucide-react';
 import { TREND_METRICS, type TrendMetric } from '@/lib/marketing/trendPoints';
 import { useMarketing, usePeriod } from './hooks';
 import { defaultTrendMetric } from './overview/TrendCard';
+import { withBase } from '@/lib/basePath';
 
 /** Kept in step with REPORT_SECTIONS in lib/report/data.ts (server-only). */
 const SECTIONS = [
@@ -50,7 +51,7 @@ export function DownloadReportButton() {
     setError(null);
     setDone(null);
     try {
-      const res = await fetch('/api/marketing/report', {
+      const res = await fetch(withBase('/api/marketing/report'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ period: choice.key, from: choice.range?.from, to: choice.range?.to, include, trendMetric: chosenMetric, notes }),

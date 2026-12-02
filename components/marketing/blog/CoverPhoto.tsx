@@ -7,6 +7,7 @@ import type { RealPhoto } from '@/lib/blog/unsplash';
 import type { RunCover } from '@/lib/skillRunner';
 import { useJson } from '../hooks';
 import { inputClass, useRememberedName } from './shared';
+import { withBase } from '@/lib/basePath';
 
 interface Call {
   name: string;
@@ -83,7 +84,7 @@ function Picker({ runId, start, onChosen, onCancel }: { runId: string; start: st
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/skills/runs/${runId}/cover`, {
+      const res = await fetch(withBase(`/api/skills/runs/${runId}/cover`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ photoId: selected.id, chosenBy: name }),
@@ -247,7 +248,7 @@ export function CoverPhoto({ runId, calls, running, output }: { runId: string; c
 
   async function removeReal() {
     setError(null);
-    const res = await fetch(`/api/skills/runs/${runId}/cover`, { method: 'DELETE' }).catch(() => null);
+    const res = await fetch(withBase(`/api/skills/runs/${runId}/cover`), { method: 'DELETE' }).catch(() => null);
     if (res?.ok) setOverride({ cover: null });
     else setError("That didn't work. Try again shortly.");
   }

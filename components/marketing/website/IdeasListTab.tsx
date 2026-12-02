@@ -6,6 +6,7 @@ import { ChevronDown, Copy, PenLine } from 'lucide-react';
 import { usePanel } from '@/components/usePanel';
 import { formatCount, formatPercent } from '@/lib/marketing/compare';
 import { Card, DataState, ErrorState, Skeleton } from '../ui';
+import { withBase } from '@/lib/basePath';
 
 interface OpportunityRow {
   id: string;
@@ -99,7 +100,7 @@ export function IdeasListTab() {
 
   const patch = async (id: string, body: Record<string, unknown>) => {
     setSaveError(null);
-    const res = await fetch(`/api/opportunities/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+    const res = await fetch(withBase(`/api/opportunities/${id}`), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
     if (!res?.ok) setSaveError("That change wasn't saved. Try again shortly.");
     q.retry();
   };

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ExternalLink, Send } from 'lucide-react';
 import { useJson } from '../hooks';
+import { withBase } from '@/lib/basePath';
 
 type Status = {
   configured: boolean;
@@ -31,7 +32,7 @@ export function SendToWebsite({ runId }: { runId: string }) {
     setBusy(true);
     setResult(null);
     try {
-      const res = await fetch(`/api/skills/runs/${runId}/wagtail`, { method: 'POST' });
+      const res = await fetch(withBase(`/api/skills/runs/${runId}/wagtail`), { method: 'POST' });
       const json = await res.json().catch(() => ({}));
       setResult({ ok: Boolean(json.ok), message: json.message ?? json.error ?? "That didn't work. Try again shortly.", editUrl: json.editUrl });
       q.retry();

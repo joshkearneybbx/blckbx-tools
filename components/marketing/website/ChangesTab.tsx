@@ -8,6 +8,7 @@ import { CHANGE_KINDS, CHANGE_TARGETS, VERDICTS } from '@/lib/marketing/changes'
 import { londonToday } from '@/lib/marketing/period';
 import { Field, inputClass, PrimaryButton } from '../blog/shared';
 import { Card, DataState, ErrorState, Skeleton } from '../ui';
+import { withBase } from '@/lib/basePath';
 
 interface ChangeRow {
   id: string;
@@ -65,7 +66,7 @@ function AddChange({ onAdded }: { onAdded: () => void }) {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/marketing/changes', {
+      const res = await fetch(withBase('/api/marketing/changes'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, date: form.date || today }),

@@ -13,6 +13,7 @@ import {
   type MarketingPeriod,
   type MarketingPeriodKey,
 } from '@/lib/marketing/period';
+import { withBase } from '@/lib/basePath';
 
 const STORAGE_KEY = 'blckbx_marketing_period';
 
@@ -159,7 +160,7 @@ export function useJson<T>(url: string | null): Loaded<T> {
   useEffect(() => {
     if (!key) return;
     let cancelled = false;
-    fetch(key, { cache: 'no-store' })
+    fetch(withBase(key), { cache: 'no-store' })
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.error ?? `Something went wrong (${res.status}).`);
@@ -196,7 +197,7 @@ export function useEmailSends(): EmailSendDay[] {
     if (!sendsRequest || Date.now() - sendsRequest.at > 5 * 60_000) {
       sendsRequest = {
         at: Date.now(),
-        value: fetch('/api/marketing/email/sends', { cache: 'no-store' })
+        value: fetch(withBase('/api/marketing/email/sends'), { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : { sends: [] }))
           .then((d: { sends?: EmailSendDay[] }) => d.sends ?? [])
           .catch(() => []),

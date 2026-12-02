@@ -13,6 +13,7 @@ import { DraftStatus, inputClass, type RunStatus } from '@/components/marketing/
 import { friendlyNote, runHeading, summariseSteps, timeAgo } from '@/components/marketing/blog/runLabels';
 import { formatDateLong } from '@/lib/marketing/compare';
 import { skills, skillLimits, skillModel, type SkillConfig } from '@/skills.config';
+import { withBase } from '@/lib/basePath';
 
 interface RunEvent {
   type: 'text_delta' | 'message' | 'tool_start' | 'tool_end' | 'note' | 'status';
@@ -95,12 +96,12 @@ export default function SkillsPage() {
     setRunId(id);
   };
   const closeRun = () => {
-    window.history.pushState(null, '', '/skills');
+    window.history.pushState(null, '', withBase('/skills'));
     setRunId(null);
   };
 
   useEffect(() => {
-    fetch('/api/skills/runs')
+    fetch(withBase('/api/skills/runs'))
       .then((r) => r.json())
       .then((d) => setHistory(d.runs ?? []))
       .catch(() => setHistory([]));
@@ -185,7 +186,7 @@ function HelperCard({ skill, onStarted }: { skill: SkillConfig; onStarted: (id: 
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/skills/runs', {
+      const res = await fetch(withBase('/api/skills/runs'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ skillId: skill.id, inputs: values }),
@@ -314,7 +315,7 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
 
   useEffect(() => {
     const loadMeta = () =>
-      fetch(`/api/skills/runs/${runId}`)
+      fetch(withBase(`/api/skills/runs/${runId}`))
         .then((r) => r.json())
         .then((d) => {
           setStats(d.stats ?? null);
@@ -362,7 +363,7 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
       }
     };
 
-    const es = new EventSource(`/api/skills/runs/${runId}/stream`);
+    const es = new EventSource(withBase(`/api/skills/runs/${runId}/stream`));
     es.onopen = () => {
       sent = 0;
     };
@@ -376,7 +377,7 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
     es.onerror = () => {
       if (finished || es.readyState !== EventSource.CLOSED || poll) return;
       const check = () =>
-        fetch(`/api/skills/runs/${runId}`, { cache: 'no-store' })
+        fetch(withBase(`/api/skills/runs/${runId}`), { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .then((d: { status?: string; error?: string; events?: RunEvent[] } | null) => {
             if (!d || finished) return;
@@ -406,14 +407,14 @@ function RunView({ runId, onClose, onContinued }: { runId: string; onClose: () =
   const fileName = `${heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'draft'}.md`;
 
   const stop = async () => {
-    await fetch(`/api/skills/runs/${runId}/stop`, { method: 'POST' });
+    await fetch(withBase(`/api/skills/runs/${runId}/stop`), { method: 'POST' });
   };
 
   const send = async () => {
     if (!followUp.trim() || sending) return;
     setSending(true);
     try {
-      const res = await fetch(`/api/skills/runs/${runId}/messages`, {
+      const res = await fetch(withBase(`/api/skills/runs/${runId}/messages`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: followUp.trim() }),

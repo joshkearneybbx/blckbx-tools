@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { formatDateLong } from '@/lib/marketing/compare';
+import { withBase } from '@/lib/basePath';
 
 /** A skill run as the history endpoint returns it. */
 export interface RunSummary {
@@ -74,7 +75,7 @@ export function useStartRun() {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/skills/runs', {
+      const res = await fetch(withBase('/api/skills/runs'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ skillId, inputs, requestedBy: requestedBy.trim() }),

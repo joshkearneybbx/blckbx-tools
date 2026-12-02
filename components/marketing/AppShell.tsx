@@ -14,8 +14,10 @@ import {
   Monitor,
   PenLine,
   X,
+  ArrowLeft,
   type LucideIcon,
 } from 'lucide-react';
+import { TOOLS_HOME, withBase } from '@/lib/basePath';
 
 interface NavItem {
   href: string;
@@ -50,7 +52,7 @@ function Wordmark() {
   return (
     <Link href="/" className="block rounded-sm" aria-label="BlckBx Marketing, overview">
       {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
-      <img src="/brand/blckbx-logo-light.svg" alt="" width={85} height={32} className="h-8 w-auto" />
+      <img src={withBase('/brand/blckbx-logo-light.svg')} alt="" width={85} height={32} className="h-8 w-auto" />
       <span className="mt-2.5 block text-[11px] font-medium uppercase leading-4 tracking-[0.28em] text-sand-400">
         Marketing
       </span>
@@ -91,6 +93,16 @@ function UtilityLinks({ pathname, onNavigate }: { pathname: string; onNavigate?:
   const notesActive = pathname === '/notes';
   return (
     <ul className="space-y-1">
+      <li>
+        {/* A full page load: BlckBx Tools is a separate app on the same site. */}
+        <a
+          href={TOOLS_HOME}
+          className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[14px] font-medium leading-5 text-sand-200 hover:bg-white/[0.06] hover:text-sand-50"
+        >
+          <ArrowLeft aria-hidden size={18} strokeWidth={1.6} className="text-sand-400" />
+          Back to BlckBx Tools
+        </a>
+      </li>
       <li>
         <Link
           href="/notes"
@@ -136,7 +148,7 @@ function MobileNav({ pathname }: { pathname: string }) {
       <header className="sticky top-0 z-40 flex h-16 items-center justify-between bg-ink px-4 sm:px-6 lg:hidden">
         <Link href="/" className="flex items-center gap-3 rounded-sm" aria-label="BlckBx Marketing, overview">
           {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG */}
-          <img src="/brand/blckbx-logo-light.svg" alt="" width={85} height={32} className="h-7 w-auto" />
+          <img src={withBase('/brand/blckbx-logo-light.svg')} alt="" width={85} height={32} className="h-7 w-auto" />
           <span className="pt-px text-[11px] font-medium uppercase leading-4 tracking-[0.24em] text-sand-400">Marketing</span>
         </Link>
         <button
@@ -186,7 +198,7 @@ function MobileNav({ pathname }: { pathname: string }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  if (pathname === '/login') return <>{children}</>;
+  if (pathname === '/login' || pathname === '/signin') return <>{children}</>;
 
   return (
     <div className="mk-shell min-h-screen bg-sand-50 text-grey-800">
