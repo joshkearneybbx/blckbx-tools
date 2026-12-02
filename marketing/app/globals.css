@@ -1,0 +1,354 @@
+@import "tailwindcss";
+
+/*
+ * BlckBx design system (see the BlckBx Design System style guide).
+ * Cormorant Garamond for headings, Inter for everything else.
+ * Near-black #171717, warm taupe #898479 pre-headings, black buttons
+ * with trailing arrows, diamond bullets, warm hairlines.
+ */
+:root {
+  --ink: #171717; /* headings, links, primary button bg */
+  --black: #000000; /* body 2xl */
+  --graphite: #181818; /* body xl semibold */
+  --body: #404040; /* body copy */
+  --muted: #696969; /* muted body */
+  --taupe: #898479; /* pre-headings on dark contexts, chart series, accents */
+  --label: #6b665c; /* small tracked labels (AA-safe warm grey, taupe family) */
+  --line: #d6d3d1; /* warm hairline borders */
+  --field-line: #8b8780; /* form-field borders (visible affordance) */
+  --wash: #f7f5f2; /* warm wash for note boxes */
+  --white: #ffffff;
+  --growth-bg: #f8f7f4;
+  --growth-sidebar: #1f2021;
+  --growth-accent: #bc5a3d;
+  --growth-positive: #27815c;
+  --growth-negative: #b73e38;
+  --growth-radius: 10px;
+  /* functional semantics (not part of the marketing palette;
+     always paired with an arrow or label so colour is not the only signal) */
+  --pos: #15803d;
+  --neg: #b91c1c;
+}
+
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-heading), ui-serif, serif;
+}
+
+/*
+ * Marketing dashboard tokens (design spec section 2). Brand palette plus two
+ * semantic colours that are always paired with words and an arrow.
+ */
+@theme {
+  --color-ink: #1d1c1b;
+  --color-sand-50: #fffdf9;
+  --color-sand-100: #efece6;
+  --color-sand-200: #dbd7cf;
+  --color-sand-300: #c6c2b8;
+  --color-sand-400: #b2ada3;
+  --color-sand-600: #898479;
+  --color-sand-700: #756f65;
+  --color-sand-800: #605b52;
+  --color-grey-800: #545454;
+  --color-positive: #2f6b3f;
+  --color-negative: #a1422f;
+}
+
+/* Big numbers: lining, equal-width figures so values line up. */
+.figures {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
+}
+
+/* Focus is always visible on the dashboard. */
+.mk-focus:focus-visible,
+.mk-shell a:focus-visible,
+.mk-shell button:focus-visible,
+.mk-shell select:focus-visible,
+.mk-shell summary:focus-visible {
+  outline: 2px solid #1d1c1b;
+  outline-offset: 2px;
+}
+.mk-nav a:focus-visible,
+.mk-nav button:focus-visible {
+  outline-color: #fffdf9;
+}
+
+.mk-drawer::backdrop {
+  background: rgb(29 28 27 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-shell *,
+  .mk-shell *::before,
+  .mk-shell *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background: #fffdf9;
+  color: var(--body);
+  font-family: var(--font-body), ui-sans-serif, sans-serif;
+}
+
+/* ---- Typography ------------------------------------------------------- */
+
+.pre-heading {
+  font-family: var(--font-body), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+/* scaled variant for dense surfaces (table headers, badges) */
+.pre-heading-sm {
+  font-family: var(--font-body), sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.heading-1 {
+  font-family: var(--font-heading), serif;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.heading-2 {
+  font-family: var(--font-heading), serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.heading-3 {
+  font-family: var(--font-heading), serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.body-lg {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.body-copy {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--body);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* ---- Buttons ---------------------------------------------------------- */
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--font-body), sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 21px 35px;
+  transition: opacity 0.15s ease;
+}
+
+.btn-primary:hover {
+  opacity: 0.88;
+}
+
+.btn-primary:disabled {
+  background: var(--muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* compact black button (scaled primary for dense UI) */
+.btn-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--font-body), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 9px 16px;
+  transition: opacity 0.15s ease;
+}
+
+.btn-compact:hover {
+  opacity: 0.88;
+}
+
+/* unselected chip / select / input */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 8px 12px;
+}
+
+.chip:hover {
+  border-color: var(--taupe);
+}
+
+.chip-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+
+/* ---- Surfaces --------------------------------------------------------- */
+
+.surface {
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+.wash {
+  background: var(--wash);
+}
+
+/* ---- Bullets: diamond outline (13x13, 1px stroke) ---------------------- */
+
+.diamond li {
+  position: relative;
+  padding-left: 24px;
+  color: var(--body);
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+/* UI-sized variant of the bullet list (dense dashboard surfaces) */
+.diamond li.compact {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* nested lists keep a quieter marker */
+.diamond li li {
+  font-size: 16px;
+}
+
+.diamond li li::before {
+  content: "\2013";
+  font-size: 13px;
+}
+
+.diamond li::before {
+  content: "\25C7";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  font-size: 13px;
+  line-height: 13px;
+  color: var(--ink);
+}
+
+/* ---- Forms ------------------------------------------------------------ */
+
+.field {
+  background: var(--white);
+  border: 1px solid var(--field-line);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: 14px;
+  padding: 9px 12px;
+}
+
+.field:focus {
+  outline: 1px solid var(--ink);
+  outline-offset: 1px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/*
+ * Stacked tables on phones (<StackedTable>): each row becomes a small card and every figure is
+ * labelled with its column heading, so nothing scrolls sideways. The headings stay available to
+ * screen readers, and the wrapper gives the cells explicit table roles so they still read as a table.
+ */
+@media (max-width: 639.98px) {
+  .stacked-table table {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+  }
+  .stacked-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .stacked-table tbody,
+  .stacked-table tbody tr {
+    display: block;
+  }
+  .stacked-table tbody tr {
+    padding: 10px 0;
+  }
+  .stacked-table tbody th,
+  .stacked-table tbody td {
+    display: flow-root;
+    max-width: none !important;
+    padding: 2px 0 !important;
+    text-align: right;
+  }
+  .stacked-table tbody th {
+    padding-bottom: 6px !important;
+    text-align: left;
+    font-weight: 600;
+  }
+  .stacked-table tbody td[data-label]::before {
+    content: attr(data-label);
+    float: left;
+    margin-right: 12px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--color-sand-800);
+    text-align: left;
+  }
+  .stacked-table tbody td[data-label=''] {
+    text-align: left;
+  }
+}

@@ -1,0 +1,106 @@
+[
+  {
+    "page_path": null,
+    "category": "technical",
+    "title": "Measure the real conversion funnel: consultation booked, attended, qualified, application, paid",
+    "hypothesis": "If we instrument consultation booked, attended, qualified, application and paid membership as first-party events segmented by audience and landing page, then we can judge every CRO test on business outcomes because GSC clicks and form submissions alone are not business conversion evidence.",
+    "evidence": {
+      "provenance": "reports/cro/conversion-case-study-claim-audit-2026-10-24.md (blckbx-website repo)",
+      "evidence_quality": "Audit recommendation; prerequisite for evaluating every other item here",
+      "supporting_cases": "ConversionTeam women's health clinic (5,073 users, 45 days, p=.049) is the only case publishing a full test protocol",
+      "guardrail": "Measure qualified consultations, attendance and paid membership, not just submitted forms. Do not compare results across audience segments without splitting them.",
+      "why_it_matters": "The audit found no case establishing a likely lift for BlckBx; only first-party outcome measurement turns these hypotheses into evidence."
+    },
+    "impact": 5,
+    "confidence": 4,
+    "ease": 3,
+    "source": "manual",
+    "status": "idea"
+  },
+  {
+    "page_path": null,
+    "category": "cro",
+    "title": "Short staged intake conversation that explains why each question is asked",
+    "hypothesis": "If we replace the booking form with a short staged conversation that explains why each personal or family question is needed, then qualified consultation rate will improve because high-consideration buyers drop off when asked for sensitive details too early.",
+    "evidence": {
+      "provenance": "reports/cro/conversion-case-study-claim-audit-2026-10-24.md (blckbx-website repo)",
+      "evidence_quality": "Moderate: equity-release win report is a multi-element variant with no published sample; women's health clinic shows only +0.64pp absolute (2.17% to 2.81%) and its conservative estimate is 14%, not the observed 29.7%",
+      "supporting_cases": "Anonymous equity-release lender (79% more leads, one-question-at-a-time calculator + headline + named staff member); women's health clinic form test; Noom teardown (explain why sensitive questions are asked)",
+      "guardrail": "A few questions per step is the Sollis pattern the source actually describes, not strictly one at a time. Do not collect sensitive details before they are necessary, and do not copy Noom's 113-screen flow length.",
+      "measure_as": "Qualified consultations and attendance, not raw form volume"
+    },
+    "impact": 4,
+    "confidence": 3,
+    "ease": 3,
+    "source": "manual",
+    "status": "idea"
+  },
+  {
+    "page_path": null,
+    "category": "cro",
+    "title": "Show a real named assistant on the consultation path",
+    "hypothesis": "If we show a genuinely involved, consenting named assistant or team member on the consultation path, then consultation bookings will improve because high-consideration service buyers convert with visible human reassurance.",
+    "evidence": {
+      "provenance": "reports/cro/conversion-case-study-claim-audit-2026-10-24.md (blckbx-website repo)",
+      "evidence_quality": "Weak: no published test isolates a person's photo; the equity-release result bundles it with a headline and form changes",
+      "supporting_cases": "Anonymous equity-release lender (person-on-the-page variant, 79% more leads as a bundle); GoHenry (trust elements among multiple page changes)",
+      "guardrail": "The person must be real and consent to being shown. Do not borrow partner logos or imply endorsement without a real relationship and permission (GoHenry's Visa prominence was not isolated as the cause)."
+    },
+    "impact": 3,
+    "confidence": 2,
+    "ease": 4,
+    "source": "manual",
+    "status": "idea"
+  },
+  {
+    "page_path": null,
+    "category": "cro",
+    "title": "Genuine member stories and explicit service standards instead of badges or urgency",
+    "hypothesis": "If we replace generic trust signals with genuine, permissioned member stories and explicit service standards, then consultation bookings will improve because the audit found no transferable evidence for borrowed brand trust, unsupported badges, urgency devices or fabricated outcome statistics.",
+    "evidence": {
+      "provenance": "reports/cro/conversion-case-study-claim-audit-2026-10-24.md (blckbx-website repo)",
+      "evidence_quality": "Negative-evidence item: the cases that used urgency (Oliver's Travels 43%...) are non-transferable before/after claims in villa booking, and outcome statistics (Fountain Life's member-outcome stats, Sollis 3x) are unpublished or unverifiable",
+      "supporting_cases": "Oliver's Travels (48-hour date hold, 34% value claim, no test details); GoHenry (Visa trust, not isolated); Fountain Life (outcome stats BlckBx cannot substantiate)",
+      "guardrail": "Do not add artificial holds or urgency. Do not quote or forecast any case-study percentage as a BlckBx expectation. Health outcome statistics are not a model for BlckBx unless real, defined and permissioned."
+    },
+    "impact": 4,
+    "confidence": 3,
+    "ease": 3,
+    "source": "manual",
+    "status": "idea"
+  },
+  {
+    "page_path": null,
+    "category": "cro",
+    "title": "Side-by-side plan comparison with reconciled terms",
+    "hypothesis": "If we present plan inclusions side by side once task limits, price basis, VAT and commitment are reconciled, then plan-page conversion will improve because clearer plan presentation lifted conversions 23% and monthly memberships 31% in the closest published test.",
+    "evidence": {
+      "provenance": "reports/cro/conversion-case-study-claim-audit-2026-10-24.md (blckbx-website repo)",
+      "evidence_quality": "Moderate-weak: Whitepages one-week feature experiment is publisher-reported with no sample size or significance; percentages are not independently audited",
+      "supporting_cases": "Whitepages (three plans side by side, expanded inclusions, monthly/annual toggle: 23% conversion, 31% monthly memberships); Moz (plan comparison + follow-up, multi-phase result 170% over four months)",
+      "guardrail": "No monthly/annual toggle unless both options actually exist — BlckBx's monthly instalment is not a month-to-month contract. Reconcile task limits, price basis, VAT and commitment before comparing plans."
+    },
+    "impact": 3,
+    "confidence": 3,
+    "ease": 4,
+    "source": "manual",
+    "status": "idea"
+  },
+  {
+    "page_path": null,
+    "category": "cro",
+    "title": "Primary CTA that accurately describes the next step",
+    "hypothesis": "If we change the primary CTA to accurately describe what happens next (for example Book a consultation), then CTA click-through will improve because the closest published test of softer, more accurate CTA wording reported 92% more CTA clicks and 13.6% higher overall conversion.",
+    "evidence": {
+      "provenance": "reports/cro/conversion-case-study-claim-audit-2026-10-24.md (blckbx-website repo)",
+      "evidence_quality": "Weak: the Center Parcs case is an aggregator listing with a hosted PDF copy; no primary AB Tasty/Center Parcs page, sample, duration or significance could be verified",
+      "supporting_cases": "Center Parcs (Check availability instead of Book now: 92% more CTA clicks, 13.6% conversion)",
+      "guardrail": "A softer step is only valid if it accurately describes what happens. For BlckBx, Book a consultation or a real calendar-based See available consultation times beats an implied availability check."
+    },
+    "impact": 3,
+    "confidence": 2,
+    "ease": 5,
+    "source": "manual",
+    "status": "idea"
+  }
+]

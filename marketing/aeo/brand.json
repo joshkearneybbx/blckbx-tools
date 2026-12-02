@@ -1,0 +1,261 @@
+{
+  "brand": "BlckBx",
+  "aliases": [
+    "BLCKBX",
+    "Blck Bx",
+    "blckbx.co.uk"
+  ],
+  "domain": "blckbx.co.uk",
+  "sells": "a membership giving you a dedicated personal assistant for life admin outside work",
+  "description": "BlckBx is a UK membership service that gives busy people and families a real, named personal assistant, backed by a team of lifestyle experts, who handles life admin outside work through the BlckBx app: school admin, bookings, travel, gifts, home and family logistics. Core is £99 a month plus VAT (up to 5 tasks), Black is £299 a month plus VAT (unlimited tasks), Bespoke is priced on enquiry. Employers also offer it as an employee benefit.",
+  "buyers": "busy working professionals, often parents in dual-career households, and employers buying it as a staff benefit. Strongest in the UK, with clients around the world",
+  "market": "UK",
+  "devtool": false,
+  "audiences": [
+    {
+      "title": "Working parents",
+      "blurb": "professionals with children, juggling a demanding job and family admin"
+    },
+    {
+      "title": "Busy professionals",
+      "blurb": "lawyers, consultants and people in finance with little spare time"
+    },
+    {
+      "title": "Employers",
+      "blurb": "HR and benefits teams at large firms looking for wellbeing benefits"
+    }
+  ],
+  "not_confused_with": [
+    {
+      "name": "Blackbox AI",
+      "domain": "blackbox.ai",
+      "terms": [
+        "coding",
+        "code generation",
+        "AI coding"
+      ]
+    },
+    {
+      "name": "Black Box Corporation",
+      "domain": "blackbox.com",
+      "terms": [
+        "network infrastructure",
+        "IT solutions",
+        "cabling"
+      ]
+    }
+  ],
+  "competitors": {
+    "Ten Ahead": "tenahead.com",
+    "Velocity Black": {
+      "domain": "velocity.black",
+      "aliases": [
+        "Velocity"
+      ]
+    },
+    "Quintessentially": "quintessentially.com",
+    "Ten Lifestyle": {
+      "domain": "tenlifestylegroup.com",
+      "aliases": [
+        "Ten Lifestyle Group",
+        "Ten Group",
+        "Ten Concierge",
+        "Ten Technologies",
+        "tenconcierge.com"
+      ]
+    },
+    "John Paul": {
+      "domain": "johnpaul.com",
+      "aliases": [
+        "John Paul Group"
+      ]
+    },
+    "Time etc": {
+      "domain": "timeetc.co.uk",
+      "aliases": [
+        "Time Etc",
+        "TimeEtc"
+      ]
+    },
+    "Duckbill": {
+      "domain": "getduckbill.com",
+      "aliases": [
+        "Duck Bill"
+      ]
+    },
+    "Airtasker": "airtasker.com",
+    "TaskRabbit": "taskrabbit.co.uk",
+    "Fiverr": "fiverr.com",
+    "Exclusive Household Staff": "exclusivehouseholdstaff.com",
+    "Maxwell Virtual Solutions": "maxwellvirtualsolutions.co.uk",
+    "Innerplace": {
+      "domain": "innerplace.co.uk",
+      "aliases": [
+        "Innerplace Concierge"
+      ]
+    },
+    "Billionaire Concierge": {
+      "domain": "billionaireconcierge.com",
+      "aliases": [
+        "BC Private"
+      ]
+    },
+    "Good Life Sorted": "goodlifesorted.com",
+    "Virtalent": "virtalent.com",
+    "Mummy PA": {
+      "domain": "mummy-pa.invalid",
+      "aliases": [
+        "Consider It Done"
+      ]
+    },
+    "Chapters Concierge Bureau": "chapters-concierge.invalid",
+    "Knightsbridge Circle": "knightsbridgecircle.com",
+    "Fambot": "fambot.com",
+    "Otium On-Demand": {
+      "domain": "on-demand-concierge.com",
+      "aliases": [
+        "Otium"
+      ]
+    },
+    "Perfect.live": "perfect.live",
+    "Fancy Hands": "fancyhands.com",
+    "Faye": "faye-family-advisor.invalid",
+    "Ohai": {
+      "domain": "ohai.ai",
+      "aliases": [
+        "Ohai.ai"
+      ]
+    },
+    "Carly": "usecarly.com",
+    "Bespoke PA Desk": "bespokepadesk.com",
+    "Taskley": "taskley.club",
+    "Timpi": {
+      "domain": "timpi.co.uk",
+      "aliases": [
+        "Timpi Family Concierge",
+        "Timpi Lifestyle Management"
+      ]
+    },
+    "The Virtual Lifestyle PA": {
+      "domain": "thevirtuallifestylepa.com",
+      "aliases": [
+        "Virtual Lifestyle PA"
+      ]
+    },
+    "Sincura": {
+      "domain": "thesincuragroup.com",
+      "aliases": [
+        "The Sincura Group",
+        "Sincura Group"
+      ]
+    },
+    "Simply Sorted 4U": "simplysorted4u.co.uk",
+    "VuetPA": {
+      "domain": "vuet.life",
+      "aliases": [
+        "Vuet"
+      ]
+    },
+    "Capital A List": "capitalalist.com",
+    "Kensington Concierge": "kensingtonconcierge.co.uk",
+    "Mayfair Lifestyle": {
+      "domain": "mayfairlifestyle.com",
+      "aliases": [
+        "Mayfair Lifestyle Management"
+      ]
+    },
+    "Bloom Concierge": "bloom-concierge.com",
+    "Virtual PALM": {
+      "domain": "vpalm.co.uk",
+      "aliases": [
+        "Surrey Virtual PALM"
+      ]
+    },
+    "Buy Time": "buy-time.co.uk",
+    "48 London": "48london.com",
+    "Fred": {
+      "domain": "hellofred.ai",
+      "aliases": [
+        "hellofred"
+      ]
+    },
+    "Oriel Partners": "orielpartners.co.uk",
+    "Silver & Bow": "silverandbow.com",
+    "ProsperAssist": "prosperassist.com",
+    "My Day Sorted": "mydaysorted.co.uk",
+    "Tiger Recruitment": {
+      "domain": "tiger-recruitment.com",
+      "aliases": [
+        "Tiger Private"
+      ]
+    },
+    "Vi-VA": {
+      "domain": "vi-va.co.uk",
+      "aliases": [
+        "ViVA"
+      ]
+    },
+    "Little Ones London": "littleoneslondon.invalid",
+    "Nota Bene Global": "notabeneglobal.invalid",
+    "Pure Entertainment Group": "pureentertainmentgroup.invalid",
+    "Lindy": "lindy.ai",
+    "Cozi": "cozi.com",
+    "Perfect Household Staff": "perfecthouseholdstaff.invalid",
+    "Greycoat Lumley": {
+      "domain": "greycoatlumleys.invalid",
+      "aliases": [
+        "Greycoat Lumleys"
+      ]
+    },
+    "American Express Platinum": {
+      "domain": "americanexpress.invalid",
+      "aliases": [
+        "Amex Platinum"
+      ]
+    },
+    "Aurora": {
+      "domain": "joinaurora.co",
+      "aliases": [
+        "Join Aurora"
+      ]
+    },
+    "Your Family PA": "yourfamilypa.uk",
+    "Lifemin Assistant": {
+      "domain": "lifeminassistant.co.uk",
+      "aliases": [
+        "Lifemin"
+      ]
+    },
+    "LS Assist": "lsassist.co.uk",
+    "AskChenai": {
+      "domain": "askchenai.com",
+      "aliases": [
+        "Ask Chenai"
+      ]
+    },
+    "annabel": "annabel.co.uk",
+    "Hidden Gem": {
+      "domain": "hiddengempa.co.uk",
+      "aliases": [
+        "Hidden Gem PA"
+      ]
+    }
+  },
+  "markets_note": "Primary market UK; serves clients internationally. Most prompts are UK-framed; p04, p05, p10, p25 to p27 have no location.",
+  "competitors_note": "The first seven were chosen before the audit; the rest were added because an engine recommended them in 2 or more answers. '.invalid' domains are unknown (name matching only).",
+  "targets": [
+    "Aurora",
+    "Quintessentially",
+    "Velocity Black",
+    "Ten Lifestyle",
+    "Timpi",
+    "Your Family PA",
+    "Vi-VA",
+    "Lifemin Assistant",
+    "LS Assist",
+    "AskChenai",
+    "annabel",
+    "Hidden Gem"
+  ],
+  "targets_note": "Companies BlckBx wants to appear above (owner, 1 December 2026)."
+}
