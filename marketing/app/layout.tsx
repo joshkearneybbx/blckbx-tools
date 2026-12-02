@@ -33,6 +33,8 @@ const inter = localFont({
 export const metadata: Metadata = {
   title: "BlckBx Marketing",
   description: "BlckBx marketing dashboard: sign-ups, website, email, BlckBook, search and the blog writer",
+  // Internal: never in search results (also sent as a header, next.config.ts).
+  robots: { index: false, follow: false, nocache: true },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

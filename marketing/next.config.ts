@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
+  // Internal: keep every page, API answer and PDF out of search engines. A header
+  // covers files too, which a <meta> tag can't.
+  async headers() {
+    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] }];
+  },
   // Earlier report addresses now live in the simplified menu.
   async redirects() {
     return [

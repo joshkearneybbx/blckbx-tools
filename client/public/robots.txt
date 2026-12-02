@@ -1,0 +1,6 @@
+# BlckBx Tools is internal. Every page says "noindex" (client/index.html), and
+# Marketing and PocketBase send an X-Robots-Tag: noindex header.
+# Crawling is deliberately allowed: a crawler blocked here can't see "noindex",
+# and Google can still list a blocked address if someone links to it.
+User-agent: *
+Allow: /
