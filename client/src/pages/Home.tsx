@@ -19,7 +19,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { pb } from "@/lib/pocketbase";
-import type { ToolSlug } from "@/lib/tool-access";
+import { isFullPageRoute, type ToolSlug } from "@/lib/tool-access";
 
 interface Pillar {
   slug: string;
@@ -619,7 +619,7 @@ export default function Home() {
               {visiblePillars.map((pillar) => {
                 const Icon = pillar.Icon;
 
-                return pillar.route.startsWith("http") ? (
+                return isFullPageRoute(pillar.route) ? (
                   <a
                     key={pillar.slug}
                     href={pillar.route}

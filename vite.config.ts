@@ -18,6 +18,10 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
+    // Local: the Marketing dashboard (blckbx-growth-dashboard, `pnpm dev -p 3100`).
+    proxy: {
+      "/marketing": { target: "http://localhost:3100", ws: true },
+    },
     fs: {
       strict: true,
       deny: ["**/.*"],

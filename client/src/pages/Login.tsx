@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Redirect } from "wouter";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
+import { isServerRoute } from "@/lib/tool-access";
 
 export default function Login() {
   const { isAuthenticated, isLoading, loginWithGoogle } = useAuth();
@@ -28,6 +29,11 @@ export default function Login() {
   }
 
   if (isAuthenticated) {
+    // Marketing is a separate app on this site: load it, don't route to it.
+    if (isServerRoute(redirectTarget)) {
+      window.location.replace(redirectTarget);
+      return null;
+    }
     return <Redirect to={redirectTarget} />;
   }
 

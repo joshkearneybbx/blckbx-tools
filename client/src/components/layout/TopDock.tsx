@@ -22,7 +22,7 @@ import {
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import { pb } from "@/lib/pocketbase";
-import type { ToolSlug } from "@/lib/tool-access";
+import { isFullPageRoute, type ToolSlug } from "@/lib/tool-access";
 
 interface DockItemConfig {
   key: string;
@@ -218,6 +218,10 @@ export default function TopDock() {
 
   const navigate = (route?: string) => {
     if (!route) return;
+    if (isFullPageRoute(route)) {
+      window.location.assign(route);
+      return;
+    }
     setLocation(route);
   };
 

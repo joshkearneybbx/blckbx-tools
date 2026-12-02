@@ -5,8 +5,6 @@ WORKDIR /app
 
 ARG VITE_POCKETBASE_URL
 ENV VITE_POCKETBASE_URL=$VITE_POCKETBASE_URL
-ARG VITE_MARKETING_API_URL
-ENV VITE_MARKETING_API_URL=$VITE_MARKETING_API_URL
 
 # Copy package files
 COPY package*.json ./
@@ -31,8 +29,12 @@ FROM nginx:alpine
 # Copy built files to nginx
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copy nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Copy nginx configuration (a template: MARKETING_UPSTREAM is filled in at start)
+COPY nginx.conf /etc/nginx/templates/default.conf.template
+ENV NGINX_ENVSUBST_FILTER=MARKETING_
+# Where /marketing is forwarded (blckbx-growth-dashboard). Nothing listens on
+# this default, so /marketing shows "not available" until it is set.
+ENV MARKETING_UPSTREAM=http://127.0.0.1:9
 
 EXPOSE 80
 

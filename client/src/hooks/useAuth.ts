@@ -130,6 +130,8 @@ export function useAuth() {
 
   const logout = () => {
     pb.authStore.clear();
+    // End the Marketing dashboard's own session too (it lives at /marketing).
+    void fetch("/marketing/api/session", { method: "DELETE" }).catch(() => {});
   };
 
   const loginWithGoogle = async () => {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "wouter";
 import { pb } from "@/lib/pocketbase";
+import { isServerRoute } from "@/lib/tool-access";
 import { Loader2 } from "lucide-react";
 import logoUrl from "@assets/blckbx-logo.png";
 
@@ -47,7 +48,8 @@ export default function OAuthCallback() {
         setTimeout(() => {
           const redirectTo = sessionStorage.getItem("blckbx_oauth_redirect") || "/itinerary";
           sessionStorage.removeItem("blckbx_oauth_redirect");
-          navigate(redirectTo);
+          if (isServerRoute(redirectTo)) window.location.replace(redirectTo);
+          else navigate(redirectTo);
         }, 500);
       } catch (err: any) {
         console.error("OAuth callback error:", err);
