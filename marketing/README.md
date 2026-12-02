@@ -270,8 +270,8 @@ this server; the browser only sends the user's BlckBx Tools (PocketBase) sign-in
 **Where it lives.** The dashboard is served inside BlckBx Tools at `tools.blckbx.co.uk/marketing`.
 It is built with `basePath: '/marketing'` (`lib/basePath.ts`), so all paths in this README sit under
 `/marketing` (e.g. `/marketing/api/health`). `<Link>`, router calls and `redirect()` add it automatically;
-`fetch`, `EventSource` and plain `<img>`/`<a>` paths must use `withBase()`. Tools' nginx forwards
-`/marketing` to this app (`MARKETING_UPSTREAM` in blckbx-tools).
+`fetch`, `EventSource` and plain `<img>`/`<a>` paths must use `withBase()`. The code lives in the
+blckbx-tools repo under `marketing/` and runs as its own Coolify app on the `/marketing` path.
 
 **Access.** When `TOOLS_POCKETBASE_URL` is set, `proxy.ts` requires a Tools sign-in on every page and API.
 Tools keeps its PocketBase sign-in in the browser, so `/signin` sends that token once to `/api/session`;
@@ -280,7 +280,11 @@ the proxy asks PocketBase (`auth-refresh`) whether it is valid and the user's `a
 Not signed in to Tools: off to the Tools login, which returns to the same page. API calls may also send
 the Tools token as a Bearer header. `/api/seo-changes` and `/api/cron/*` keep their own tokens.
 `MARKETING_AUTH_DISABLED=1` skips the check for local development and is ignored in production.
-Locally, run Tools (`npm run dev`, which forwards `/marketing` to port 3100) and this app on port 3100.
+Locally, run Tools (`npm run dev` in the repo root, which forwards `/marketing` to port 3100) and this
+app (`pnpm dev -p 3100` in `marketing/`), then open Tools and its Marketing tile.
+
+**Database changes.** Change `lib/db/schema.ts`, run `pnpm db:generate` and commit the new file in
+`drizzle/`. Production applies it on start-up (`instrumentation.ts`); locally `pnpm db:push` still works.
 
 **Sign-ups on the website** use pages the site already has, so no new tracking is needed:
 `/join/` → "Continue to checkout" (Stripe) → `/payment-successful/` (new member); `/thank-you/` (enquiry).
@@ -289,16 +293,26 @@ excluding `source = existing_verification` (a returning member signing in again)
 
 ### Going live on Coolify
 
-1. Push this repo to GitHub and create a Coolify app from it (Dockerfile build). It needs no public
-   domain of its own: Tools reaches it over Coolify's shared Docker network. Health check:
-   `/marketing/api/health` on port 3000.
-2. Set `TOOLS_POCKETBASE_URL`, `MARKETING_SESSION_SECRET` (any long random string), `BREVO_API_KEY`,
-   `BLCKBOOK_POSTHOG_API_KEY`, and the website PostHog settings (`POSTHOG_PROJECT_ID`,
-   `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_MARKETING_SITE_CONFIRMED=1`).
-3. Brevo may refuse an unknown server IP: approve it in Brevo → Security → Authorised IPs.
-4. In BlckBx Tools on Coolify, set `MARKETING_UPSTREAM` to this app's internal address (for example
-   `http://<container name>:3000`; both apps need "Connect to predefined network" on) and redeploy Tools.
-5. In PocketBase, give the right people `marketing` in `allowed_tools` (already an option in Tools).
+The Tools app itself is unchanged. Add a second application next to it:
+
+1. **New resource → Application** from the same GitHub repo (`blckbx-tools`), branch `main`.
+   - Build pack **Dockerfile**, **Base directory** `/marketing`, port **3000**.
+   - **Domain** `https://tools.blckbx.co.uk/marketing`.
+   - Advanced → Proxy: turn **Strip Prefixes off** (the app expects `/marketing` in the path).
+   - Health check path `/marketing/api/health`.
+   - Watch paths `marketing/**`, so Tools-only commits don't rebuild it (and set the Tools app's
+     watch paths to exclude `marketing/**` if you want the reverse).
+2. **New resource → PostgreSQL** (16) in the same project; copy its internal URL into `DATABASE_URL`.
+   Tables are created on the first start.
+3. **Environment variables:** `DATABASE_URL`, `TOOLS_POCKETBASE_URL=https://pocketbase.blckbx.co.uk`,
+   `MARKETING_SESSION_SECRET` (any long random string), `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID=170327`,
+   `POSTHOG_MARKETING_SITE_CONFIRMED=1`, `BLCKBOOK_POSTHOG_API_KEY`, `GSC_SERVICE_ACCOUNT_JSON`, `BREVO_API_KEY`,
+   `OPENSEO_API_KEY`, `OPENSEO_PROJECT_ID`, `FAL_KEY`, `UNSPLASH_ACCESS_KEY` (its own production key),
+   `SEO_LOG_TOKEN`, `CRON_SECRET`. Leave out anything you don't set: an empty value replaces a default.
+4. **Storage:** a volume at `/app/.skill-sessions` (saved blog-writer runs) and the blog writer's AI login
+   at `/root/.pi/agent/auth.json` (see "Skills tab" below).
+5. Brevo may refuse an unknown server IP: approve it in Brevo → Security → Authorised IPs.
+6. In PocketBase, give the right people `marketing` in `allowed_tools` (already an option in Tools).
 
 ---
 

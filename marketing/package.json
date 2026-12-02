@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "db:push": "drizzle-kit push",
+    "db:generate": "drizzle-kit generate",
     "build:gsc-fixture": "node scripts/build-gsc-fixture.mjs",
     "seed:cro-audit": "node scripts/load-seed.mjs seed/cro-audit-2026-10-24.json",
     "sync:writing-rules": "node scripts/sync-writing-rules.mjs"

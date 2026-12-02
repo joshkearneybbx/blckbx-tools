@@ -23,10 +23,17 @@ FROM node:24-alpine AS run
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+# Listen on every interface, IPv4 and IPv6: Docker sets HOSTNAME to the container
+# id, which would make Next listen only on that address, and Alpine's "localhost"
+# is IPv6 first (Coolify's health check uses it).
+ENV HOSTNAME=::
+ENV PORT=3000
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 # AI helper instructions are read from disk at run time.
 COPY --from=build /app/skills ./skills
+# Database migrations, applied on start-up by instrumentation.ts.
+COPY --from=build /app/drizzle ./drizzle
 EXPOSE 3000
 CMD ["node", "server.js"]

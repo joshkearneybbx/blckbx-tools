@@ -29,12 +29,8 @@ FROM nginx:alpine
 # Copy built files to nginx
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copy nginx configuration (a template: MARKETING_UPSTREAM is filled in at start)
-COPY nginx.conf /etc/nginx/templates/default.conf.template
-ENV NGINX_ENVSUBST_FILTER=MARKETING_
-# Where /marketing is forwarded (blckbx-growth-dashboard). Nothing listens on
-# this default, so /marketing shows "not available" until it is set.
-ENV MARKETING_UPSTREAM=http://127.0.0.1:9
+# Copy nginx configuration
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
 
