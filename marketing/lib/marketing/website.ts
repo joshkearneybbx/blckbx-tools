@@ -179,6 +179,9 @@ export async function getWebsiteReport(current: Period, previous: Period): Promi
     ce: `${current.end} 23:59:59`,
     ps: `${previous.start} 00:00:00`,
     pe: `${previous.end} 23:59:59`,
+    // Read the earlier period only when it is shown. Otherwise it is the old site's
+    // traffic, which made the summary query time out in PostHog for no result.
+    from: win.compare ? `${previous.start} 00:00:00` : win.start,
     hosts: env.websiteHosts,
     join: cfg.joinPathPattern,
     joinHosts: cfg.joinHosts,
@@ -205,7 +208,7 @@ export async function getWebsiteReport(current: Period, previous: Period): Promi
        ${metric(checkoutClick)}
      FROM events
      WHERE ${ON_SITE} AND ${BOT_FILTER_SQL}
-       AND timestamp >= toDateTime({ps}) AND timestamp <= toDateTime({ce})`,
+       AND timestamp >= toDateTime({from}) AND timestamp <= toDateTime({ce})`,
     values
   );
 
@@ -253,7 +256,7 @@ export async function getWebsiteReport(current: Period, previous: Period): Promi
        avgIf($session_duration, $start_timestamp >= toDateTime({ps}) AND $start_timestamp <= toDateTime({pe}))
      FROM sessions
      WHERE $pageview_count > 0 AND domain($entry_current_url) IN {hosts}
-       AND $start_timestamp >= toDateTime({ps}) AND $start_timestamp <= toDateTime({ce})`,
+       AND $start_timestamp >= toDateTime({from}) AND $start_timestamp <= toDateTime({ce})`,
     values
   ).catch(() => null);
 
