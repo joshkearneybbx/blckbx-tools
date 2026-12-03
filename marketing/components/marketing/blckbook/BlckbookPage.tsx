@@ -171,6 +171,124 @@ function ShoppingCard({ d }: { d: Data }) {
   );
 }
 
+const NO_REFERRER_HELP =
+  'People who arrived without anything telling us where from: a typed or saved address, an app, or a work email system that hides where links come from.';
+
+function SourcesCard({ d }: { d: Data }) {
+  const rows = d.sources;
+  const total = rows.reduce((n, r) => n + r.people, 0);
+  const hasNoReferrer = rows.some((r) => r.channel === 'No referrer');
+  const hasUnnamed = rows.some((r) => r.parts.some((p) => p.detail?.endsWith('Link not named')));
+  // A part is worth its own line when it says something the channel name doesn't.
+  const partsOf = (r: Data['sources'][number]) => (r.parts.length > 1 || r.parts[0]?.detail ? r.parts : []);
+  return (
+    <Card title="Where visitors came from">
+      <p className="-mt-2 mb-4 text-[14px] leading-5 text-grey-800">
+        Each person is counted once, by how they first arrived in these dates. Sign-ups and gifts are what those same people
+        went on to do.
+      </p>
+      {!rows.length ? (
+        <DataState kind="empty" title="No visitors">
+          No one visited BlckBook in this period.
+        </DataState>
+      ) : (
+        <>
+          <table className="hidden w-full text-[14px] leading-5 @min-[620px]:table">
+            <thead>
+              <tr className="border-b border-sand-300 text-left text-[12px] text-sand-800">
+                <th scope="col" className="py-2 pr-4 font-semibold">
+                  Where from
+                </th>
+                <th scope="col" className="py-2 pr-4 text-right font-semibold">
+                  Visitors
+                </th>
+                <th scope="col" className="py-2 pr-4 text-right font-semibold">
+                  Signed up
+                </th>
+                <th scope="col" className="py-2 text-right font-semibold">
+                  Looked at a gift
+                </th>
+              </tr>
+            </thead>
+            {rows.map((r) => (
+              <tbody key={r.channel} className="figures border-b border-sand-200">
+                <tr className="align-top">
+                  <th scope="row" className="py-3 pr-4 text-left font-semibold text-ink">
+                    {r.channel}
+                    {total > 0 && <span className="ml-2 font-normal text-sand-800">{formatPercent(r.people / total)}</span>}
+                  </th>
+                  <td className="py-3 pr-4 text-right font-semibold text-ink">{formatCount(r.people)}</td>
+                  <td className="py-3 pr-4 text-right font-semibold text-ink">{formatCount(r.signups)}</td>
+                  <td className="py-3 text-right font-semibold text-ink">{formatCount(r.openers)}</td>
+                </tr>
+                {partsOf(r).map((p) => (
+                  <tr key={p.detail ?? '-'} className="align-top text-grey-800">
+                    <th scope="row" className="pb-2 pl-4 pr-4 text-left font-normal [overflow-wrap:anywhere]">
+                      {p.detail ?? 'Other'}
+                    </th>
+                    <td className="pb-2 pr-4 text-right">{formatCount(p.people)}</td>
+                    <td className="pb-2 pr-4 text-right">{formatCount(p.signups)}</td>
+                    <td className="pb-2 text-right">{formatCount(p.openers)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+          <ol className="divide-y divide-sand-200 border-y border-sand-200 @min-[620px]:hidden">
+            {rows.map((r) => (
+              <li key={r.channel} className="py-3">
+                <p className="font-semibold text-ink">{r.channel}</p>
+                <p className="figures mt-1 text-[13px] leading-[18px] text-grey-800">
+                  {countOf(r.people, 'visitor', 'visitors')} · {countOf(r.signups, 'sign-up', 'sign-ups')} ·{' '}
+                  {countOf(r.openers, 'person', 'people')} looked at a gift
+                </p>
+                {partsOf(r).length > 0 && (
+                  <ul className="figures mt-2 space-y-1 border-l-2 border-sand-200 pl-3 text-[13px] leading-[18px] text-grey-800">
+                    {partsOf(r).map((p) => (
+                      <li key={p.detail ?? '-'}>
+                        <span className="text-ink [overflow-wrap:anywhere]">{p.detail ?? 'Other'}</span>:{' '}
+                        {countOf(p.people, 'visitor', 'visitors')}, {countOf(p.signups, 'sign-up', 'sign-ups')}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+          <ul className="mt-4 space-y-2 text-[13px] leading-[18px] text-sand-800">
+            {hasNoReferrer && (
+              <li className="flex gap-2">
+                <Info aria-hidden size={15} className="mt-px shrink-0" />
+                <span>
+                  <strong className="font-semibold">No referrer:</strong> {NO_REFERRER_HELP}
+                </span>
+              </li>
+            )}
+            {d.sourcesBeforeTagging && (
+              <li className="flex gap-2">
+                <Info aria-hidden size={15} className="mt-px shrink-0" />
+                <span>
+                  Links to BlckBook have been tagged since 23 November 2026. Before then, most visitors show as &ldquo;No
+                  referrer&rdquo;, including people who came from emails.
+                </span>
+              </li>
+            )}
+            {hasUnnamed && (
+            <li className="flex gap-2">
+              <Info aria-hidden size={15} className="mt-px shrink-0" />
+              <span>
+                &ldquo;Link not named&rdquo; means the link had no <code>utm_content</code> tag, so we can&apos;t tell which
+                button in the email was pressed.
+              </span>
+            </li>
+            )}
+          </ul>
+        </>
+      )}
+    </Card>
+  );
+}
+
 function GiftName({ g }: { g: Data['topGifts'][number] }) {
   return (
     <>
@@ -423,6 +541,7 @@ export function BlckbookPage() {
               <DailyCard d={d} />
               <ShoppingCard d={d} />
             </div>
+            <SourcesCard d={d} />
             <GiftsCard d={d} />
             <BrowseCard d={d} />
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">

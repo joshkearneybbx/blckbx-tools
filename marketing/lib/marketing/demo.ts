@@ -110,6 +110,16 @@ export function demoBlckbook(p: MarketingPeriod): BlckbookReport {
       { label: 'Member 41AF', identified: false, opens: 96, saves: 31, shopClicks: 6, activeDays: 7 },
       { label: 'Member 0B7D', identified: false, opens: 71, saves: 12, shopClicks: 9, activeDays: 5 },
     ],
+    sources: [
+      { channel: 'Email', people: 420, signups: 60, openers: 210, parts: [
+        { detail: 'Gift guide 2026: Link not named', people: 380, signups: 52, openers: 190 },
+        { detail: 'Gift guide 2026: The homebody', people: 40, signups: 8, openers: 20 },
+      ] },
+      { channel: 'No referrer', people: 300, signups: 40, openers: 120, parts: [{ detail: null, people: 300, signups: 40, openers: 120 }] },
+      { channel: 'BlckBx website', people: 60, signups: 6, openers: 25, parts: [{ detail: 'Header', people: 60, signups: 6, openers: 25 }] },
+      { channel: 'A shared gift list', people: 24, signups: 3, openers: 15, parts: [{ detail: null, people: 24, signups: 3, openers: 15 }] },
+    ],
+    sourcesBeforeTagging: false,
     coverage: { dataSince: '2026-07-01', current: 'full', previous: 'full' },
     notes: ['Example numbers for design review.'],
   };

@@ -2,6 +2,7 @@ import 'server-only';
 import { getEnv } from './env';
 import { compared, londonToday, type Compared } from './marketing/period';
 import { buildDailyPoints, type DailyPoint } from './marketing/daily';
+import { BLCKBOOK_LINKS_TAGGED_FROM, summariseSources, type BlckbookSource } from './marketing/blckbookSources';
 import type { Period } from './types';
 
 /**
@@ -135,6 +136,33 @@ FROM events
 WHERE ${SITE} AND ${CUR}
 GROUP BY day`;
 
+/**
+ * How each visitor first arrived in the period: UTM tags, referrer and whether
+ * the first page was a shared gift list. Grouped into plain-English channels in
+ * lib/marketing/blckbookSources.ts. One row per distinct first visit, so every
+ * person is counted once.
+ */
+const FIRST_VISIT = (prop: string) => `argMinIf(coalesce(toString(${prop}), ''), timestamp, event = '$pageview')`;
+const SOURCES = `SELECT us, um, uc, uco, ref, shared, count() AS people, countIf(su) AS signups, countIf(op) AS openers
+FROM (
+  SELECT person_id,
+    ${FIRST_VISIT('properties.utm_source')} AS us,
+    ${FIRST_VISIT('properties.utm_medium')} AS um,
+    ${FIRST_VISIT('properties.utm_campaign')} AS uc,
+    ${FIRST_VISIT('properties.utm_content')} AS uco,
+    ${FIRST_VISIT('properties.$referring_domain')} AS ref,
+    argMinIf(startsWith(coalesce(properties.$pathname, ''), '/collections/shared'), timestamp, event = '$pageview') AS shared,
+    max(${SIGNUP}) AS su,
+    max(event = 'gift_opened') AS op,
+    countIf(event = '$pageview') AS pageviews
+  FROM events
+  WHERE ${SITE} AND ${CUR}
+  GROUP BY person_id
+)
+WHERE pageviews > 0
+GROUP BY us, um, uc, uco, ref, shared
+LIMIT 1000`;
+
 /** Most active signed-up members. BlckBook does not send names or emails yet. */
 const TOP_MEMBERS = `SELECT toString(person_id) AS pid,
   any(person.properties.email) AS email,
@@ -198,6 +226,10 @@ export interface BlckbookReport {
   /** Real problems worth passing on, shown prominently. */
   attention: string[];
   topMembers: BlckbookMember[];
+  /** Where visitors came from: each person once, by their first visit in the period. */
+  sources: BlckbookSource[];
+  /** The period starts before links were tagged, so most of it shows as "no referrer". */
+  sourcesBeforeTagging: boolean;
   /** When BlckBook data starts, and how much of each window it covers. */
   coverage: { dataSince: string | null; current: CoverageState; previous: CoverageState };
   notes: string[];
@@ -274,7 +306,7 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
     pe: previous.end,
     hosts: env.blckbook.siteHosts,
   };
-  const [dataSince, summaryRows, giftRows, shelfRows, memberRows, throughRows, dailyRows] = await Promise.all([
+  const [dataSince, summaryRows, giftRows, shelfRows, memberRows, throughRows, dailyRows, sourceRows] = await Promise.all([
     getBlckbookDataStart(),
     hogql(buildSummaryQuery(), values),
     hogql(TOP_GIFTS, values),
@@ -282,6 +314,8 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
     hogql(TOP_MEMBERS, values),
     hogql(SHOP_THROUGH, values),
     hogql(DAILY, values),
+    // Optional extra: the rest of the page still loads if this one fails.
+    hogql(SOURCES, values).catch(() => null),
   ]);
 
   const names = [...Object.keys(SUMMARY_METRICS), ...Object.keys(COUNT_METRICS)].flatMap((k) => [k, `${k}_prev`]);
@@ -352,6 +386,21 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
     };
   });
 
+  const str = (v: unknown) => (v === null || v === undefined ? '' : String(v));
+  const sources = summariseSources(
+    (sourceRows ?? []).map((r) => ({
+      utmSource: str(r[0]),
+      utmMedium: str(r[1]),
+      utmCampaign: str(r[2]),
+      utmContent: str(r[3]),
+      referrer: str(r[4]),
+      sharedList: r[5] === true || r[5] === 1 || r[5] === '1',
+      people: num(r[6]),
+      signups: num(r[7]),
+      openers: num(r[8]),
+    }))
+  );
+
   const notes: string[] = [];
   const since = dataSince ? formatDay(dataSince) : null;
   if (since && coverage.current === 'none') {
@@ -400,6 +449,8 @@ export async function getBlckbookReport(current: Period, previous: Period): Prom
     daily,
     attention,
     topMembers,
+    sources,
+    sourcesBeforeTagging: current.start < BLCKBOOK_LINKS_TAGGED_FROM,
     coverage,
     notes,
   };
