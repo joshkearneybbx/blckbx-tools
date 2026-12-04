@@ -50,7 +50,11 @@ describe('blog writing rules', () => {
   it('match the website repository when it is checked out next to the dashboard', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
-    const source = path.resolve('../blckbx-website/.pi/skills/blckbx-blog-research/references/writing-rules.md');
+    // This repo lives at ~/Developer/Tools/blckbx-tools/marketing, so the website checkout is three levels up.
+    const rules = '.pi/skills/blckbx-blog-research/references/writing-rules.md';
+    const candidates = [process.env.BLCKBX_WEBSITE_DIR, path.resolve('../../../blckbx-website'), path.resolve('../blckbx-website')].filter(Boolean);
+    const dir = candidates.find((d) => d && fs.existsSync(path.join(d as string, rules)));
+    const source = dir ? path.join(dir as string, rules) : path.resolve('../../../blckbx-website', rules);
     const copy = fs.readFileSync('skills/_shared/blog-writing-rules.md', 'utf8');
     expect(copy).toMatch(/How BlckBx can\s+help/);
     if (!fs.existsSync(source)) return; // Not checked out here (CI, Docker): nothing to compare.

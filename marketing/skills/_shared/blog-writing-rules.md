@@ -1,4 +1,4 @@
-<!-- Copied from blckbx-website/.pi/skills/blckbx-blog-research/references/writing-rules.md on 27 November 2026. Re-copy with "pnpm sync:writing-rules" when the website rules change. Links in it point at the website repository and are for reference only. -->
+<!-- Copied from blckbx-website/.pi/skills/blckbx-blog-research/references/writing-rules.md on 4 December 2026. Re-copy with "pnpm sync:writing-rules" when the website rules change. Links in it point at the website repository and are for reference only. -->
 
 # BlckBx blog writing rules — anti-AI-tells pass
 
