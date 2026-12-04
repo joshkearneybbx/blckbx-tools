@@ -264,6 +264,8 @@ export default function Home() {
     PILLARS.forEach((pillar) => {
       const img = new Image();
       img.src = `/images/tools/${pillar.slug}.jpg`;
+      // Decode ahead of time so the first hover doesn't stall while the photo unpacks.
+      void img.decode?.().catch(() => {});
     });
   }, []);
 
@@ -381,7 +383,14 @@ export default function Home() {
           text-transform: uppercase;
         }
 
+        /*
+         * Accordion of tools. Closed tiles share the space; the open one (hovered,
+         * focused, or "Most used" at rest) has a fixed width, so its text never
+         * re-wraps while it animates. :has() means moving through the gaps between
+         * tiles changes nothing, so the row doesn't jump.
+         */
         .pillar-row {
+          --open-w: 400px;
           display: flex;
           gap: 8px;
           height: 380px;
@@ -389,32 +398,36 @@ export default function Home() {
 
         .pillar {
           position: relative;
-          min-width: 0;
-          flex: 1;
+          min-width: 60px;
+          flex: 1 1 0;
           overflow: hidden;
           cursor: pointer;
           border: 1px solid #D4D0CB;
           background: #F5F3F0;
           color: inherit;
           text-decoration: none;
-          transition: flex 600ms cubic-bezier(0.2, 0.8, 0.2, 1), background 400ms ease;
+          contain: paint;
+          transition: flex 450ms cubic-bezier(0.22, 0.8, 0.24, 1), background-color 300ms ease;
         }
 
-        .pillar-row:hover .pillar { flex: 0.7; }
-        .pillar-row .pillar:hover { flex: 3.2; background: #0A0A0A; }
+        .pillar.default-open,
+        .pillar:hover,
+        .pillar:focus-visible { flex: 0 0 var(--open-w); background: #0A0A0A; }
+        .pillar-row:has(.pillar:hover, .pillar:focus-visible) .pillar.default-open:not(:hover):not(:focus-visible) {
+          flex: 1 1 0;
+          background: #F5F3F0;
+        }
 
-        .pillar.default-open { flex: 2.4; background: #0A0A0A; }
-        .pillar.default-open .pillar-collapsed { opacity: 0; }
-        .pillar.default-open .pillar-expanded { opacity: 1; }
-        .pillar-row:hover .pillar.default-open { flex: 0.7; background: #F5F3F0; }
-        .pillar-row:hover .pillar.default-open .pillar-collapsed { opacity: 1; }
-        .pillar-row:hover .pillar.default-open .pillar-expanded { opacity: 0; }
-        .pillar-row .pillar.default-open:hover { flex: 3.2; background: #0A0A0A; }
-        .pillar-row .pillar.default-open:hover .pillar-collapsed { opacity: 0; }
-        .pillar-row .pillar.default-open:hover .pillar-expanded { opacity: 1; }
+        .pillar-collapsed { opacity: 1; }
+        .pillar.default-open .pillar-collapsed,
+        .pillar:hover .pillar-collapsed,
+        .pillar:focus-visible .pillar-collapsed { opacity: 0; }
+        .pillar-row:has(.pillar:hover, .pillar:focus-visible) .pillar.default-open:not(:hover):not(:focus-visible) .pillar-collapsed { opacity: 1; }
 
-        .pillar:hover .pillar-collapsed { opacity: 0; }
-        .pillar:hover .pillar-expanded { opacity: 1; }
+        .pillar.default-open .pillar-expanded,
+        .pillar:hover .pillar-expanded,
+        .pillar:focus-visible .pillar-expanded { opacity: 1; }
+        .pillar-row:has(.pillar:hover, .pillar:focus-visible) .pillar.default-open:not(:hover):not(:focus-visible) .pillar-expanded { opacity: 0; }
 
         .pillar-collapsed {
           position: absolute;
@@ -422,15 +435,16 @@ export default function Home() {
           display: flex;
           flex-direction: column;
           justify-content: space-between;
-          padding: 24px 20px;
-          transition: opacity 300ms ease;
+          align-items: flex-start;
+          padding: 22px 0 22px 18px;
+          transition: opacity 200ms ease;
         }
 
         .pillar-icon {
           display: flex;
           align-items: center;
           justify-content: center;
-          align-self: flex-start;
+          flex-shrink: 0;
           width: 28px;
           height: 28px;
           border: 1px solid #0A0A0A;
@@ -443,18 +457,26 @@ export default function Home() {
           stroke-width: 1.5;
         }
 
+        /* Reads bottom to top, like a book spine; the badge sits above the name. */
+        .pillar-tag {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          min-height: 0;
+          writing-mode: vertical-rl;
+          transform: rotate(180deg);
+        }
+
         .pillar-label {
           color: #0A0A0A;
-          font-size: 13px;
+          font-size: 14px;
           font-weight: 600;
           letter-spacing: 0.02em;
-          line-height: 1.3;
+          line-height: 1;
+          white-space: nowrap;
         }
 
         .collapsed-badge {
-          position: absolute;
-          top: 16px;
-          right: 16px;
           border: 1px solid #D4D0CB;
           background: #F5F3F0;
           color: #6B6865;
@@ -462,8 +484,9 @@ export default function Home() {
           font-weight: 600;
           letter-spacing: 0.15em;
           line-height: 1;
-          padding: 3px 7px;
+          padding: 6px 3px;
           text-transform: uppercase;
+          white-space: nowrap;
         }
 
         .collapsed-badge.new {
@@ -480,7 +503,7 @@ export default function Home() {
           pointer-events: none;
           color: #FFFFFF;
           background: #0A0A0A;
-          transition: opacity 400ms ease 150ms;
+          transition: opacity 250ms ease 120ms;
         }
 
         .pillar-expanded::after {
@@ -508,6 +531,8 @@ export default function Home() {
           flex-direction: column;
           justify-content: space-between;
           height: 100%;
+          /* Laid out at the open width from the start, so nothing re-wraps mid-animation. */
+          width: var(--open-w);
           padding: 24px 28px;
         }
 
@@ -542,10 +567,10 @@ export default function Home() {
         .pillar-display-name {
           color: #FFFFFF;
           font-family: Fraunces, Georgia, serif;
-          font-size: 56px;
+          font-size: 44px;
           font-weight: 400;
           letter-spacing: -0.02em;
-          line-height: 0.95;
+          line-height: 1;
         }
 
         .pillar-desc {
@@ -583,10 +608,36 @@ export default function Home() {
           font-size: 14px;
         }
 
-        @media (max-width: 1100px) {
-          .pillar-row { height: 340px; overflow-x: auto; }
-          .pillar { min-width: 120px; }
-          .pillar-display-name { font-size: 44px; }
+        @media (max-width: 1439px) {
+          .pillar-row { --open-w: 340px; }
+          .pillar-display-name { font-size: 36px; }
+        }
+
+        /* Below this width 13+ tiles and a readable open tile don't fit in one row:
+           a grid of tiles instead (two columns on phones). */
+        @media (max-width: 1279px) {
+          .home-main { padding: 48px 24px 56px; }
+          .pillar-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); height: auto; overflow: visible; }
+          .pillar, .pillar.default-open, .pillar:hover, .pillar:focus-visible { flex: none; height: 120px; min-width: 0; background: #F5F3F0; }
+          .pillar .pillar-collapsed,
+          .pillar.default-open .pillar-collapsed,
+          .pillar:hover .pillar-collapsed,
+          .pillar:focus-visible .pillar-collapsed { opacity: 1; padding: 16px; }
+          .pillar .pillar-expanded { display: none; }
+          .pillar-tag { writing-mode: horizontal-tb; transform: none; flex-wrap: wrap; gap: 8px; }
+          .pillar-label { white-space: normal; line-height: 1.25; }
+          .collapsed-badge { padding: 3px 6px; }
+          .pillar:hover, .pillar:focus-visible { border-color: #0A0A0A; }
+        }
+
+        @media (max-width: 720px) {
+          .home-main { padding: 40px 20px 56px; }
+          .home-title { font-size: 48px; }
+          .pillar-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .pillar, .pillar-collapsed, .pillar-expanded { transition: none; }
         }
       `}</style>
 
@@ -628,12 +679,15 @@ export default function Home() {
                   >
                     <div className="pillar-collapsed" aria-hidden="true">
                       <div className="pillar-icon"><Icon size={16} /></div>
-                      <div className="pillar-label"><Lines text={pillar.label} /></div>
-                      {pillar.collapsedBadge && (
-                        <span className={`collapsed-badge ${pillar.collapsedBadge.variant === "new" ? "new" : ""}`}>
-                          {pillar.collapsedBadge.text}
-                        </span>
-                      )}
+                      {/* Vertical, so any name fits a narrow tile without being cut off. */}
+                      <div className="pillar-tag">
+                        <span className="pillar-label">{pillar.label.replace(/\n/g, " ")}</span>
+                        {pillar.collapsedBadge && (
+                          <span className={`collapsed-badge ${pillar.collapsedBadge.variant === "new" ? "new" : ""}`}>
+                            {pillar.collapsedBadge.text}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="pillar-expanded">
@@ -666,12 +720,15 @@ export default function Home() {
                   >
                     <div className="pillar-collapsed" aria-hidden="true">
                       <div className="pillar-icon"><Icon size={16} /></div>
-                      <div className="pillar-label"><Lines text={pillar.label} /></div>
-                      {pillar.collapsedBadge && (
-                        <span className={`collapsed-badge ${pillar.collapsedBadge.variant === "new" ? "new" : ""}`}>
-                          {pillar.collapsedBadge.text}
-                        </span>
-                      )}
+                      {/* Vertical, so any name fits a narrow tile without being cut off. */}
+                      <div className="pillar-tag">
+                        <span className="pillar-label">{pillar.label.replace(/\n/g, " ")}</span>
+                        {pillar.collapsedBadge && (
+                          <span className={`collapsed-badge ${pillar.collapsedBadge.variant === "new" ? "new" : ""}`}>
+                            {pillar.collapsedBadge.text}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="pillar-expanded">
