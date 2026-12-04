@@ -86,5 +86,8 @@ export const skillLimits = {
   timeoutMinutes: 15,
 };
 
-/** The one model skill runs use (provider/id as resolved by Pi's ModelRuntime). */
-export const skillModel = 'xiaomi-token-plan-ams/mimo-v2.6-pro';
+/** The one model skill runs use (provider/id as resolved by Pi's ModelRuntime).
+ * Claude Sonnet 5.5 through OpenRouter: $2 per million input tokens, $10 per million
+ * output (about 10-15p a draft). Credentials: OPENROUTER_API_KEY. Before 4 December 2026
+ * this was xiaomi-token-plan-ams/mimo-v2.6-pro (credentials in ~/.pi/agent/auth.json). */
+export const skillModel = 'openrouter/anthropic/claude-sonnet-5.5';
