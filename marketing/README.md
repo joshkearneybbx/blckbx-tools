@@ -328,9 +328,10 @@ write. Built-in `bash`/`write`/`edit`/`read` can never run — the allowlist nam
 - **Skill bodies** live in `skills/<id>/SKILL.md`; `skills.config.ts` controls which appear in the UI and
   their run forms. `blog-ideas` (topic discovery from GSC demand) and `question-research` (evidence-labelled
   dossier) are included.
-- **Model:** skill runs use exactly one model — `xiaomi-token-plan-ams/mimo-v2.6-pro` (set in
+- **Model:** skill runs use exactly one model — `openrouter/anthropic/claude-sonnet-4.6` (set in
   `skills.config.ts`). No fallbacks: if its credentials are missing the run fails clearly. Credentials come
-  from `~/.pi/agent/auth.json` — mount that directory on Coolify.
+  from the `OPENROUTER_API_KEY` environment variable (or `~/.pi/agent/auth.json` for other providers).
+  `claude-opus-4.6` and `claude-haiku-5.5` work the same way if you change the id.
 - **Runs:** stream via SSE, stop mid-run, steer with follow-ups, export markdown. Past runs reopen their
   saved pi session (`.skill-sessions/`) and continue. Limits: 2 concurrent / 10 per day per user, 15-min
   timeout, tokens + cost logged per run.

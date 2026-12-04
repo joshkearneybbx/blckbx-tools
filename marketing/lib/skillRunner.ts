@@ -87,8 +87,8 @@ let cachedRuntime: ModelRuntime | null = null;
 
 /**
  * Skill runs use exactly one model: skillModel from skills.config.ts
- * (mimo-v2.6-pro). No fallbacks — if its credentials are missing, fail
- * clearly rather than silently swapping models.
+ * (Claude Sonnet through OpenRouter). No fallbacks — if its credentials are
+ * missing, fail clearly rather than silently swapping models.
  */
 async function resolveModel(): Promise<{ runtime: ModelRuntime; model: SkillModel }> {
   const runtime = (cachedRuntime ??= await ModelRuntime.create());
@@ -98,7 +98,7 @@ async function resolveModel(): Promise<{ runtime: ModelRuntime; model: SkillMode
     runtime.getModel(provider, id) ?? (await runtime.getAvailable()).find((m) => m.provider === provider && m.id === id);
   if (!model) {
     throw new Error(
-      `Skill model "${skillModel}" is not available — check its credentials in ~/.pi/agent/auth.json (provider "${provider}").`
+      `Skill model "${skillModel}" is not available — check its credentials (OPENROUTER_API_KEY, or provider "${provider}" in ~/.pi/agent/auth.json).`
     );
   }
   return { runtime, model };
