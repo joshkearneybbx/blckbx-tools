@@ -199,3 +199,11 @@ describe('real cover photos (Unsplash)', () => {
     expect(r.ok && r.payload.editor_notes).toContain('Cover photo credit: Photo by Jane Smith');
   });
 });
+
+describe('AI service stop messages', () => {
+  it('explains a content filter in plain words', async () => {
+    const { providerErrorText } = await import('@/lib/skillRunner');
+    expect(providerErrorText('Provider finish_reason: content_filter')).toMatch(/refused to write about this topic/);
+    expect(providerErrorText('rate limited')).toMatch(/stopped before finishing \(rate limited\)/);
+  });
+});

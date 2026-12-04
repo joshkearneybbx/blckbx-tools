@@ -48,6 +48,8 @@ export interface RunRecord {
   listeners: Set<(e: RunEvent) => void>;
   session: AgentSession | null;
   textBuffer: string;
+  /** Set when the AI service ended an answer with an error (e.g. its content filter). */
+  providerError?: string;
   promptActive: boolean;
 }
 
@@ -139,6 +141,17 @@ ${inputLines || '(none)'}
 `;
 }
 
+/** How hard the model thinks before answering. Low keeps a draft to a few minutes. */
+const SKILL_THINKING = 'low' as const;
+
+/** The AI service's stop reason, in words staff can act on. */
+export function providerErrorText(raw: string | undefined): string {
+  if (raw && /content[_ ]?filter/i.test(raw)) {
+    return "The AI service refused to write about this topic (its safety filter stopped it). Try wording the topic differently, for example without the names of violent games, films or brands.";
+  }
+  return `The AI service stopped before finishing${raw ? ` (${raw})` : ''}. Try again, or contact the tech team if it keeps happening.`;
+}
+
 /** Forward session events into the run record (transcript + SSE listeners). */
 function attachBridge(run: RunRecord) {
   run.session!.subscribe((event: AgentSessionEvent) => {
@@ -150,6 +163,8 @@ function attachBridge(run: RunRecord) {
           emit(run, { type: 'text_delta', text: ev.delta });
         }
       } else if (event.type === 'message_end') {
+        const msg = (event as { message?: { role?: string; stopReason?: string; errorMessage?: string } }).message;
+        if (msg?.role === 'assistant' && msg.stopReason === 'error') run.providerError = providerErrorText(msg.errorMessage);
         const t = run.textBuffer.trim();
         run.textBuffer = '';
         if (t) {
@@ -181,6 +196,7 @@ function attachBridge(run: RunRecord) {
 /** Send one prompt with a timeout guard; settles the run when it finishes. */
 function launchPrompt(run: RunRecord, text: string) {
   run.promptActive = true;
+  run.providerError = undefined;
   const timeout = setTimeout(() => {
     if (run.status === 'running') {
       emit(run, { type: 'note', text: `Run timed out after ${skillLimits.timeoutMinutes} minutes.` });
@@ -189,7 +205,13 @@ function launchPrompt(run: RunRecord, text: string) {
   }, skillLimits.timeoutMinutes * 60_000);
   void run
     .session!.prompt(text)
-    .then(() => finishRun(run.id, run.status === 'running' ? 'completed' : run.status))
+    .then(() => {
+      if (run.status === 'running' && run.providerError) {
+        emit(run, { type: 'note', text: run.providerError });
+        return finishRun(run.id, 'failed', run.providerError);
+      }
+      return finishRun(run.id, run.status === 'running' ? 'completed' : run.status);
+    })
     .catch((err: Error) => {
       emit(run, { type: 'note', text: `Error: ${err.message}` });
       finishRun(run.id, 'failed', err.message);
@@ -259,6 +281,8 @@ export async function startRun(skillId: string, inputs: Record<string, unknown>,
     customTools: buildSkillTools(inputs.generate_image === 'yes'),
     model,
     modelRuntime: runtime,
+    // 'high' spent over five minutes planning a single draft before writing a word.
+    thinkingLevel: SKILL_THINKING,
     sessionManager: SessionManager.create(process.cwd(), SESSION_DIR),
   });
 
@@ -343,6 +367,8 @@ export async function continueRun(
     customTools: buildSkillTools(originalInputs.generate_image === 'yes'),
     model,
     modelRuntime: runtime,
+    // 'high' spent over five minutes planning a single draft before writing a word.
+    thinkingLevel: SKILL_THINKING,
     sessionManager: SessionManager.open(sessionPath),
   });
 
