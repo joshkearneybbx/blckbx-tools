@@ -45,3 +45,7 @@ next-env.d.ts
 
 # pi skill-run sessions
 .skill-sessions/
+
+# AI model logins (pi auth.json copies): never commit
+.auth*.json
+auth.json
