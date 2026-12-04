@@ -40,7 +40,7 @@ const SECTIONS: { title: string; points: string[] }[] = [
     title: 'Email',
     points: [
       'Each email’s figures cover everything since it was sent, whatever period is selected, and keep rising for a few days after sending.',
-      'Open rates can be higher than reality because Apple Mail opens emails automatically for privacy. Clicks are more reliable.',
+      'Open rates leave out Apple Mail opening emails automatically for privacy, and bot activity such as security scanners (Brevo setting, since 4 December 2026; it applies to earlier emails too). Some email apps block tracking, so the real open rate can be a little higher.',
       'Rates are out of the people the email was delivered to. Changes in a rate are shown in percentage points.',
       'Names of people who unsubscribed are only shown to staff, and are never included in reports.',
     ],

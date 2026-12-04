@@ -126,6 +126,12 @@ export interface CampaignReport {
   audience: string[];
   /** Opens that were Apple Mail opening the email automatically, not a person. */
   appleOpens: number;
+  /**
+   * Whether Brevo counted those automatic opens (and bot activity) in uniqueOpens.
+   * Brevo leaves them out when "exclude Apple MPP and bot activity" is on (BlckBx turned
+   * it on 4 December 2026); then the opens equal the trackable opens.
+   */
+  automaticOpensCounted: boolean;
 }
 
 export interface CampaignSummary {
@@ -235,6 +241,7 @@ export function normaliseCampaign(raw: RawCampaign, listNames: Map<number, strin
       ...(raw.recipients?.segments ?? []).map((id) => segmentNames.get(id) ?? `Segment ${id}`),
     ],
     appleOpens: global && n(global.delivered) > 0 ? n(global.appleMppOpens) : 0,
+    automaticOpensCounted: Boolean(global) && n(global?.uniqueViews) > n(global?.trackableViews),
     byList: perList
       .filter((s) => typeof s.listId === 'number')
       .map((s) => ({

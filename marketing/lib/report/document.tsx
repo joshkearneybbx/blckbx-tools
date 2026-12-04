@@ -620,7 +620,7 @@ function limitations(d: ReportData): string[] {
   if (!d.period.comparable) out.push('This report shows running totals since launch, so figures are not compared with an earlier period.');
   if (d.period.partial) out.push(`The period runs to ${formatDateLong(d.period.current.end)}, the day this report was made, so the last day is incomplete.`);
   if (has('website')) out.push('Website: sources are where each person first found us. People who block analytics are not counted.');
-  if (has('email')) out.push('Email: open rates can be higher than reality because Apple Mail opens emails automatically. Clicks are more reliable.');
+  if (has('email')) out.push('Email: opens leave out Apple Mail’s automatic opens and bot activity, so they are people actually opening the email.');
   if (has('blckbook')) {
     out.push('BlckBook: we can see clicks to shops, not purchases. BlckBx team visits are included until they can be filtered out.');
     if (d.blckbook?.state === 'ok' && d.blckbook.data.connected) {

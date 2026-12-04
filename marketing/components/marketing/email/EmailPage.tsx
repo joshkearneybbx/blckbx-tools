@@ -25,7 +25,13 @@ function Headline({ r, before }: { r: CampaignReport; before: CampaignReport | n
         label="Opened"
         value={formatPercent(r.openRate)}
         unit={`${formatCount(r.uniqueOpens)} of ${formatCount(r.delivered)} people`}
-        support={r.appleOpens > 0 ? `${formatCount(r.appleOpens)} were Apple Mail opening it automatically` : undefined}
+        support={
+          r.appleOpens <= 0
+            ? undefined
+            : r.automaticOpensCounted
+              ? `${formatCount(r.appleOpens)} of these were Apple Mail opening it automatically`
+              : `Not counted: ${formatCount(r.appleOpens)} automatic opens by Apple Mail`
+        }
         change={rate(r.openRate, before?.openRate)}
       />
       <StatCard
@@ -244,7 +250,7 @@ export function EmailPage() {
 
             <AboutNumbers
               points={[
-                'Opened is the share of people who received the email and opened it. Apple Mail opens emails automatically for privacy, which makes this look higher than it really is, so clicks are the more reliable measure.',
+                'Opened is the share of people who received the email and opened it. Brevo leaves out Apple Mail opening emails automatically for privacy, and security scanners and other bots, so these are people actually opening it. Some email apps block the tracking, so the real figure can be a little higher.',
                 'Clicked is the share of people who received it and clicked at least one link. Total clicks include people clicking more than once.',
                 'Changes in a rate are shown in percentage points: 30% to 33% is up 3 percentage points.',
                 'Comparisons skip test sends to fewer than 20 people.',
