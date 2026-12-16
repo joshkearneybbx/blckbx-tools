@@ -6,6 +6,7 @@ import type { Period } from '../types';
 import { compared, londonToday, type Compared } from './period';
 import { buildDailyPoints, type DailyPoint } from './daily';
 import { hogTime, launchText, launchWindow, WEBSITE_LAUNCH_AT } from './launch';
+import { PARTNER_LINK } from './partnerLinks';
 
 export { hogTime, launchText, launchWindow, type LaunchWindow } from './launch';
 
@@ -101,6 +102,7 @@ export function entryChannelSql(): string {
     searchEngineDomains: env.searchEngineDomains,
     socialDomains: env.socialDomains,
     ownHosts: env.websiteHosts,
+    partnerMedium: PARTNER_LINK.medium,
     props: {
       referringDomain: 'properties.$session_entry_referring_domain',
       utmSource: 'properties.$session_entry_utm_source',

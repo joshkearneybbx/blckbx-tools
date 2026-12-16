@@ -10,6 +10,7 @@ import { launchText, WEBSITE_LAUNCH_AT } from '@/lib/marketing/launch';
 import { DailyChart } from '../DailyChart';
 import { StackedTable } from '../StackedTable';
 import { EmployersCard } from './EmployersCard';
+import { PartnershipsCard } from './PartnershipsCard';
 import { useMarketing, useOldSiteComparison, usePeriod } from '../hooks';
 import { AboutNumbers, Card, DataState, ErrorState, MetricSelect, RankedBarList, Skeleton, StatCard } from '../ui';
 
@@ -293,6 +294,7 @@ export function WebsiteSummary() {
         </DataState>
         {compareOn && <OldVsNewCard />}
         <EmployersCard />
+        <PartnershipsCard />
       </div>
     );
   }
@@ -329,6 +331,7 @@ export function WebsiteSummary() {
 
       <SourcesCard d={d} />
       <EmployersCard />
+      <PartnershipsCard />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card title="Most-read blog posts">

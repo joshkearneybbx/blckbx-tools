@@ -65,6 +65,8 @@ export function channelMultiIfHogQL(config: {
   ownHosts?: string[];
   /** Property expressions to read, e.g. the session's entry referrer instead of the page's. */
   props?: { referringDomain?: string; utmSource?: string; utmMedium?: string };
+  /** utm_medium of partner companies' tracking links; those visits become 'Partner links'. */
+  partnerMedium?: string;
 }): string {
   const q = (s: string) => `'${s.toLowerCase().replace(/'/g, "''")}'`;
   const rd = config.props?.referringDomain ?? 'properties.$referring_domain';
@@ -75,8 +77,9 @@ export function channelMultiIfHogQL(config: {
   const medium = `lower(coalesce(${config.props?.utmMedium ?? 'properties.utm_medium'}, ''))`;
   const anyOf = (hay: string, list: string[]) =>
     list.length === 0 ? 'false' : `(${list.map((e) => `position(${hay}, ${q(e)}) > 0`).join(' OR ')})`;
+  const partner = config.partnerMedium ? `${medium} = ${q(config.partnerMedium)}, 'Partner links',\n    ` : '';
   return `multiIf(
-    ${medium} = 'cpc' OR startsWith(${medium}, 'paid'), 'Paid',
+    ${partner}${medium} = 'cpc' OR startsWith(${medium}, 'paid'), 'Paid',
     ${medium} = 'email' OR ${anyOf(domain, config.emailReferrerDomains ?? ['sendibt', 'brevo'])}, 'Email',
     ${anyOf(domain, config.aiReferrerDomains)} OR ${anyOf(source, config.aiReferrerDomains)}, 'AI assistants',
     ${anyOf(domain, config.searchEngineDomains)}, 'Organic search',
