@@ -17,7 +17,9 @@ export async function migrateOnStart(): Promise<void> {
     await migrate(drizzle(pool), { migrationsFolder: path.join(process.cwd(), 'drizzle') });
     console.log('[db] migrations up to date');
   } catch (err) {
-    console.error('[db] migration failed:', err instanceof Error ? err.message : err);
+    // Drizzle wraps the database's own error in `cause`; log it, or the reason never reaches the Coolify log.
+    const cause = err instanceof Error && err.cause instanceof Error ? ` (cause: ${err.cause.message})` : '';
+    console.error('[db] migration failed:', err instanceof Error ? err.message + cause : err);
   } finally {
     await pool.end();
   }

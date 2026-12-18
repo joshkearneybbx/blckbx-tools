@@ -13,6 +13,8 @@ import { skillRuns } from './db/schema';
 import type { RealPhoto } from './blog/unsplash';
 import { and, count, desc, eq, gt } from 'drizzle-orm';
 import { buildSkillTools, SKILL_TOOL_NAMES } from './skillTools';
+import { findDoc } from './writingRules/docs';
+import { loadHelperInstructions } from './writingRules/store';
 import { skillLimits, skillModel, skills, type SkillConfig } from '@/skills.config';
 
 /**
@@ -106,16 +108,12 @@ async function resolveModel(): Promise<{ runtime: ModelRuntime; model: SkillMode
   return { runtime, model };
 }
 
-/** Shared reference files a skill can include with a line like `@include blog-writing-rules`. */
-const INCLUDE = /^@include ([a-z0-9-]+)\s*$/gm;
-
+/**
+ * A skill's instructions with its shared documents (`@include blog-writing-rules`) filled in. The team edits
+ * these on Blog writer → Writing rules; the newest saved version wins, otherwise the file in skills/.
+ */
 async function loadSkillBody(skillId: string): Promise<string> {
-  const dir = path.join(process.cwd(), 'skills');
-  const body = await fs.readFile(path.join(dir, skillId, 'SKILL.md'), 'utf8');
-  const names = [...new Set([...body.matchAll(INCLUDE)].map((m) => m[1]))];
-  const files = await Promise.all(names.map((n) => fs.readFile(path.join(dir, '_shared', `${n}.md`), 'utf8')));
-  const byName = new Map(names.map((n, i) => [n, files[i]]));
-  return body.replace(INCLUDE, (_, n: string) => `\n<reference name="${n}">\n${byName.get(n)}\n</reference>\n`);
+  return findDoc(skillId) ? loadHelperInstructions(skillId) : fs.readFile(path.join(process.cwd(), 'skills', skillId, 'SKILL.md'), 'utf8');
 }
 
 function buildPrompt(skill: SkillConfig, body: string, inputs: Record<string, unknown>): string {

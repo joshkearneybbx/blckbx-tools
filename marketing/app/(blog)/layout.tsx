@@ -8,6 +8,7 @@ const TABS: SectionTab[] = [
   { href: '/blog/ideas', label: 'Find ideas' },
   { href: '/blog/drafts', label: 'Drafts' },
   { href: '/blog/performance', label: 'How posts are doing' },
+  { href: '/blog/rules', label: 'Writing rules' },
   { href: '/skills', label: 'All AI helpers' },
 ];
 

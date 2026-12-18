@@ -39,6 +39,9 @@ Write it for a non-technical marketing team: plain words such as "times shown on
 
 - Never invent query volumes or percentages; every number comes from a tool.
 - Research first; draft only after an explicit request. Never publish.
+- Ideas and drafts follow the BlckBx messaging framework at the end: each recommended idea names the pillar it lands, and any draft follows the framework's "Applying this to blog posts" section.
 - If a cluster rests on fewer than 3 queries or < 50 impressions, label it **thin** rather than dropping it silently.
 
 @include blog-writing-rules
+
+@include messaging-framework

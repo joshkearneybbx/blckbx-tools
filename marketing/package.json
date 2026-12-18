@@ -12,11 +12,11 @@
     "db:generate": "drizzle-kit generate",
     "build:gsc-fixture": "node scripts/build-gsc-fixture.mjs",
     "seed:cro-audit": "node scripts/load-seed.mjs seed/cro-audit-2026-10-24.json",
-    "sync:writing-rules": "node scripts/sync-writing-rules.mjs",
     "partner-links": "tsx scripts/partner-links.ts"
   },
   "dependencies": {
     "@earendil-works/pi-coding-agent": "1.4.0",
+    "@mdxeditor/editor": "4.6.4",
     "@react-pdf/renderer": "4.9.2",
     "drizzle-orm": "^0.45.4",
     "googleapis": "^188.0.0",

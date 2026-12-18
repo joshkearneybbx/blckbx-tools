@@ -1,5 +1,6 @@
 import {
   date,
+  index,
   integer,
   jsonb,
   pgEnum,
@@ -88,6 +89,25 @@ export const opportunities = pgTable('opportunities', {
   statusReason: text('status_reason'),
   seoChangeIds: uuid('seo_change_ids').array().notNull().default([]),
 });
+
+/**
+ * Saved versions of the AI writer's documents (Blog writer → Writing rules). Append-only: the newest
+ * row for a document is what runs use; no rows means the original file in skills/.
+ */
+export const writingRuleVersions = pgTable(
+  'writing_rule_versions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    docId: text('doc_id').notNull(),
+    body: text('body').notNull(),
+    note: text('note'),
+    savedBy: text('saved_by').notNull(),
+    savedAt: timestamp('saved_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('writing_rule_versions_doc_idx').on(t.docId, t.savedAt.desc())]
+);
+
+export type WritingRuleVersion = typeof writingRuleVersions.$inferSelect;
 
 export type SeoChange = typeof seoChanges.$inferSelect;
 export type NewSeoChange = typeof seoChanges.$inferInsert;

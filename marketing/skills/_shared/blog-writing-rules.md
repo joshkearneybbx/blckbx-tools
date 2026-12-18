@@ -1,5 +1,3 @@
-<!-- Copied from blckbx-website/.pi/skills/blckbx-blog-research/references/writing-rules.md on 4 December 2026. Re-copy with "pnpm sync:writing-rules" when the website rules change. Links in it point at the website repository and are for reference only. -->
-
 # BlckBx blog writing rules — anti-AI-tells pass
 
 Distilled 2026-10-23 from six open-source writing projects (sources and
@@ -99,7 +97,7 @@ written section is still required so the bridge is specific to the topic.
   has three parts. Check each item earns its place. Real triads from her
   posts ("The planning, the co-ordination, the organising") stay.
 - **Dashes (current owner rule)**: no em dashes (U+2014), en dashes (U+2013)
-  or spaced-hyphen asides (` - `) in new or rewritten website prose, including
+  or spaced-hyphen asides (a hyphen with a space either side, used like a dash) in new or rewritten website prose, including
   blog body and editable metadata. Use sentences or commas; write ranges as
   "10 to 12". Functional URL/code hyphens, necessary compounds, genuine
   quotations and protected legal text are not a global replacement target.
@@ -227,8 +225,13 @@ Remove outright, no rewriting needed:
   author); no fabricated credentials or testimonials.
 - FAQ entries trace to observed questions (autocomplete/community), not
   synthetic variants.
-- Draft maps to actual `BlogPage` StreamField blocks (rich_text, image_text,
-  pull_quote, button, editorial_callout, image_overlay_card).
+- Draft maps to actual `BlogPage` StreamField blocks (section, image_text,
+  editorial_callout, button, image_overlay_card, how_blckbx_can_help,
+  sources).
+- **No pull quotes (owner rule, 10 December 2026).** Do not use the
+  `pull_quote` block (the large italic quote panel) or a `>` blockquote in
+  drafts. If a line matters, keep it in the paragraph; use a tip box
+  (`editorial_callout`) only for real lists or practical detail.
 
 ## Attribution
 

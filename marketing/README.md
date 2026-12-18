@@ -26,7 +26,7 @@ conversions until the snippet ships (see Known gaps).
 | **Search** | Google visits, searches, page positions, **where people search from**, OpenSEO health check and keyword positions | Search Console, OpenSEO |
 | **Visitors** | Visitors, where they came from, **where they are (postcode area + district)**, what they clicked, top pages | PostHog (website project only) |
 | **What's working** | Every website page rated *Working / Keep an eye on / Needs attention*, with reasons and the last logged change | Search Console + OpenSEO + PostHog |
-| **Blog** | Write an AI draft (optional fal.ai image), draft history, how existing posts perform | AI writer, Search Console |
+| **Blog** | Write an AI draft (optional fal.ai image), draft history, how existing posts perform, and **Writing rules**: the messaging framework, writing rules and each AI helper's instructions, edited in a word-processor view by anyone with Marketing access, with every saved version kept | AI writer, Search Console, dashboard database (`writing_rule_versions`; the files in `skills/` are the originals) |
 | **Ideas** | Change log, ideas backlog and AI helpers | Dashboard database |
 
 Missing sources say *Not tracked yet* / *Not connected yet*, never 0. Publishing to the website is switched off: drafts stay in the dashboard.

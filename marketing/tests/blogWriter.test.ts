@@ -47,24 +47,27 @@ describe('AI writer run wording', () => {
 });
 
 describe('blog writing rules', () => {
-  it('match the website repository when it is checked out next to the dashboard', async () => {
+  it('keep the required closing in the original', async () => {
     const fs = await import('node:fs');
-    const path = await import('node:path');
-    // This repo lives at ~/Developer/Tools/blckbx-tools/marketing, so the website checkout is three levels up.
-    const rules = '.pi/skills/blckbx-blog-research/references/writing-rules.md';
-    const candidates = [process.env.BLCKBX_WEBSITE_DIR, path.resolve('../../../blckbx-website'), path.resolve('../blckbx-website')].filter(Boolean);
-    const dir = candidates.find((d) => d && fs.existsSync(path.join(d as string, rules)));
-    const source = dir ? path.join(dir as string, rules) : path.resolve('../../../blckbx-website', rules);
-    const copy = fs.readFileSync('skills/_shared/blog-writing-rules.md', 'utf8');
-    expect(copy).toMatch(/How BlckBx can\s+help/);
-    if (!fs.existsSync(source)) return; // Not checked out here (CI, Docker): nothing to compare.
-    expect(copy.replace(/^<!--[\s\S]*?-->\n\n/, '')).toBe(fs.readFileSync(source, 'utf8'));
+    expect(fs.readFileSync('skills/_shared/blog-writing-rules.md', 'utf8')).toMatch(/How BlckBx can\s+help/);
   });
 
   it('are included in the drafting helpers', async () => {
     const fs = await import('node:fs');
     for (const id of ['blog-draft', 'blog-ideas']) {
       expect(fs.readFileSync(`skills/${id}/SKILL.md`, 'utf8')).toMatch(/^@include blog-writing-rules\s*$/m);
+    }
+  });
+
+  it('include the messaging framework, without the embedded logo image', async () => {
+    const fs = await import('node:fs');
+    const framework = fs.readFileSync('skills/_shared/messaging-framework.md', 'utf8');
+    for (const part of ['Your life, upgraded.', 'Messaging pillars', 'What we help with', 'Words we use', 'Applying this to blog posts']) {
+      expect(framework).toContain(part);
+    }
+    expect(framework).not.toMatch(/data:image|base64/);
+    for (const id of ['blog-draft', 'blog-ideas']) {
+      expect(fs.readFileSync(`skills/${id}/SKILL.md`, 'utf8')).toMatch(/^@include messaging-framework\s*$/m);
     }
   });
 });
