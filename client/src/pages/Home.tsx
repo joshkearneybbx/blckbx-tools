@@ -14,25 +14,30 @@ import {
   ShoppingBag,
   UtensilsCrossed,
   BarChart3,
+  Pin,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { pb } from "@/lib/pocketbase";
-import { isFullPageRoute, type ToolSlug } from "@/lib/tool-access";
+import { isFullPageRoute, isToolSlug, type ToolSlug } from "@/lib/tool-access";
+
+const GROUPS = ["Content & growth", "Client work", "Travel", "Operations", "Library"] as const;
+type Group = (typeof GROUPS)[number];
 
 interface Pillar {
+  /** Matches /images/tools/<slug>.jpg. */
   slug: string;
+  /** Access check, usage logging and the pin key. */
   toolSlug: ToolSlug;
   route: string;
   label: string;
-  displayName: string;
   description: string;
-  eyebrow: string;
+  group: Group;
   Icon: LucideIcon;
-  collapsedBadge?: { text: string; variant: "default" | "new" };
-  expandedBadge?: string;
-  defaultOpen?: boolean;
+  badge?: string;
+  /** Extra words people search for, beyond the name and description. */
+  keywords?: string[];
 }
 
 const PILLARS: Pillar[] = [
@@ -41,142 +46,139 @@ const PILLARS: Pillar[] = [
     toolSlug: "content-hub",
     route: "/content-hub",
     label: "Content Hub",
-    displayName: "Content\nHub",
     description: "Build content out of the latest trends",
-    eyebrow: "Content",
+    group: "Content & growth",
     Icon: Instagram,
-    collapsedBadge: { text: "New", variant: "new" },
-    expandedBadge: "New",
-  },
-  {
-    slug: "foh-dashboard",
-    toolSlug: "foh",
-    route: "https://foh-dashboard.blckbx.co.uk/",
-    label: "FOH\nDashboard",
-    displayName: "FOH\nDashboard",
-    description: "Central hub for FOH assistants to track all their clients data",
-    eyebrow: "Operations",
-    Icon: LayoutDashboard,
-  },
-  {
-    slug: "approval-catalogue",
-    toolSlug: "approval",
-    route: "/approval",
-    label: "Approval\nCatalogue",
-    displayName: "Approval\nCatalogue",
-    description: "Approve and reject items into BlckBook",
-    eyebrow: "Review",
-    Icon: ClipboardCheck,
-  },
-  {
-    slug: "research-hub",
-    toolSlug: "research",
-    route: "/research",
-    label: "Recommendations",
-    // Two lines — same pattern as Content Hub / Approval Catalogue.
-    // Single-line 56–64px Cormorant truncates mid-word on the card.
-    displayName: "Recommendations\nManager",
-    description: "Search the database for items, find partners, log client interests",
-    eyebrow: "Discovery",
-    Icon: Search,
-  },
-  {
-    slug: "travel-hub",
-    toolSlug: "travel-hub",
-    route: "/travel-hub",
-    label: "Travel Hub",
-    displayName: "Travel\nHub",
-    description: "Make Booking and Quote documents for client needs",
-    eyebrow: "Bookings & Quotes",
-    Icon: Plane,
-  },
-  {
-    slug: "itineraries",
-    toolSlug: "itinerary",
-    route: "/itinerary",
-    label: "Itineraries",
-    displayName: "Itineraries",
-    description: "Create Itineraries, Lists and Option documents for clients",
-    eyebrow: "Plan",
-    Icon: MapPin,
-  },
-  {
-    slug: "shortlists",
-    toolSlug: "shortlists",
-    route: "/shortlists",
-    label: "Shortlists",
-    displayName: "Shortlists",
-    description: "Curated comparison lists for clients",
-    eyebrow: "Build Option Lists",
-    Icon: ListChecks,
-  },
-  {
-    slug: "links",
-    toolSlug: "links",
-    route: "/links",
-    label: "Links",
-    displayName: "Links",
-    description: "Upload and archive useful client links",
-    eyebrow: "Reference",
-    Icon: Link2,
-    collapsedBadge: { text: "New", variant: "new" },
-    expandedBadge: "New",
-  },
-  {
-    slug: "images",
-    toolSlug: "images",
-    route: "/images",
-    label: "Images",
-    displayName: "Images",
-    description: "Upload images and copy public URLs for HTML",
-    eyebrow: "Reference",
-    Icon: ImageIcon,
-  },
-  {
-    slug: "task-guide",
-    toolSlug: "task-guide",
-    route: "/task-guide",
-    label: "Task Guide",
-    displayName: "Task\nGuide",
-    description: "Step-by-step task walkthroughs with partner lookups and saved drafts.",
-    eyebrow: "Tasks",
-    Icon: BookOpen,
-    collapsedBadge: { text: "Testing", variant: "new" },
-    expandedBadge: "Testing",
-  },
-  {
-    slug: "big-purchases",
-    toolSlug: "big-purchases",
-    route: "/big-purchases",
-    label: "Big\nPurchases",
-    displayName: "Big\nPurchases",
-    description: "Log big purchases before you make them",
-    eyebrow: "Purchases",
-    Icon: ShoppingBag,
-  },
-  {
-    slug: "meals",
-    toolSlug: "meals",
-    route: "/meals",
-    label: "Meals",
-    displayName: "Meals",
-    description: "Plan and customise healthy meals",
-    eyebrow: "Recipes",
-    Icon: UtensilsCrossed,
+    badge: "New",
+    keywords: ["instagram", "posts", "social", "trends", "reels"],
   },
   {
     slug: "marketing",
     toolSlug: "marketing",
     route: "/marketing",
     label: "Marketing",
-    displayName: "Marketing",
     description: "Sign-ups, emails, BlckBook and website numbers in one place",
-    eyebrow: "Growth",
+    group: "Content & growth",
     Icon: BarChart3,
-    collapsedBadge: { text: "New", variant: "new" },
-    expandedBadge: "New",
+    badge: "New",
+    keywords: ["analytics", "stats", "numbers", "signups", "growth", "email"],
+  },
+  {
+    slug: "approval-catalogue",
+    toolSlug: "approval",
+    route: "/approval",
+    label: "Approval Catalogue",
+    description: "Approve and reject items into BlckBook",
+    group: "Client work",
+    Icon: ClipboardCheck,
+    keywords: ["review", "queue", "blckbook", "approve", "reject"],
+  },
+  {
+    slug: "research-hub",
+    toolSlug: "research",
+    route: "/research",
+    label: "Recommendations",
+    description: "Search the database for items, find partners, log client interests",
+    group: "Client work",
+    Icon: Search,
+    keywords: ["research", "search", "database", "partners", "interests", "manager"],
+  },
+  {
+    slug: "task-guide",
+    toolSlug: "task-guide",
+    route: "/task-guide",
+    label: "Task Guide",
+    description: "Step-by-step task walkthroughs with partner lookups and saved drafts.",
+    group: "Client work",
+    Icon: BookOpen,
+    badge: "Testing",
+    keywords: ["guide", "walkthrough", "steps", "how to", "checklist"],
+  },
+  {
+    slug: "travel-hub",
+    toolSlug: "travel-hub",
+    route: "/travel-hub",
+    label: "Travel Hub",
+    description: "Make Booking and Quote documents for client needs",
+    group: "Travel",
+    Icon: Plane,
+    keywords: ["quote", "booking", "travel", "documents", "pdf"],
+  },
+  {
+    slug: "itineraries",
+    toolSlug: "itinerary",
+    route: "/itinerary",
+    label: "Itineraries",
+    description: "Create Itineraries, Lists and Option documents for clients",
+    group: "Travel",
+    Icon: MapPin,
+    keywords: ["itinerary", "plan", "trip", "schedule", "options"],
+  },
+  {
+    slug: "shortlists",
+    toolSlug: "shortlists",
+    route: "/shortlists",
+    label: "Shortlists",
+    description: "Curated comparison lists for clients",
+    group: "Travel",
+    Icon: ListChecks,
+    keywords: ["compare", "comparison", "options", "list"],
+  },
+  {
+    slug: "foh-dashboard",
+    toolSlug: "foh",
+    route: "https://foh-dashboard.blckbx.co.uk/",
+    label: "FOH Dashboard",
+    description: "Central hub for FOH assistants to track all their clients data",
+    group: "Operations",
+    Icon: LayoutDashboard,
+    keywords: ["front of house", "clients", "operations", "data"],
+  },
+  {
+    slug: "big-purchases",
+    toolSlug: "big-purchases",
+    route: "/big-purchases",
+    label: "Big Purchases",
+    description: "Log big purchases before you make them",
+    group: "Operations",
+    Icon: ShoppingBag,
+    keywords: ["spend", "buy", "purchase", "approval", "log"],
+  },
+  {
+    slug: "links",
+    toolSlug: "links",
+    route: "/links",
+    label: "Links",
+    description: "Upload and archive useful client links",
+    group: "Library",
+    Icon: Link2,
+    badge: "New",
+    keywords: ["urls", "bookmarks", "archive", "reference"],
+  },
+  {
+    slug: "images",
+    toolSlug: "images",
+    route: "/images",
+    label: "Images",
+    description: "Upload images and copy public URLs for HTML",
+    group: "Library",
+    Icon: ImageIcon,
+    keywords: ["photos", "upload", "url", "html", "media"],
+  },
+  {
+    slug: "meals",
+    toolSlug: "meals",
+    route: "/meals",
+    label: "Meals",
+    description: "Plan and customise healthy meals",
+    group: "Library",
+    Icon: UtensilsCrossed,
+    keywords: ["food", "recipes", "meal plan", "nutrition"],
   },
 ];
+
+const ALL_GROUPS = "All";
+const PIN_STORAGE_PREFIX = "blckbx-tools:pinned:";
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -189,19 +191,33 @@ function getFirstName(user: ReturnType<typeof useAuth>["user"]) {
   return user?.firstName || user?.email?.split("@")[0] || "there";
 }
 
-function Lines({ text }: { text: string }) {
-  const lines = text.split("\n");
+function normalisePins(value: unknown): ToolSlug[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((slug): slug is ToolSlug => typeof slug === "string" && isToolSlug(slug));
+}
 
-  return (
-    <>
-      {lines.map((line, index) => (
-        <span key={`${line}-${index}`}>
-          {line}
-          {index < lines.length - 1 && <br />}
-        </span>
-      ))}
-    </>
-  );
+/**
+ * Pins are saved to `pinned_tools` on the user's PocketBase record, so they
+ * follow the user to any device. localStorage is only a cache: it renders pins
+ * instantly and keeps them working if the field doesn't exist yet or the save
+ * fails (private browsing, offline, no permission to update the record).
+ */
+function readCachedPins(userId: string | undefined): ToolSlug[] {
+  try {
+    const raw = window.localStorage.getItem(`${PIN_STORAGE_PREFIX}${userId ?? "anonymous"}`);
+    if (!raw) return [];
+    return normalisePins(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
+function writeCachedPins(userId: string | undefined, pins: ToolSlug[]) {
+  try {
+    window.localStorage.setItem(`${PIN_STORAGE_PREFIX}${userId ?? "anonymous"}`, JSON.stringify(pins));
+  } catch {
+    // Private browsing or a full quota: the PocketBase save still happens.
+  }
 }
 
 export default function Home() {
@@ -214,59 +230,35 @@ export default function Home() {
     [hasAccess]
   );
 
-  const [featuredSlug, setFeaturedSlug] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [activeGroup, setActiveGroup] = useState<string>(ALL_GROUPS);
+  const [pinned, setPinned] = useState<ToolSlug[]>(() => (
+    // An array on the user record is authoritative, even when empty. Anything
+    // else (field not added yet, or auth not resolved) falls back to the cache.
+    Array.isArray(user?.pinned_tools) ? normalisePins(user.pinned_tools) : readCachedPins(user?.id)
+  ));
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const computeFeatured = async () => {
-      try {
-        const userId = pb.authStore.model?.id;
-        if (!userId) return;
+    setPinned(
+      Array.isArray(user?.pinned_tools) ? normalisePins(user.pinned_tools) : readCachedPins(user?.id)
+    );
+  }, [user?.id, user?.pinned_tools]);
 
-        const records = await pb.collection('tool_usage').getFullList({
-          filter: `user = "${userId}"`,
-          fields: 'tool_slug',
-        });
-
-        if (records.length === 0) {
-          setFeaturedSlug(null);
-          return;
-        }
-
-        const counts = new Map<string, number>();
-        for (const record of records) {
-          const slug = record.tool_slug as string;
-          if (!slug) continue;
-          counts.set(slug, (counts.get(slug) || 0) + 1);
-        }
-
-        let winner: string | null = null;
-        let highest = 0;
-
-        for (const pillar of PILLARS) {
-          const count = counts.get(pillar.slug) || 0;
-          if (count > highest) {
-            highest = count;
-            winner = pillar.slug;
-          }
-        }
-
-        setFeaturedSlug(winner);
-      } catch (err) {
-        console.error('Failed to compute featured tool:', err);
-        setFeaturedSlug(null);
+  // "/" focuses search, the way most tool launchers behave.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
       }
+      event.preventDefault();
+      searchRef.current?.focus();
     };
 
-    computeFeatured();
-  }, []);
-
-  useEffect(() => {
-    PILLARS.forEach((pillar) => {
-      const img = new Image();
-      img.src = `/images/tools/${pillar.slug}.jpg`;
-      // Decode ahead of time so the first hover doesn't stall while the photo unpacks.
-      void img.decode?.().catch(() => {});
-    });
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   const handleLogout = () => {
@@ -286,6 +278,116 @@ export default function Home() {
         })
         .catch(() => {});
     }
+  };
+
+  const togglePin = (toolSlug: ToolSlug) => {
+    const next = pinned.includes(toolSlug)
+      ? pinned.filter((slug) => slug !== toolSlug)
+      : [...pinned, toolSlug];
+
+    setPinned(next);
+    writeCachedPins(user?.id, next);
+
+    const userId = user?.id ?? pb.authStore.model?.id;
+    if (!userId) return;
+
+    void pb
+      .collection("users")
+      .update(userId, { pinned_tools: next })
+      .then((record) => {
+        // Keep the auth store in step so useAuth sees the new pins without a reload.
+        if (pb.authStore.isValid && record?.id) {
+          pb.authStore.save(pb.authStore.token, record);
+        }
+      })
+      .catch((error) => {
+        console.warn(
+          "Couldn't save pinned tools to PocketBase (is the pinned_tools field on the users collection?). Pins are kept in this browser only.",
+          error
+        );
+      });
+  };
+
+  const query = search.trim().toLowerCase();
+  const matchesSearch = (pillar: Pillar) => {
+    if (!query) return true;
+    return [pillar.label, pillar.description, pillar.group, ...(pillar.keywords ?? [])]
+      .join(" ")
+      .toLowerCase()
+      .includes(query);
+  };
+
+  const searchResults = visiblePillars.filter(matchesSearch);
+  const availableGroups = GROUPS.filter((group) => visiblePillars.some((pillar) => pillar.group === group));
+  const pinnedPillars = visiblePillars.filter((pillar) => pinned.includes(pillar.toolSlug));
+  const groupedSections = availableGroups
+    .filter((group) => activeGroup === ALL_GROUPS || group === activeGroup)
+    .map((group) => ({
+      group,
+      pillars: visiblePillars.filter((pillar) => pillar.group === group),
+    }))
+    .filter((section) => section.pillars.length > 0);
+
+  const renderCard = (pillar: Pillar) => {
+    const Icon = pillar.Icon;
+    const isPinned = pinned.includes(pillar.toolSlug);
+    const isExternal = isFullPageRoute(pillar.route);
+    const name = pillar.label.replace(/\n/g, " ");
+    const overlayProps = {
+      className: "tool-card-link",
+      "aria-label": `Open ${name}`,
+      onClick: () => handleToolClick(pillar),
+    };
+
+    return (
+      <article key={pillar.slug} className="tool-card">
+        <div
+          className="tool-card-photo"
+          style={{ backgroundImage: `url('/images/tools/${pillar.slug}.jpg')` }}
+        >
+          <div className="tool-card-top">
+            <span className="tool-icon">
+              <Icon size={16} aria-hidden="true" />
+            </span>
+            <span className="tool-card-flags">
+              {pillar.badge && (
+                <span className={`tool-badge${pillar.badge === "Testing" ? " soft" : ""}`}>
+                  {pillar.badge}
+                </span>
+              )}
+              <button
+                type="button"
+                className={`pin-button${isPinned ? " on" : ""}`}
+                aria-pressed={isPinned}
+                aria-label={isPinned ? `Unpin ${name}` : `Pin ${name} to the top`}
+                title={isPinned ? "Unpin" : "Pin to the top"}
+                onClick={() => togglePin(pillar.toolSlug)}
+                data-testid={`button-pin-${pillar.toolSlug}`}
+              >
+                <Pin size={15} aria-hidden="true" />
+              </button>
+            </span>
+          </div>
+        </div>
+
+        <div className="tool-card-body">
+          <h3 className="tool-card-name">{name}</h3>
+          <p className="tool-card-desc">{pillar.description}</p>
+          <div className="tool-card-foot">
+            <span className="tool-card-cta">
+              Open tool <ArrowRight size={13} aria-hidden="true" />
+            </span>
+            {isExternal && <span className="tool-card-ext">Opens new site ↗</span>}
+          </div>
+        </div>
+
+        {isExternal ? (
+          <a href={pillar.route} {...overlayProps} />
+        ) : (
+          <Link href={pillar.route} {...overlayProps} />
+        )}
+      </article>
+    );
   };
 
   return (
@@ -352,12 +454,20 @@ export default function Home() {
         .home-main {
           max-width: 1440px;
           margin: 0 auto;
-          padding: 80px 32px 72px;
+          padding: 56px 32px 96px;
+        }
+
+        .home-top {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 32px;
+          flex-wrap: wrap;
         }
 
         .home-title {
           font-family: Fraunces, Georgia, serif;
-          font-size: 64px;
+          font-size: 48px;
           font-weight: 400;
           letter-spacing: -0.02em;
           line-height: 1;
@@ -366,12 +476,86 @@ export default function Home() {
 
         .home-subtitle {
           color: #6B6865;
-          font-size: 15px;
+          font-size: 14px;
           line-height: 1.5;
-          margin: 12px 0 0;
+          margin: 10px 0 0;
         }
 
-        .home-tools-section { margin-top: 40px; }
+        .home-search {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          background: #FFFFFF;
+          border: 1px solid #D4D0CB;
+          padding: 12px 14px;
+          min-width: 320px;
+        }
+
+        .home-search:focus-within { border-color: #0A0A0A; }
+
+        .home-search svg {
+          width: 16px;
+          height: 16px;
+          stroke: #6B6865;
+          stroke-width: 1.6;
+          flex: none;
+        }
+
+        .home-search input {
+          border: 0;
+          outline: 0;
+          background: transparent;
+          color: #0A0A0A;
+          font-family: inherit;
+          font-size: 14px;
+          width: 100%;
+          min-width: 0;
+        }
+
+        .home-search kbd {
+          border: 1px solid #D4D0CB;
+          background: #F5F3F0;
+          color: #6B6865;
+          font-family: inherit;
+          font-size: 10px;
+          letter-spacing: 0.06em;
+          line-height: 1;
+          padding: 3px 6px;
+        }
+
+        .home-chips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-top: 28px;
+        }
+
+        .home-chip {
+          background: #F5F3F0;
+          border: 1px solid #D4D0CB;
+          color: #6B6865;
+          cursor: pointer;
+          font-family: inherit;
+          font-size: 12px;
+          padding: 7px 12px;
+        }
+
+        .home-chip:hover { border-color: #0A0A0A; color: #0A0A0A; }
+
+        .home-chip.on {
+          background: #0A0A0A;
+          border-color: #0A0A0A;
+          color: #FFFFFF;
+        }
+
+        .home-group { margin-top: 44px; }
+
+        .home-group-head {
+          display: flex;
+          align-items: baseline;
+          gap: 12px;
+          margin-bottom: 14px;
+        }
 
         .home-eyebrow {
           color: #6B6865;
@@ -379,265 +563,212 @@ export default function Home() {
           font-weight: 600;
           letter-spacing: 0.18em;
           line-height: 1;
-          margin-bottom: 16px;
           text-transform: uppercase;
         }
 
-        /*
-         * Accordion of tools. Closed tiles share the space; the open one (hovered,
-         * focused, or "Most used" at rest) has a fixed width, so its text never
-         * re-wraps while it animates. :has() means moving through the gaps between
-         * tiles changes nothing, so the row doesn't jump.
-         */
-        .pillar-row {
-          --open-w: 400px;
-          display: flex;
+        .home-count { color: #6B6865; font-size: 12px; }
+
+        .tool-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
           gap: 8px;
-          height: 380px;
         }
 
-        .pillar {
+        .tool-card {
           position: relative;
-          min-width: 60px;
-          flex: 1 1 0;
-          overflow: hidden;
-          cursor: pointer;
-          border: 1px solid #D4D0CB;
-          background: #F5F3F0;
-          color: inherit;
-          text-decoration: none;
-          contain: paint;
-          transition: flex 450ms cubic-bezier(0.22, 0.8, 0.24, 1), background-color 300ms ease;
-        }
-
-        .pillar.default-open,
-        .pillar:hover,
-        .pillar:focus-visible { flex: 0 0 var(--open-w); background: #0A0A0A; }
-        .pillar-row:has(.pillar:hover, .pillar:focus-visible) .pillar.default-open:not(:hover):not(:focus-visible) {
-          flex: 1 1 0;
-          background: #F5F3F0;
-        }
-
-        .pillar-collapsed { opacity: 1; }
-        .pillar.default-open .pillar-collapsed,
-        .pillar:hover .pillar-collapsed,
-        .pillar:focus-visible .pillar-collapsed { opacity: 0; }
-        .pillar-row:has(.pillar:hover, .pillar:focus-visible) .pillar.default-open:not(:hover):not(:focus-visible) .pillar-collapsed { opacity: 1; }
-
-        .pillar.default-open .pillar-expanded,
-        .pillar:hover .pillar-expanded,
-        .pillar:focus-visible .pillar-expanded { opacity: 1; }
-        .pillar-row:has(.pillar:hover, .pillar:focus-visible) .pillar.default-open:not(:hover):not(:focus-visible) .pillar-expanded { opacity: 0; }
-
-        .pillar-collapsed {
-          position: absolute;
-          inset: 0;
           display: flex;
           flex-direction: column;
-          justify-content: space-between;
-          align-items: flex-start;
-          padding: 22px 0 22px 18px;
-          transition: opacity 200ms ease;
+          min-height: 250px;
+          background: #F5F3F0;
+          border: 1px solid #D4D0CB;
         }
 
-        .pillar-icon {
+        .tool-card:hover,
+        .tool-card:focus-within { border-color: #0A0A0A; }
+
+        /* Whole card is the link; the pin button sits above it. */
+        .tool-card-link {
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+        }
+
+        .tool-card-photo {
+          position: relative;
+          height: 130px;
+          overflow: hidden;
+          background: #0A0A0A center / cover no-repeat;
+        }
+
+        .tool-card-photo::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(180deg, rgba(10,10,10,0.15) 0%, rgba(10,10,10,0.55) 100%);
+        }
+
+        .tool-card-top {
+          position: absolute;
+          z-index: 2;
+          top: 12px;
+          left: 14px;
+          right: 14px;
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 10px;
+        }
+
+        .tool-icon {
           display: flex;
           align-items: center;
           justify-content: center;
-          flex-shrink: 0;
+          flex: none;
           width: 28px;
           height: 28px;
-          border: 1px solid #0A0A0A;
+          border: 1px solid #FFFFFF;
+          background: rgba(10,10,10,0.35);
         }
 
-        .pillar-icon svg {
-          width: 16px;
-          height: 16px;
-          stroke: #0A0A0A;
-          stroke-width: 1.5;
-        }
+        .tool-icon svg { stroke: #FFFFFF; stroke-width: 1.5; }
 
-        /* Reads bottom to top, like a book spine; the badge sits above the name. */
-        .pillar-tag {
+        .tool-card-flags {
           display: flex;
           align-items: center;
-          gap: 10px;
-          min-height: 0;
-          writing-mode: vertical-rl;
-          transform: rotate(180deg);
+          gap: 8px;
         }
 
-        .pillar-label {
-          color: #0A0A0A;
-          font-size: 14px;
-          font-weight: 600;
-          letter-spacing: 0.02em;
-          line-height: 1;
-          white-space: nowrap;
-        }
-
-        .collapsed-badge {
-          border: 1px solid #D4D0CB;
+        .tool-badge {
           background: #F5F3F0;
-          color: #6B6865;
+          border: 1px solid #F5F3F0;
+          color: #0A0A0A;
           font-size: 9px;
           font-weight: 600;
           letter-spacing: 0.15em;
           line-height: 1;
-          padding: 6px 3px;
+          padding: 4px 6px;
           text-transform: uppercase;
           white-space: nowrap;
         }
 
-        .collapsed-badge.new {
-          border-color: #0A0A0A;
-          background: #0A0A0A;
+        .tool-badge.soft {
+          background: rgba(10,10,10,0.35);
+          border-color: #FFFFFF;
           color: #FFFFFF;
         }
 
-        .pillar-expanded {
-          position: absolute;
-          inset: 0;
-          overflow: hidden;
-          opacity: 0;
-          pointer-events: none;
-          color: #FFFFFF;
-          background: #0A0A0A;
-          transition: opacity 250ms ease 120ms;
-        }
-
-        .pillar-expanded::after {
-          content: "";
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          background: linear-gradient(180deg, rgba(10,10,10,0.45) 0%, rgba(10,10,10,0.82) 55%, rgba(10,10,10,0.95) 100%);
-        }
-
-        .pillar-photo {
-          position: absolute;
-          inset: 0;
-          background: #0A0A0A;
-          background-size: cover;
-          background-position: center;
-          opacity: 0.45;
-          transition: opacity 500ms ease;
-        }
-
-        .pillar-expanded-inner {
+        .pin-button {
           position: relative;
           z-index: 2;
           display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          height: 100%;
-          /* Laid out at the open width from the start, so nothing re-wraps mid-animation. */
-          width: var(--open-w);
-          padding: 24px 28px;
-        }
-
-        .pillar-top-row {
-          display: flex;
-          align-items: flex-start;
-          justify-content: space-between;
-          gap: 16px;
-        }
-
-        .pillar-eyebrow {
-          color: #B8B3AD;
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: 0.18em;
-          line-height: 1.2;
-          text-transform: uppercase;
-        }
-
-        .pillar-badge-white {
-          background: #F5F3F0;
-          color: #0A0A0A;
-          font-size: 10px;
-          font-weight: 600;
-          letter-spacing: 0.15em;
-          line-height: 1;
-          padding: 4px 8px;
-          text-transform: uppercase;
-          white-space: nowrap;
-        }
-
-        .pillar-display-name {
+          align-items: center;
+          justify-content: center;
+          width: 28px;
+          height: 28px;
+          padding: 0;
+          background: rgba(10,10,10,0.35);
+          border: 1px solid #FFFFFF;
           color: #FFFFFF;
-          font-family: Fraunces, Georgia, serif;
-          font-size: 44px;
-          font-weight: 400;
-          letter-spacing: -0.02em;
-          line-height: 1;
+          cursor: pointer;
         }
 
-        .pillar-desc {
-          max-width: 360px;
-          margin: 14px 0 0;
-          color: #B8B3AD;
+        .pin-button svg { stroke: currentColor; stroke-width: 1.7; fill: none; }
+
+        .pin-button:hover { background: rgba(10,10,10,0.7); }
+
+        .pin-button.on {
+          background: #FFFFFF;
+          border-color: #FFFFFF;
+          color: #0A0A0A;
+        }
+
+        /* Pinned stays an outline pin on a white square: a filled pin turns into a blob at this size. */
+
+        .tool-card-body {
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+          padding: 18px 20px 20px;
+        }
+
+        .tool-card-name {
+          font-family: Fraunces, Georgia, serif;
+          font-size: 26px;
+          font-weight: 400;
+          letter-spacing: -0.01em;
+          line-height: 1.05;
+          margin: 0;
+        }
+
+        .tool-card-desc {
+          flex: 1;
+          color: #6B6865;
           font-size: 13px;
           line-height: 1.5;
+          margin: 10px 0 0;
         }
 
-        .pillar-cta {
+        .tool-card-foot {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          margin-top: 16px;
+          font-size: 12px;
+        }
+
+        .tool-card-cta {
           display: inline-flex;
           align-items: center;
-          gap: 10px;
-          margin-top: 18px;
-          border-bottom: 1px solid #FFFFFF;
-          color: #FFFFFF;
+          gap: 8px;
+          border-bottom: 1px solid #0A0A0A;
           font-size: 13px;
           line-height: 1.2;
-          padding-bottom: 4px;
+          padding-bottom: 3px;
         }
 
-        .pillar-cta svg {
-          width: 14px;
-          height: 14px;
-          stroke: #FFFFFF;
-          stroke-width: 1.7;
+        .tool-card-cta svg { stroke: #0A0A0A; stroke-width: 1.7; }
+
+        .tool-card-ext {
+          color: #6B6865;
+          font-size: 11px;
+          letter-spacing: 0.04em;
+          white-space: nowrap;
         }
 
         .home-empty {
           border: 1px solid #D4D0CB;
           background: #F5F3F0;
-          padding: 32px;
           color: #6B6865;
           font-size: 14px;
+          padding: 32px;
         }
 
-        @media (max-width: 1439px) {
-          .pillar-row { --open-w: 340px; }
-          .pillar-display-name { font-size: 36px; }
-        }
+        .home-empty p { margin: 0; }
 
-        /* Below this width 13+ tiles and a readable open tile don't fit in one row:
-           a grid of tiles instead (two columns on phones). */
-        @media (max-width: 1279px) {
-          .home-main { padding: 48px 24px 56px; }
-          .pillar-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); height: auto; overflow: visible; }
-          .pillar, .pillar.default-open, .pillar:hover, .pillar:focus-visible { flex: none; height: 120px; min-width: 0; background: #F5F3F0; }
-          .pillar .pillar-collapsed,
-          .pillar.default-open .pillar-collapsed,
-          .pillar:hover .pillar-collapsed,
-          .pillar:focus-visible .pillar-collapsed { opacity: 1; padding: 16px; }
-          .pillar .pillar-expanded { display: none; }
-          .pillar-tag { writing-mode: horizontal-tb; transform: none; flex-wrap: wrap; gap: 8px; }
-          .pillar-label { white-space: normal; line-height: 1.25; }
-          .collapsed-badge { padding: 3px 6px; }
-          .pillar:hover, .pillar:focus-visible { border-color: #0A0A0A; }
+        .home-empty button {
+          margin-top: 12px;
+          background: #FFFFFF;
+          border: 1px solid #D4D0CB;
+          color: #0A0A0A;
+          cursor: pointer;
+          font-family: inherit;
+          font-size: 12px;
+          padding: 7px 14px;
         }
 
         @media (max-width: 720px) {
-          .home-main { padding: 40px 20px 56px; }
-          .home-title { font-size: 48px; }
-          .pillar-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .home-header { padding: 16px 20px; }
+          .home-header-right span { display: none; }
+          .home-main { padding: 32px 20px 72px; }
+          .home-top { flex-direction: column; align-items: stretch; gap: 20px; }
+          .home-title { font-size: 36px; }
+          .home-search { min-width: 0; width: 100%; }
+          .tool-grid { grid-template-columns: 1fr; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .pillar, .pillar-collapsed, .pillar-expanded { transition: none; }
+          .tool-card, .tool-card-photo { transition: none; }
         }
       `}</style>
 
@@ -659,106 +790,87 @@ export default function Home() {
       </header>
 
       <main className="home-main">
-        <h1 className="home-title">Tools</h1>
-        <p className="home-subtitle">Select a tool to get started</p>
+        <div className="home-top">
+          <div>
+            <h1 className="home-title">Tools</h1>
+            <p className="home-subtitle">Every tool and what it does, grouped by the kind of work.</p>
+          </div>
 
-        <section className="home-tools-section" aria-labelledby="all-tools-heading">
-          <div id="all-tools-heading" className="home-eyebrow">All Tools</div>
+          <label className="home-search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              ref={searchRef}
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search tools, or what you want to do…"
+              aria-label="Search tools"
+              data-testid="input-home-search"
+            />
+            <kbd>/</kbd>
+          </label>
+        </div>
 
-          {visiblePillars.length > 0 ? (
-            <div className="pillar-row">
-              {visiblePillars.map((pillar) => {
-                const Icon = pillar.Icon;
-
-                return isFullPageRoute(pillar.route) ? (
-                  <a
-                    key={pillar.slug}
-                    href={pillar.route}
-                    className={`pillar${pillar.slug === featuredSlug ? " default-open" : ""}`}
-                    onClick={() => handleToolClick(pillar)}
-                  >
-                    <div className="pillar-collapsed" aria-hidden="true">
-                      <div className="pillar-icon"><Icon size={16} /></div>
-                      {/* Vertical, so any name fits a narrow tile without being cut off. */}
-                      <div className="pillar-tag">
-                        <span className="pillar-label">{pillar.label.replace(/\n/g, " ")}</span>
-                        {pillar.collapsedBadge && (
-                          <span className={`collapsed-badge ${pillar.collapsedBadge.variant === "new" ? "new" : ""}`}>
-                            {pillar.collapsedBadge.text}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="pillar-expanded">
-                      <div
-                        className="pillar-photo"
-                        style={{ backgroundImage: `url('/images/tools/${pillar.slug}.jpg')` }}
-                      />
-                      <div className="pillar-expanded-inner">
-                        <div className="pillar-top-row">
-                          <span className="pillar-eyebrow">{pillar.slug === featuredSlug ? 'Most Used' : pillar.eyebrow}</span>
-                          {pillar.expandedBadge && (
-                            <span className="pillar-badge-white">{pillar.expandedBadge}</span>
-                          )}
-                        </div>
-
-                        <div>
-                          <div className="pillar-display-name"><Lines text={pillar.displayName} /></div>
-                          <p className="pillar-desc">{pillar.description}</p>
-                          <span className="pillar-cta">Open tool <ArrowRight aria-hidden="true" /></span>
-                        </div>
-                      </div>
-                    </div>
-                  </a>
-                ) : (
-                  <Link
-                    key={pillar.slug}
-                    href={pillar.route}
-                    className={`pillar${pillar.slug === featuredSlug ? " default-open" : ""}`}
-                    onClick={() => handleToolClick(pillar)}
-                  >
-                    <div className="pillar-collapsed" aria-hidden="true">
-                      <div className="pillar-icon"><Icon size={16} /></div>
-                      {/* Vertical, so any name fits a narrow tile without being cut off. */}
-                      <div className="pillar-tag">
-                        <span className="pillar-label">{pillar.label.replace(/\n/g, " ")}</span>
-                        {pillar.collapsedBadge && (
-                          <span className={`collapsed-badge ${pillar.collapsedBadge.variant === "new" ? "new" : ""}`}>
-                            {pillar.collapsedBadge.text}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="pillar-expanded">
-                      <div
-                        className="pillar-photo"
-                        style={{ backgroundImage: `url('/images/tools/${pillar.slug}.jpg')` }}
-                      />
-                      <div className="pillar-expanded-inner">
-                        <div className="pillar-top-row">
-                          <span className="pillar-eyebrow">{pillar.slug === featuredSlug ? 'Most Used' : pillar.eyebrow}</span>
-                          {pillar.expandedBadge && (
-                            <span className="pillar-badge-white">{pillar.expandedBadge}</span>
-                          )}
-                        </div>
-
-                        <div>
-                          <div className="pillar-display-name"><Lines text={pillar.displayName} /></div>
-                          <p className="pillar-desc">{pillar.description}</p>
-                          <span className="pillar-cta">Open tool <ArrowRight aria-hidden="true" /></span>
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
+        {visiblePillars.length === 0 ? (
+          <section className="home-group">
+            <div className="home-empty">
+              No tools assigned. Contact your admin to get access to the tools you need.
             </div>
-          ) : (
-            <div className="home-empty">No tools assigned. Contact your admin to get access to the tools you need.</div>
-          )}
-        </section>
+          </section>
+        ) : query ? (
+          <section className="home-group" aria-label="Search results">
+            <div className="home-group-head">
+              <span className="home-eyebrow">Search results</span>
+              <span className="home-count">{searchResults.length}</span>
+            </div>
+            {searchResults.length > 0 ? (
+              <div className="tool-grid">{searchResults.map(renderCard)}</div>
+            ) : (
+              <div className="home-empty" role="status">
+                <p>No tools match “{search.trim()}”.</p>
+                <button type="button" onClick={() => setSearch("")}>Clear search</button>
+              </div>
+            )}
+          </section>
+        ) : (
+          <>
+            {availableGroups.length > 1 && (
+              <div className="home-chips" role="group" aria-label="Filter by group">
+                {[ALL_GROUPS, ...availableGroups].map((group) => (
+                  <button
+                    key={group}
+                    type="button"
+                    className={`home-chip${group === activeGroup ? " on" : ""}`}
+                    aria-pressed={group === activeGroup}
+                    onClick={() => setActiveGroup(group)}
+                  >
+                    {group}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {pinnedPillars.length > 0 && (
+              <section className="home-group" aria-labelledby="pinned-heading">
+                <div className="home-group-head">
+                  <span id="pinned-heading" className="home-eyebrow">Pinned</span>
+                  <span className="home-count">{pinnedPillars.length}</span>
+                </div>
+                <div className="tool-grid">{pinnedPillars.map(renderCard)}</div>
+              </section>
+            )}
+
+            {groupedSections.map((section) => (
+              <section key={section.group} className="home-group" aria-label={section.group}>
+                <div className="home-group-head">
+                  <span className="home-eyebrow">{section.group}</span>
+                  <span className="home-count">{section.pillars.length}</span>
+                </div>
+                <div className="tool-grid">{section.pillars.map(renderCard)}</div>
+              </section>
+            ))}
+          </>
+        )}
       </main>
     </div>
   );

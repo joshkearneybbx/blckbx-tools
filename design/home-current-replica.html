@@ -1,0 +1,159 @@
+<!doctype html>
+<!--
+  Faithful static replica of client/src/pages/Home.tsx as it renders today.
+  Purpose: side-by-side comparison against the redesign prototypes.
+  Not wired to anything; images resolve from ../client/public/images/tools/.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tools home — current (replica)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Inter:wght@400;500;600;700&display=swap" />
+<style>
+  body { margin: 0; }
+  .home-launcher-shell {
+    min-height: 100vh;
+    background: #EDE9E3;
+    color: #0A0A0A;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+  }
+  .home-header { border-bottom: 1px solid #D4D0CB; padding: 20px 32px; }
+  .home-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .logo-img { height: 24px; width: auto; display: block; }
+  .home-header-right { display: flex; align-items: center; gap: 16px; color: #6B6865; font-size: 13px; }
+  .home-sign-out { background: #FFFFFF; border: 1px solid #D4D0CB; color: #0A0A0A; font-family: inherit; font-size: 12px; padding: 7px 14px; }
+  .home-main { max-width: 1440px; margin: 0 auto; padding: 80px 32px 72px; }
+  .home-title { font-family: Fraunces, Georgia, serif; font-size: 64px; font-weight: 400; letter-spacing: -0.02em; line-height: 1; margin: 0; }
+  .home-subtitle { color: #6B6865; font-size: 15px; line-height: 1.5; margin: 12px 0 0; }
+  .home-tools-section { margin-top: 40px; }
+  .home-eyebrow { color: #6B6865; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; line-height: 1; margin-bottom: 16px; text-transform: uppercase; }
+
+  .pillar-row { --open-w: 400px; display: flex; gap: 8px; height: 380px; }
+  .pillar { position: relative; min-width: 60px; flex: 1 1 0; overflow: hidden; cursor: pointer; border: 1px solid #D4D0CB; background: #F5F3F0; color: inherit; text-decoration: none; contain: paint; transition: flex 450ms cubic-bezier(0.22, 0.8, 0.24, 1), background-color 300ms ease; }
+  .pillar.default-open, .pillar:hover, .pillar:focus-visible { flex: 0 0 var(--open-w); background: #0A0A0A; }
+  .pillar-row:has(.pillar:hover, .pillar:focus-visible) .pillar.default-open:not(:hover):not(:focus-visible) { flex: 1 1 0; background: #F5F3F0; }
+  .pillar-collapsed { opacity: 1; position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 22px 0 22px 18px; transition: opacity 200ms ease; }
+  .pillar.default-open .pillar-collapsed, .pillar:hover .pillar-collapsed { opacity: 0; }
+  .pillar-row:has(.pillar:hover) .pillar.default-open:not(:hover) .pillar-collapsed { opacity: 1; }
+  .pillar-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; border: 1px solid #0A0A0A; }
+  .pillar-icon svg { width: 16px; height: 16px; stroke: #0A0A0A; stroke-width: 1.5; fill: none; }
+  .pillar-tag { display: flex; align-items: center; gap: 10px; min-height: 0; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .pillar-label { color: #0A0A0A; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; line-height: 1; white-space: nowrap; }
+  .collapsed-badge { border: 1px solid #D4D0CB; background: #F5F3F0; color: #6B6865; font-size: 9px; font-weight: 600; letter-spacing: 0.15em; line-height: 1; padding: 6px 3px; text-transform: uppercase; white-space: nowrap; }
+  .collapsed-badge.new { border-color: #0A0A0A; background: #0A0A0A; color: #FFFFFF; }
+  .pillar-expanded { position: absolute; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; color: #FFFFFF; background: #0A0A0A; transition: opacity 250ms ease 120ms; }
+  .pillar-expanded::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(10,10,10,0.45) 0%, rgba(10,10,10,0.82) 55%, rgba(10,10,10,0.95) 100%); }
+  .pillar-photo { position: absolute; inset: 0; background: #0A0A0A; background-size: cover; background-position: center; opacity: 0.45; }
+  .pillar-expanded-inner { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; height: 100%; width: var(--open-w); padding: 24px 28px; box-sizing: border-box; }
+  .pillar-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .pillar-eyebrow { color: #B8B3AD; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; line-height: 1.2; text-transform: uppercase; }
+  .pillar-badge-white { background: #F5F3F0; color: #0A0A0A; font-size: 10px; font-weight: 600; letter-spacing: 0.15em; line-height: 1; padding: 4px 8px; text-transform: uppercase; white-space: nowrap; }
+  .pillar-display-name { color: #FFFFFF; font-family: Fraunces, Georgia, serif; font-size: 44px; font-weight: 400; letter-spacing: -0.02em; line-height: 1; }
+  .pillar-desc { max-width: 360px; margin: 14px 0 0; color: #B8B3AD; font-size: 13px; line-height: 1.5; }
+  .pillar-cta { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; border-bottom: 1px solid #FFFFFF; color: #FFFFFF; font-size: 13px; line-height: 1.2; padding-bottom: 4px; }
+  .pillar-cta svg { width: 14px; height: 14px; stroke: #FFFFFF; stroke-width: 1.7; fill: none; }
+  .pillar.default-open .pillar-expanded, .pillar:hover .pillar-expanded { opacity: 1; }
+
+  /* Same breakpoints as Home.tsx */
+  @media (max-width: 1439px) {
+    .pillar-row { --open-w: 340px; }
+    .pillar-display-name { font-size: 36px; }
+  }
+  @media (max-width: 1279px) {
+    .home-main { padding: 48px 24px 56px; }
+    .pillar-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); height: auto; overflow: visible; }
+    .pillar, .pillar.default-open, .pillar:hover, .pillar:focus-visible { flex: none; height: 120px; min-width: 0; background: #F5F3F0; }
+    .pillar .pillar-collapsed, .pillar.default-open .pillar-collapsed, .pillar:hover .pillar-collapsed { opacity: 1; padding: 16px; }
+    .pillar .pillar-expanded { display: none; }
+    .pillar-tag { writing-mode: horizontal-tb; transform: none; flex-wrap: wrap; gap: 8px; }
+    .pillar-label { white-space: normal; line-height: 1.25; }
+    .collapsed-badge { padding: 3px 6px; }
+    .pillar:hover, .pillar:focus-visible { border-color: #0A0A0A; }
+  }
+  @media (max-width: 720px) {
+    .home-main { padding: 40px 20px 56px; }
+    .home-title { font-size: 48px; }
+    .pillar-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="home-launcher-shell">
+  <header class="home-header">
+    <div class="home-header-inner">
+      <div style="font-family:Fraunces,serif;font-size:20px;">BlckBx</div>
+      <div class="home-header-right">
+        <span>Good afternoon, Josh</span>
+        <button class="home-sign-out">Sign Out</button>
+      </div>
+    </div>
+  </header>
+  <main class="home-main">
+    <h1 class="home-title">Tools</h1>
+    <p class="home-subtitle">Select a tool to get started</p>
+    <section class="home-tools-section">
+      <div class="home-eyebrow">All Tools</div>
+      <div class="pillar-row" id="row"></div>
+    </section>
+  </main>
+</div>
+<script>
+const ICONS = {
+  instagram:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>',
+  dashboard:'<rect x="3" y="3" width="8" height="10"/><rect x="13" y="3" width="8" height="5"/><rect x="13" y="10" width="8" height="11"/><rect x="3" y="15" width="8" height="6"/>',
+  clipboard:'<rect x="5" y="4" width="14" height="17"/><path d="M9 4V2h6v2"/><path d="M9 13l2 2 4-4"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  plane:'<path d="M21 3L3 10l7 3 3 7 8-17z"/><path d="M10 13l5-5"/>',
+  pin:'<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  list:'<path d="M4 6h2M4 12h2M4 18h2"/><path d="M9 6l2 2 3-3M9 12l2 2 3-3M9 18l2 2 3-3"/>',
+  link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 10-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 105.7 5.7l1-1"/>',
+  image:'<rect x="3" y="4" width="18" height="16"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5L5 20"/>',
+  book:'<path d="M4 4h7a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-7a3 3 0 00-3 3v13a2 2 0 012-2h8z"/>',
+  bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
+  utensils:'<path d="M4 3v7a3 3 0 006 0V3"/><path d="M7 3v18"/><path d="M17 3c-2 2-2 7 0 9v9"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+};
+const PILLARS = [
+  {slug:'content-hub', label:'Content Hub', displayName:'Content\nHub', description:'Build content out of the latest trends', eyebrow:'Content', icon:'instagram', badge:'New'},
+  {slug:'foh-dashboard', label:'FOH Dashboard', displayName:'FOH\nDashboard', description:'Central hub for FOH assistants to track all their clients data', eyebrow:'Operations', icon:'dashboard'},
+  {slug:'approval-catalogue', label:'Approval Catalogue', displayName:'Approval\nCatalogue', description:'Approve and reject items into BlckBook', eyebrow:'Review', icon:'clipboard'},
+  {slug:'research-hub', label:'Recommendations Manager', displayName:'Recommendations\nManager', description:'Search the database for items, find partners, log client interests', eyebrow:'Discovery', icon:'search'},
+  {slug:'travel-hub', label:'Travel Hub', displayName:'Travel\nHub', description:'Make Booking and Quote documents for client needs', eyebrow:'Bookings & Quotes', icon:'plane'},
+  {slug:'itineraries', label:'Itineraries', displayName:'Itineraries', description:'Create Itineraries, Lists and Option documents for clients', eyebrow:'Plan', icon:'pin'},
+  {slug:'shortlists', label:'Shortlists', displayName:'Shortlists', description:'Curated comparison lists for clients', eyebrow:'Build Option Lists', icon:'list'},
+  {slug:'links', label:'Links', displayName:'Links', description:'Upload and archive useful client links', eyebrow:'Reference', icon:'link', badge:'New'},
+  {slug:'images', label:'Images', displayName:'Images', description:'Upload images and copy public URLs for HTML', eyebrow:'Reference', icon:'image'},
+  {slug:'task-guide', label:'Task Guide', displayName:'Task\nGuide', description:'Step-by-step task walkthroughs with partner lookups and saved drafts.', eyebrow:'Tasks', icon:'book', badge:'Testing'},
+  {slug:'big-purchases', label:'Big Purchases', displayName:'Big\nPurchases', description:'Log big purchases before you make them', eyebrow:'Purchases', icon:'bag'},
+  {slug:'meals', label:'Meals', displayName:'Meals', description:'Plan and customise healthy meals', eyebrow:'Recipes', icon:'utensils'},
+  {slug:'marketing', label:'Marketing', displayName:'Marketing', description:'Sign-ups, emails, BlckBook and website numbers in one place', eyebrow:'Growth', icon:'chart', badge:'New'},
+];
+const row = document.getElementById('row');
+row.innerHTML = PILLARS.map((p, i) => `
+  <a class="pillar${i === 4 ? ' default-open' : ''}" href="#">
+    <div class="pillar-collapsed">
+      <div class="pillar-icon"><svg viewBox="0 0 24 24">${ICONS[p.icon]}</svg></div>
+      <div class="pillar-tag">
+        <span class="pillar-label">${p.label}</span>
+        ${p.badge ? `<span class="collapsed-badge new">${p.badge}</span>` : ''}
+      </div>
+    </div>
+    <div class="pillar-expanded">
+      <div class="pillar-photo" style="background-image:url('../client/public/images/tools/${p.slug}.jpg')"></div>
+      <div class="pillar-expanded-inner">
+        <div class="pillar-top-row">
+          <span class="pillar-eyebrow">${i === 4 ? 'Most Used' : p.eyebrow}</span>
+          ${p.badge ? `<span class="pillar-badge-white">${p.badge}</span>` : ''}
+        </div>
+        <div>
+          <div class="pillar-display-name">${p.displayName.replace(/\n/g,'<br>')}</div>
+          <p class="pillar-desc">${p.description}</p>
+          <span class="pillar-cta">Open tool <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </a>`).join('');
+</script>
+</body>
+</html>

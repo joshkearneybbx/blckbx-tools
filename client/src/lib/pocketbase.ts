@@ -23,6 +23,8 @@ export interface User {
   profileImageUrl?: string;
   role: string;
   allowed_tools?: string[];
+  /** Tools the user pinned to the top of the Tools home page. */
+  pinned_tools?: string[];
   dock_collapsed?: boolean;
   created: string;
   updated: string;
